@@ -1,0 +1,195 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Open Sans', sans-serif;
+}
+
+body {
+    background-color: #fff;
+    line-height: 1.9;
+    color: #000;
+}
+
+.container-policy .content-policy {
+    width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 5px;
+    display: flex;
+    gap: 100px;
+}
+
+.container-policy .form {
+    display: flex;
+    justify-content: space-evenly;
+    gap: 50px;
+    margin-top: 12px;
+    position: relative;
+}
+
+.container-policy .form .detail {
+    width: 15rem;
+    font-weight: bold;
+}
+
+.container-policy .form i {
+    margin-top: 5px;
+    position: relative;
+    right: 70px;
+}
+
+.container-policy .explore {
+    text-align: center;
+    background-color: #f5f5f5;
+    padding: 42px;
+    margin-bottom: 24px;
+}
+
+.content-policy .description ul > li {
+    margin-left: 52px;
+}
+
+.container-policy .explore h4 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.container-policy .explore .phone {
+    width: 250px;
+    display: flex;
+    background-color: white;
+    margin-left: auto;
+    margin-right: auto;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 4px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+    transition: background-color 0.3s ease;
+}
+
+.container-policy .explore .phone a i {
+    padding: 10px 12px;
+    border: 1px solid #000;
+    border-radius: 45%;
+    font-size: 25px;
+    height: 50px;
+    line-height: 30px;
+    color: #000;
+    margin-left: 12px;
+    margin-right: 16px;
+}
+
+.container-policy .explore .phone p {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+
+.container-policy .explore .phone:hover {
+    background-color: #ebebeb;
+}
+
+.container-policy .footer {
+    text-align: left;
+    display: flex;
+    gap: 20px;
+    width: 90%;
+    margin: 20px auto;
+
+}
+
+.container-policy .footer-bottom {
+    width: 90%;
+    margin: -20px auto;
+    font-size: 11px;
+}
+
+
+.footer-list > li {
+    list-style-type: none;
+    border-right: 1px solid #000;
+    padding: 0 30px 0 0;
+    font-size: 11px;
+}
+
+.footer-list > li:last-child {
+    border-right: none;
+    padding-right: 0;
+}
+
+/* Đối với máy tính bảng (từ 768px đến 1024px) */
+@media (max-width: 1024px) {
+    .container .content {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .container .form {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .footer {
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .footer .footer-content {
+        border-right: none; /* Ẩn border khi chuyển sang cột */
+        padding: 0;
+    }
+}
+
+/* Đối với thiết bị di động (dưới 768px) */
+@media (max-width: 768px) {
+    /* Đặt lại chiều rộng của nội dung */
+    .container .content {
+        width: 100%;
+        padding: 10px;
+    }
+
+    /* Đặt các phần tử thành cột thay vì hàng ngang */
+    .container .form {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .container .explore {
+        padding: 20px;
+    }
+
+    .container .footer {
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .footer-list > li {
+        border-right: none;
+        padding-right: 0;
+    }
+
+    /* Điều chỉnh kích thước font chữ cho phần title */
+    .container .explore h4, .container .content h2 {
+        font-size: 1.2rem;
+    }
+
+    .container .explore .phone {
+        width: 80%;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+

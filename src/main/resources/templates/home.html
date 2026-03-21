@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.theme.default.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="section">
+    <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
+        <div class="container mt-30 d-flex justify-content-center" style="width: 990px; height:350px">
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <img th:src="@{/img/slider/Banner-TeBinhNgo.png}"
+                         class="d-block w-100" alt="Banner 1">
+                </div>
+<!--                <div class="carousel-item">-->
+<!--                    <img th:src="@{/img/slider/Banner-TBPH-2-Sách-Anh-Khang-v2-890x396.jpg}" class="d-block w-100"-->
+<!--                         alt="Banner 2">-->
+<!--                </div>-->
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators"
+                    data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators"
+                    data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="container pt-50">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="section-title section-title-res text-center mb-30">
+                    <h2>ĐẶC BIỆT</h2>
+                </div>
+            </div>
+        </div>
+        <div class="owl-carousel owl-theme">
+            <div th:each="book : ${newBooks}">
+                <div class="item" style="width: 205px; margin-right: 20px">
+                    <div class="tab-total">
+                        <div class="product-wrapper">
+                            <div class="product-img">
+                                <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg(): '/img/default-book.png'}"
+                                     th:alt="${book.getTitle()}" class="primary" style="width: 220px; height: 240px"/>
+
+                                <div class="overlay"></div>
+                                <div class="quick-view" style="display: flex; justify-content: space-around">
+                                    <a class="action-view" th:href="@{/book-detail(id=${book.getBId()})}"
+                                       title="Quick View">
+                                        <i class="fa fa-search-plus" style="position: absolute"></i>
+                                    </a>
+                                </div>
+
+                                <div class="product-flag">
+                                    <ul>
+                                        <li><span class="sale">new</span></li>
+                                        <li th:if="${book.getPromotion() != null}">
+                                            <span class="discount-percentage"
+                                                  th:text="${book.getPromotion().getPromotionName()}"></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="product-details text-center pt-2">
+                                <div class="limited-lines">
+                                    <h4>
+                                        <a th:href="@{/book-detail(id=${book.getBId()})}" th:text="${book.getTitle()}">Tên
+                                            sách</a>
+                                    </h4>
+                                </div>
+                                <div class="product-price">
+                                    <ul>
+                                        <li>
+                                            <div th:if="${book.getPromotion() != null}">
+                                        <span class="old-sale">
+                                            <span th:text="${#numbers.formatDecimal(book.getOriginalPrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                        </span>
+                                                <span class="new-sale"  th:text="${#numbers.formatDecimal(book.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </div>
+
+                                            <div th:if="${book.getPromotion() == null || book.getPromotion().getPromotionId() == 0}">
+                                        <span class="new-sale">
+                                            <span th:text="${#numbers.formatDecimal(book.getOriginalPrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                        </span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bestseller-area mb-30" th:if="${bookByPromotion != null && !bookByPromotion.isEmpty()}">
+        <div class="container" th:with="firstBook=${bookByPromotion[0]}">
+            <div class="row">
+                <div class="col-lg-9 col-md-12 col-12">
+                    <div class="single-deal pt-100 d-flex flex-wrap justify-content-between">
+                        <div class="deal-off-day">
+                            <div class="deal-off-day-title mb-30">
+                                <h1>CÁC ƯU ĐÃI HẤP DẪN NHẤT</h1>
+                            </div>
+                            <h4><a th:href="@{/book-detail(id=${firstBook.getBId()})}"
+                                   th:text="${firstBook.getTitle()}"></a></h4>
+                            <div class="sale-area">
+                                <div class="price-box">
+                                    <span class="old-sale"
+                                          th:text="${#numbers.formatDecimal(firstBook.getOriginalPrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                    <span class="new-sale"
+                                          th:text="${#numbers.formatDecimal(firstBook.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                </div>
+                            </div>
+                            <p th:text="${firstBook.getDescription()}"
+                               style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;"></p>
+                        </div>
+                        <div class="banner-img-3" style="width:410px; border: none">
+                            <a th:href="@{/book-detail(id=${firstBook.getBId()})}">
+                                <img th:src="${firstBook.getThumbnail() != null ? firstBook.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                     alt="banner" class="img-fluid"/>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-12 col-12">
+                    <div class="bestseller pt-100 mt-30">
+                        <div class="bestseller-total d-flex flex-wrap">
+                            <div th:each="pBook : ${bookByPromotion.subList(1, (bookByPromotion.size() > 5 ? 5 : bookByPromotion.size()))}"
+                                 class="item col-6 col-sm-4 col-lg-6 max-width-150">
+                                <div class="bestseller-wrapper mb-30">
+                                    <div class="product-img">
+                                        <a th:href="@{/book-detail(id=${pBook.getBId()})}">
+                                            <img th:src="${pBook.getThumbnail() != null ? pBook.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                                 class="img-fluid" style="height:143px; width: 143px"/>
+                                        </a>
+                                    </div>
+                                    <div class="bestseller-details text-center mt-2">
+                                        <h5><a th:href="@{/book-detail(id=${pBook.getBId()})}"
+                                               th:text="${pBook.getTitle()}"></a></h5>
+                                        <span class="new-sale cl-o" th:text="${#numbers.formatDecimal(pBook.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="most-product ">
+        <div class="literary-books mb-30">
+            <div class="container">
+                <div class="row row-noGutter-2">
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 title_top_menu_index row mb-30">
+                        <div class="heading1 col-10">
+                            <h2 class="title-head bl-10"><a th:href="@{/listBook}" class="text-dec">Sách văn học</a></h2>
+                        </div>
+                        <div class="d-md-block d-none col-12 col-md-2">
+                            <a class="see-more text-dec" th:href="@{/listBook}" title="Xem thêm">Xem thêm</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <div class="d-flex flex-wrap">
+                        <div th:each="book : ${literatureBooks}" class="most-product mb-30" style="width: 205px">
+                            <div class="tab-total">
+                                <div class="product-wrapper">
+                                    <div class="product-img">
+                                        <a th:href="@{/book-detail(id=${book.getBId()})}">
+                                            <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                                 th:alt="${book.getTitle()}"
+                                                 class="primary"
+                                                 style="height:220px; width: 240px"/>
+                                        </a>
+                                        <div class="overlay"></div>
+                                        <div class="quick-view" style="display: flex; gap: 10px;">
+                                            <a class="action-view" th:href="@{/book-detail(id=${book.getBId()})}"
+                                               title="Quick View">
+                                                <i class="fa fa-search-plus" style="top: 10px;left: 12px;"></i>
+                                            </a>
+                                            <th:block th:if="${session.userSession != null}">
+                                                <a class="action-view" title="Add Product"
+                                                   th:onclick="'addToCart(' + ${book.getBId()} + ')'"
+                                                   style="cursor: pointer;">
+                                                    <i class="fa-solid fa-cart-shopping fa-xs"
+                                                       style="top: 20px;left: 8px;"></i>
+                                                </a>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                    <div class="price-most-product text-center">
+                                        <h5><a th:href="@{/book-detail(id=${book.getBId()})}" class="text-dec"
+                                               th:text="${book.getTitle()}">Tên sách</a></h5>
+                                        <div class="price-box clearfix d-flex justify-content-center">
+                                            <th:block th:if="${book.getPromotion() != null}">
+                                                <div class="special-price">
+                                            <span class="price cl-o">
+                                                <span th:text="${#numbers.formatDecimal(book.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </span>
+                                                </div>
+                                                <div class="old-price">
+                                            <span class="price product-price-old" style="font-size: 1rem">
+                                                <span th:text="${#numbers.formatDecimal(book.getOriginalPrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </span>
+                                                </div>
+                                            </th:block>
+                                            <th:block th:if="${book.getPromotion() == null}">
+                                                <div class="special-price">
+                                            <span class="price cl-o">
+                                                <span th:text="${#numbers.formatDecimal(book.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </span>
+                                                </div>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="novels mb-30">
+            <div class="container">
+                <div class="row row-noGutter-2">
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 title_top_menu_index row mb-30">
+                        <div class="heading1 col-10">
+                            <h2 class="title-head bl-10"><a th:href="@{/listBook}" class="text-dec">Tiểu thuyết</a></h2>
+                        </div>
+                        <div class="d-md-block d-none col-12 col-md-2">
+                            <a class="see-more text-dec" th:href="@{/listBook}" title="Xem thêm">Xem thêm</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <div class="d-flex flex-wrap">
+                        <div th:each="book : ${novelsBooks}" class="most-product mb-30" style="width: 205px">
+                            <div class="tab-total">
+                                <div class="product-wrapper">
+                                    <div class="product-img">
+                                        <a th:href="@{/book-detail(id=${book.getBId()})}">
+                                            <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                                 th:alt="${book.getTitle()}"
+                                                 class="primary"
+                                                 style="height:220px; width: 240px"/>
+                                        </a>
+                                        <div class="overlay"></div>
+                                        <div class="quick-view" style="display: flex; gap: 10px;">
+                                            <a class="action-view" th:href="@{/book-detail(id=${book.getBId()})}"
+                                               title="Quick View">
+                                                <i class="fa fa-search-plus" style="top: 10px;left: 12px;"></i>
+                                            </a>
+                                            <th:block th:if="${session.userSession != null}">
+                                                <a class="action-view" title="Add Product"
+                                                   th:onclick="'addToCart(' + ${book.getBId()} + ')'"
+                                                   style="cursor: pointer;">
+                                                    <i class="fa-solid fa-cart-shopping fa-xs"
+                                                       style="top: 20px;left: 8px;"></i>
+                                                </a>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                    <div class="price-most-product text-center">
+                                        <h5><a th:href="@{/book-detail(id=${book.getBId()})}" class="text-dec"
+                                               th:text="${book.getTitle()}">Tên sách</a></h5>
+                                        <div class="price-box clearfix d-flex justify-content-center">
+                                            <th:block th:if="${book.getPromotion() != null}">
+                                                <div class="special-price">
+                                            <span class="price cl-o">
+                                                <span th:text="${#numbers.formatDecimal(book.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </span>
+                                                </div>
+                                                <div class="old-price">
+                                            <span class="price product-price-old" style="font-size: 1rem">
+                                                <span th:text="${#numbers.formatDecimal(book.getOriginalPrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </span>
+                                                </div>
+                                            </th:block>
+                                            <th:block th:if="${book.getPromotion() == null}">
+                                                <div class="special-price">
+                                            <span class="price cl-o">
+                                                <span th:text="${#numbers.formatDecimal(book.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </span>
+                                                </div>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="stories mb-30">
+            <div class="container">
+                <div class="row row-noGutter-2">
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 title_top_menu_index row mb-30">
+                        <div class="heading1 col-10">
+                            <h2 class="title-head bl-10"><a th:href="@{/listBook}" class="text-dec">Truyện</a></h2>
+                        </div>
+                        <div class="d-md-block d-none col-12 col-md-2">
+                            <a th:href="@{/listBook}" class="see-more text-dec" title="Xem thêm">Xem thêm</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <div class="d-flex flex-wrap">
+                        <div th:each="book : ${comicBooks}" class="most-product mb-30" style="width: 205px">
+                            <div class="tab-total">
+                                <div class="product-wrapper">
+                                    <div class="product-img">
+                                        <a th:href="@{/book-detail(id=${book.getBId()})}">
+                                            <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                                 th:alt="${book.getTitle()}"
+                                                 class="primary"
+                                                 style="height:220px; width: 240px"/>
+                                        </a>
+                                        <div class="overlay"></div>
+                                        <div class="quick-view" style="display: flex; gap: 10px;">
+                                            <a class="action-view" th:href="@{/book-detail(id=${book.getBId()})}"
+                                               title="Quick View">
+                                                <i class="fa fa-search-plus" style="top: 10px;left: 12px;"></i>
+                                            </a>
+                                            <th:block th:if="${session.userSession != null}">
+                                                <a class="action-view" title="Add Product"
+                                                   th:onclick="'addToCart(' + ${book.getBId()} + ')'"
+                                                   style="cursor: pointer;">
+                                                    <i class="fa-solid fa-cart-shopping fa-xs"
+                                                       style="top: 20px;left: 8px;"></i>
+                                                </a>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                    <div class="price-most-product text-center">
+                                        <h5><a th:href="@{/book-detail(id=${book.getBId()})}" class="text-dec"
+                                               th:text="${book.getTitle()}">Tên sách</a></h5>
+                                        <div class="price-box clearfix d-flex justify-content-center">
+                                            <th:block th:if="${book.getPromotion() != null}">
+                                                <div class="special-price">
+                                            <span class="price cl-o">
+                                                <span th:text="${#numbers.formatDecimal(book.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </span>
+                                                </div>
+                                                <div class="old-price">
+                                            <span class="price product-price-old">
+                                                <span th:text="${#numbers.formatDecimal(book.getOriginalPrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </span>
+                                                </div>
+                                            </th:block>
+                                            <th:block th:if="${book.getPromotion() == null}">
+                                                <div class="special-price">
+                                            <span class="price cl-o">
+                                                <span th:text="${#numbers.formatDecimal(book.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                            </span>
+                                                </div>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="cart-notification-success" style="display: none; z-index: 1050; opacity: 0.9;"
+             class="alert alert-success text-center position-fixed start-50 top-50 translate-middle">
+            Sản phẩm đã được thêm vào giỏ hàng!
+        </div>
+        <div id="cart-notification-error" style="display: none; z-index: 1050; opacity: 0.9;"
+             class="alert alert-success text-center position-fixed start-50 top-50 translate-middle">
+            Không thể thêm sản phẩm vào giỏ hàng!
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/owl.carousel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('.owl-carousel').owlCarousel({
+            loop: true,
+            margin: 20,
+            nav: false,
+            responsive: {
+                0: {items: 1},
+                600: {items: 3},
+                1000: {items: 5}
+            }
+        });
+    });
+
+    function addToCart(bookId) {
+        // Logic Ajax thêm vào giỏ hàng của bạn ở đây
+        console.log("Adding book: " + bookId);
+    }
+</script>
+
+</body>
+</html>

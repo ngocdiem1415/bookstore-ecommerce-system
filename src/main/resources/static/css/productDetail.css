@@ -1,0 +1,114 @@
+body, html {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+}
+
+#buy-now {
+
+}
+
+.p-o{
+    padding: 0;
+}
+
+.container_productDetail {
+    .breadcrumbNAV {
+        margin-top: 20px;
+        margin-bottom: 0;
+        margin-left: 20px;
+
+        a {
+        !important;
+            text-decoration: none;
+            color: #4B908E;
+            font-weight: bold;
+        }
+
+        .breadcrumb {
+            margin-bottom: 0;
+        }
+    }
+
+    .fas {
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-font-smoothing: antialiased;
+        /*display: var(--fa-display, inline-block);*/
+        font-style: normal;
+        font-variant: normal;
+        line-height: 1.5;
+        text-rendering: auto;
+    }
+}
+
+.product {
+    .item-thumb {
+        margin-left: 5px;
+        margin-right: 5px;
+    }
+
+    .btn {
+        background-color: #316064;
+        color: white;
+    }
+
+    .btn:hover {
+        background-color: #B8D7D5;
+        color: black;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+}
+
+
+.content-limited {
+    max-height: 300px; /* Giới hạn chiều cao */
+    overflow: hidden; /* Ẩn nội dung vượt quá chiều cao */
+    position: relative; /* Thiết lập vị trí tương đối */
+}
+
+.content-limited::after {
+    content: ""; /* Tạo một phần tử giả */
+    position: absolute; /* Đặt nó tuyệt đối trong khối cha */
+    bottom: 0; /* Đặt ở đáy của khối */
+    left: 0; /* Bắt đầu từ bên trái */
+    right: 0; /* Kéo dài đến bên phải */
+    height: 100px; /* Chiều cao của gradient */
+    background: linear-gradient(to bottom, transparent, white); /* Gradient từ trắng đến trong suốt */
+    pointer-events: none; /* Không cho phép tương tác với phần tử này */
+}
+
+.hidden {
+    display: none; /* Ẩn nội dung khi không cần thiết */
+}
+
+#toggleContent {
+    display: block; /* Hiển thị nút như một khối */
+    margin: 20px auto; /* Căn giữa nút */
+    padding: 10px 20px; /* Thêm khoảng cách bên trong */
+    background-color: transparent; /* Nền trong suốt */
+    color: blue; /* Màu chữ xanh */
+    border: none; /* Không có đường viền */
+    cursor: pointer; /* Con trỏ khi di chuột là con trỏ bấm */
+    font-size: 16px; /* Kích thước chữ */
+}
+
+.nav-link {
+    margin-top: 10px;
+}
+
+.avatar-wrapper {
+    width: 50px !important;
+    height: 50px !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important; /* hiệu ứng đổ bóng */
+}
+
+.avatar-wrapper img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+}

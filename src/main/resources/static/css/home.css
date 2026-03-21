@@ -1,0 +1,600 @@
+body {
+    margin: 0;
+    padding: 0;
+    background: white;
+}
+
+.container {
+    max-width: 1140px;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+.pt-0 {
+    padding: 0;
+}
+.pt-100 {
+    padding-top: 100px;
+}
+
+.pl-100 {
+    padding-left: 100px;
+}
+
+.pb-100{
+    padding-bottom: 100px;
+}
+.pt-95 {
+    padding-top: 95px;
+}
+.mb-30 {
+    margin-bottom: 30px;
+}
+
+.mt-30 {
+    margin-top: 30px;
+}
+.bt-1 {
+    border-top: 1px solid #e5e5e5;
+}
+
+.bl-10{
+    border-left: 10px solid #0a3622;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+.cl-o{
+    font-weight: 600;
+    color: #f07c29;
+}
+
+.limited-lines {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;          /* Number of lines to show */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+}
+
+.max-width-150{
+    max-width: 150px;
+}
+
+/*----------------------------------------*/
+/*  4. Slider area
+/*----------------------------------------*/
+.carousel .container {
+    position: relative;
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+    position: absolute;
+}
+
+.slider-sale {
+    display: flex;
+    align-items: center; /* Căn giữa theo chiều dọc */
+    gap: 10px; /* Khoảng cách giữa sale1 và sale2 */
+}
+
+.slider-sale .sale1 {
+    font-size: 25px;
+    background: #eeb900;
+}
+
+.slider-sale .sale2 {
+    display: inline-block;
+    text-align: center;
+}
+
+.sale2 .old-price {
+    display: block;
+    font-size: 1rem;
+    color: #999;
+    text-decoration: line-through;
+    margin-bottom: 5px;
+}
+
+.sale2 .new-price {
+    display: block; /* Đặt giá mới dưới */
+    font-size: 1.2rem; /* Kích thước chữ lớn hơn một chút */
+    color: #f07c29; /* Màu sắc nổi bật cho giá mới */
+    font-weight: bold;
+}
+
+
+.new-sale{
+    color: #f07c29;
+}
+
+/*----------------------------------------*/
+/*  4. Slider area
+/*----------------------------------------*/
+
+/*<!-- featured-area-start -->*/
+
+.section-title h2 {
+    display: inline-block;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 30px;
+    position: relative;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+}
+
+.product-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
+.owl-carousel {
+    display: block;
+    width: 100%;
+    z-index: 1;
+}
+
+.owl-stage-outer {
+    overflow: hidden !important; /* Ẩn phần dư thừa */
+    white-space: nowrap; /* Ngăn xuống dòng */
+    display: flex;
+}
+
+.owl-stage {
+    width: auto !important;
+    display: flex !important;
+    flex-wrap: nowrap; /* Ngăn item bị xuống dòng */
+}
+
+.owl-carousel .owl-item {
+    /*position: relative;*/
+    display: inline-block;
+    margin: 10px;
+    text-align: center;
+}
+
+.product-img, .most-product-img {
+    position: relative;
+    overflow: hidden;
+}
+
+.product-img img {
+    width: 220px;
+    height: 240px;
+    object-fit: contain;
+}
+
+.overlay {
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.5);
+    transition: all 0.5s ease;
+    z-index: 1;
+}
+
+.product-img:hover .overlay {
+    top: 0;
+}
+
+
+.quick-view {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    transition: all 0.5s ease;
+    opacity: 0;
+    display: flex
+;
+    justify-content: space-around;
+}
+
+.product-img:hover .quick-view {
+    opacity: 1;
+    transform: translateY(-50%);
+}
+
+.quick-view a {
+    background-color: #316064;
+    border-radius: 50%;
+    color: #fff;
+    display: flex; /* Để sử dụng flexbox */
+    justify-content: center; /* Căn giữa icon theo chiều ngang */
+    align-items: center; /* Căn giữa icon theo chiều dọc */
+    font-size: 22px;
+    height: 45px!important;
+    width: 45px!important;
+    line-height: 61px; /* Giữ cho chiều cao và line-height bằng nhau để căn giữa */
+    transform: scale(0);
+    transition: all 0.5s ease 0s;
+}
+
+.product-img:hover .quick-view a {
+    transform: scale(1); /* Phóng to nút khi hover */
+}
+
+.quick-view .action-view i {
+    font-size: 20px!important; /* Điều chỉnh kích thước icon */
+    position: absolute !important;
+    top: 15px;
+}
+
+.product-flag {
+    left: 0;
+    position: absolute;
+    top: 0;
+
+}
+
+.product-flag li {
+    line-height: 16px;
+}
+
+.product-flag ul li > span {
+    background: #f07c29 none repeat scroll 0 0;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 0 6px;
+    text-align: center;
+    text-transform: uppercase;
+    z-index: 100;
+    position: relative;
+    font-family: "Open Sans", sans-serif;
+}
+
+.product-rating ul li {
+    display: inline-block;
+}
+
+.product-details h5 {
+    margin-bottom: 10px;
+    margin-top: 13px;
+}
+
+.product-details h4 a {
+    color: #333333;
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow: hidden;
+    padding: 0;
+    text-transform: capitalize;
+    transition: .3s;
+    font-family: "Open Sans", sans-serif;
+    text-decoration: none;
+    max-width: 200px;
+}
+
+
+.product-price ul li {
+    display: inline-block;
+    color: #f07c29;
+    font-size: 20px;
+    font-weight: 600;
+    font-family: "Open Sans", sans-serif;
+    font-style: italic;
+}
+
+.product-link {
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    padding-bottom: 8px;
+    position: absolute;
+    right: 0;
+    width: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: .5s;
+    margin-bottom: 1px;
+}
+
+/*<!-- featured-area-end -->*/
+
+/*<!-- bestseller-area-start -->*/
+.bestseller-area{
+    border-bottom: 1px solid #dad7d7;
+}
+.single-deal {
+    overflow: hidden;
+}
+
+.deal-off-day {
+    float: left;
+    padding: 0 15px 0 0;
+    text-align: right;
+    width: 50%;
+}
+.deal-off-day {
+    float: left;
+    padding: 0 15px 0 0;
+    text-align: right;
+    width: 50%;
+}
+.deal-off-day-title h1 {
+    font-size: 25px;
+    text-transform: uppercase;
+    display: inline-block;
+    float: left;
+}
+
+.deal-off-day h4 {
+    margin-top: 85px;
+    margin-bottom: 0;
+}
+
+.deal-off-day h4 a {
+    color: #333;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-transform: capitalize;
+    text-decoration: none;
+    font-family: "Open Sans", sans-serif;
+    transition: .3s;
+}
+
+.deal-off-day .sale-area {
+    overflow: hidden;
+}
+.deal-off-day .sale-area .price-box {
+    font-style: italic;
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: nowrap; /* Không cho nội dung xuống dòng */
+    gap: 10px;
+    justify-content: right;
+}
+
+.price-box .old-sale {
+    color: #333;
+    font-size: 18px;
+    font-weight: 400;
+    text-decoration: line-through;
+    font-family: "Open Sans", sans-serif;
+}
+
+.price-box .new-sale {
+    color: #f07c29;
+    display: block;
+    font-size: 28px;
+    font-weight: 600;
+    font-style: italic;
+}
+
+.deal-off-day p {
+    clear: both;
+    font-size: 16px;
+    line-height: 24px;
+    padding: 30px 0;
+    color: #333;
+}
+
+.timer .cdown {
+    color: #666;
+    display: inline-block;
+    margin: 0 0 0 10px;
+    text-transform: capitalize;
+    text-align: center;
+}
+.timer .cdown span {
+    border: 1px solid #CECECE;
+    border-radius: 4px;
+    color: #333;
+    display: block;
+    font-size: 30px;
+    height: 58px;
+    line-height: 55px;
+    text-align: center;
+    width: 70px;
+    text-decoration: none;
+}
+.banner-img-3 {
+    float: right;
+    padding-left: 10px;
+    margin-top: 50px;
+    padding-top: 40px;
+}
+
+.banner-img-3 img {
+    display: block;
+    width: 100%;
+}
+/*<!-- /bestseller-area-start -->*/
+
+.bestseller-wrapper {
+    position: relative;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.bestseller-details h5 a {
+    color: #333333;
+    display: block;
+    font-size: 15px;
+    line-height: 1;
+    text-transform: capitalize;
+    transition: .3s;
+    text-decoration: none;
+}
+
+.price-box .old-sale {
+    display: block;
+    font-size: 1rem;
+    color: #999;
+    text-decoration: line-through;
+    margin-bottom: 5px;
+}
+
+
+/*<!-- /bestseller-area-end -->*/
+
+/*<!-- most-product-area-start -->*/
+.title_top_menu_index .heading1 h2 {
+    font-size: 24px;
+    text-align: left;
+    position: relative;
+    padding-left: 14px;
+    padding-right: 15px;
+    display: block;
+}
+.product-wrapper {
+    width: 240px; /* Đặt chiều rộng cố định cho khung sản phẩm */
+    margin: 0 auto; /* Căn giữa khung sản phẩm */
+}
+
+.most-product .product-wrapper:hover{
+    box-shadow:  5px 5px 10px rgba(0, 0, 0, 0.1);
+}
+
+.title_top_menu_index .d-md-block .see-more{
+    padding: 10px;
+    display: inline-block;
+    box-shadow:  5px 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+.title_top_menu_index .d-md-block .see-more:hover{
+    background: #b7d6d4;
+
+}
+.price-most-product .price-box .old-price {
+    display: block;
+    color: #999;
+    text-decoration: line-through;
+    margin-bottom: 5px;
+    top: 50%;
+    white-space: nowrap; /* Không cho chữ xuống dòng */
+    overflow: hidden; /* Ẩn chữ tràn */
+    text-overflow: ellipsis;
+}
+
+.price-most-product h5 a {
+    text-decoration: none;
+    color: black;
+    font-weight: 500;
+    font-size: 16px;
+}
+
+
+.price-box .old-price .price{
+    color: #999;
+    padding-left:10px;
+    font-size: 14px;
+}
+
+/*<!-- most-product-area-end -->*/
+
+
+/*<!-- banner-area-start -->*/
+.single-banner {
+    display: flex;
+}
+
+.single-banner .banner-img {
+    margin-right: 12px;
+    margin-top: 4px;
+}
+
+.banner-img a {
+    transition: all 0.3s ease 0s;
+    text-decoration: none;
+}
+
+.banner-img img {
+    max-width: 100%;
+    height: auto;
+}
+
+.single-banner .banner-text h4 {
+    color: #222;
+    font-family: "Open Sans", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.single-banner .banner-text p {
+    color: #333;
+    font-size: 13px;
+    font-weight: 400;
+    margin-bottom: 0;
+}
+
+.quick-view .action-view i {
+    font-size: 20px !important;
+    position: absolute !important;
+    margin: 5px 0px 1px -1px;
+}
+
+.product-wrapper {
+    width: 240px; /* Chiều rộng cố định cho sản phẩm */
+    margin: 10px; /* Khoảng cách giữa các thẻ */
+    display: inline-block; /* Giữ các thẻ hiển thị trên một hàng nhưng cách nhau */
+    vertical-align: top; /* Đảm bảo các thẻ được căn đều theo chiều dọc */
+}
+
+.product-img {
+    margin-bottom: 10px; /* Khoảng cách giữa ảnh và nội dung bên dưới */
+}
+
+.price-most-product {
+    padding: 10px 0; /* Khoảng cách bên trong giữa tiêu đề và giá */
+}
+
+.price-box {
+    gap: 10px; /* Khoảng cách giữa giá đặc biệt và giá cũ */
+}
+
+.quick-view {
+    margin-top: 5px; /* Khoảng cách giữa biểu tượng Quick View và nội dung bên dưới */
+}
+
+.price-most-product h5 {
+    margin-bottom: 8px; /* Tạo khoảng cách dưới tiêu đề */
+}
+
+.product-container {
+    display: flex; /* Sử dụng flexbox để quản lý bố cục */
+    flex-wrap: wrap; /* Đảm bảo các sản phẩm tự xuống dòng khi không đủ chỗ */
+    justify-content: center; /* Căn giữa các sản phẩm trong container */
+    gap: 20px; /* Tạo khoảng cách đều giữa các sản phẩm */
+    margin-top: 20px; /* Khoảng cách từ các thành phần bên trên */
+}
+
+/* Thẻ sản phẩm */
+.product-wrapper {
+    width: 240px; /* Chiều rộng cố định cho từng sản phẩm */
+    margin: 0; /* Không cần margin ở đây, khoảng cách sẽ do gap của flexbox tạo */
+    box-sizing: border-box; /* Đảm bảo padding không làm tăng kích thước khung */
+    display: flex;
+    flex-direction: column; /* Các thành phần bên trong thẻ sắp xếp theo cột */
+    align-items: center; /* Căn giữa nội dung bên trong thẻ */
+}
+
+.d-flex {
+    display: flex !important;
+    justify-content: space-around;
+}
+
+/*<!-- banner-area-end -->*/
+
+
+
+
+@media only screen and (min-width: 480px) and (max-width: 767px) {
+    .container {
+        max-width: 460px;
+    }
+}
