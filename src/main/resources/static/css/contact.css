@@ -1,0 +1,113 @@
+* {
+    margin: 0;
+    padding: 0;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #fff;
+    line-height: 1.9;
+    color: #8c8c8c;
+}
+
+.container-contact {
+    width: 90%;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.row-contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+}
+
+.row-contact .col-md-6 {
+    flex: 1;
+    min-width: 300px; /* Ensures columns don't get too narrow */
+    margin: 10px 0;
+}
+
+.container-contact .row-contact .form {
+    text-align: center;
+    color: #3B4F60;
+    padding: 10px;
+}
+
+.container-contact .row-contact .form h3 {
+    font-size: 2em;
+    color: #333;
+    font-weight: normal;
+}
+
+.container-contact .row-contact .form .tel {
+    font-size: 1.4rem;
+    color: #fa8b56;
+}
+
+.container-contact .row-contact .form.detail {
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+.container-contact .row-contact .form .mess {
+    color: black;
+    margin-bottom: 28px;
+}
+
+.container-contact .row-contact .form .form-control {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.row-contact .form .row #submitBtn {
+    background-color: #4B908E;
+    color: white;
+    padding: 10px 20px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.row-contact .form .row #submitBtn:hover {
+    background-color: #316064;
+}
+
+.container-contact .row-contact iframe {
+    width: 100%;
+    height: 467px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin-top: 7px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container-contact .row-contact .form h3 {
+        font-size: 1.5em;
+    }
+
+    .container-contact {
+        width: 100%;
+        margin: 10px auto;
+    }
+
+    .container-contact .row-contact iframe {
+        height: 300px;
+    }
+
+    .row-contact .form .row #submitBtn {
+        width: 100%;
+        padding: 12px;
+    }
+}
