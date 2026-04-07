@@ -201,7 +201,7 @@
 
 .head-filter p {
     font-size: 16px;
-    margin: 0;
+    margin: 8px 70px 0 0;
     color: #666;
 }
 
@@ -340,12 +340,11 @@ i.home-product-item__action-icon-fill {
 
 .home-product-item__rating {
     margin-top: 2px;
-    font-size: 14px;
+    font-size: 16px;
     transform: scale(0.8);
     transform-origin: right;
     color: #d5d5d5;
 }
-
 
 .home-product-btn {
     padding: 10px 30px;
