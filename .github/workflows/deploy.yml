@@ -57,12 +57,20 @@ jobs:
             mkdir -p /app/ecommerce-web
             cd /app/ecommerce-web
             
-            # Đăng nhập vào Registry ngay trên server để có quyền kéo ảnh
+            # 1. Chuyển tên Repo về chữ thường (Quan trọng)
+            LOWER_REPO=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+            
+            # 2. Đăng nhập vào Registry
             echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             
-            # Lấy file docker-compose.yml từ repo về server
+            # 3. Tải file docker-compose.yml mới nhất
             curl -L https://raw.githubusercontent.com/${{ github.repository }}/cicd/docker-compose.yml -o docker-compose.yml
             
-            # Kéo ảnh mới và khởi chạy
+            # 4. Chạy Docker Compose và truyền TRỰC TIẾP các biến vào
+            # Chúng ta dùng "export" để Docker Compose trên server hiểu được các biến này
+            export GITHUB_REPOSITORY=$LOWER_REPO
+            export DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            export EMAIL=${{ secrets.GMAIL_USERNAME }}
+            
             docker compose pull
             docker compose up -d --build
