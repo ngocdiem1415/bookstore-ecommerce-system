@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <title>Category</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.theme.default.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.0/mdb.min.css"/>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/category.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+<div th:replace="~{layout/header :: header}"></div>
+
+<!--content-->
+<div class="app__container">
+    <!--    head -->
+    <div class="grid__head">
+        <div class="head">
+            <h2 class="head__title">Tất cả sách</h2>
+            <div class="head-filter">
+                <div><p>Ưu tiên xem:</p></div>
+                <!--Section: Sorting-->
+                <div class="head-filter__list">
+                    <div class="col-8 col-lg-6 d-flex justify-content-end mt-2">
+                        <select data-mdb-select-init id="sort-by">
+                            <option value="0">Hàng mới nhất</option>
+                            <option value="1">Hàng cũ nhất</option>
+                            <option value="2">Giá tăng dần</option>
+                            <option value="3">Giá giảm dần</option>
+                            <option value="4">Hàng giảm giá</option>
+                        </select>
+<!--                        <label class="form-label select-label" id="apply">Sắp xếp</label>-->
+                    </div>
+                </div>
+                <!--Section: Sorting-->
+            </div>
+        </div>
+    </div>
+    <!--        category and product-->
+    <div class="grid">
+        <div class="grid__row-left">
+            <div class="col-md-2">
+                <nav class="category">
+                    <div class="category-form">
+                        <h4 class="category__heading">Nhà xuất bản</h4>
+                        <div class="category-scroll">
+                            <div class="category-inform">
+                                <th:block th:each=" publisher : ${publishers}">
+                                    <div class="publisher-item">
+                                        <input type="radio" th:id="${publisher.getPId()}" name="publisher"
+                                               th:value="${publisher.getPId()}">
+                                        <label class="checkbox-label"
+                                               th:for="${publisher.getPId()}" th:text="${publisher.getPName()}"></label>
+                                    </div>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="category-form">
+                        <h4 class="category__heading">Loại sách</h4>
+                        <div class="category-inform">
+                            <th:block th:each="category : ${categories}">
+                                <div class="categories-item">
+                                    <input type="radio" th:id="${category.getCategoryId()}" name="category"
+                                           th:value="${category.getCategoryId()}">
+                                    <label class="checkbox-label"
+                                           th:for="${category.getCategoryId()}"
+                                           th:text="${category.getCategoryName()}"></label>
+                                </div>
+                            </th:block>
+                        </div>
+                    </div>
+                    <div class="category-form">
+                        <h4 class="category__heading">Giá cả</h4>
+
+                        <div class="category-inform">
+                            <input type="radio" id="100" name="priceRange" value="<100k">
+                            <label class="checkbox-label" for="100">Giá dưới 100.000đ</label>
+                        </div>
+
+                        <div class="category-inform">
+                            <input type="radio" id="200" name="priceRange" value="100k-200k">
+                            <label class="checkbox-label" for="200">100.000đ - 200.000đ</label>
+                        </div>
+
+                        <div class="category-inform">
+                            <input type="radio" id="300" name="priceRange" value="200k-300k">
+                            <label class="checkbox-label" for="300">200.000đ - 300.000đ</label>
+                        </div>
+
+                        <div class="category-inform">
+                            <input type="radio" id="500" name="priceRange" value="300k-500k">
+                            <label class="checkbox-label" for="500">300.000đ - 500.000đ</label>
+                        </div>
+
+                        <div class="category-inform">
+                            <input type="radio" id="1000" name="priceRange" value="500k-1000k">
+                            <label class="checkbox-label" for="1000">500.000đ - 1.000.000đ</label>
+                        </div>
+
+                        <div class="category-inform">
+                            <input type="radio" id=">1000" name="priceRange" value=">1000k">
+                            <label class="checkbox-label" for=">1000">Giá trên 1.000.000đ</label>
+                        </div>
+                    </div>
+                    <div class="category-form">
+                        <h4 class="category__heading">Đánh Giá Sao</h4>
+                        <div class="category-inform">
+                            <label><input type="radio" name="rating" value="4"> ⭐⭐⭐⭐ trở lên</label><br>
+                            <label><input type="radio" name="rating" value="3"> ⭐⭐⭐ trở lên</label><br>
+                            <label><input type="radio" name="rating" value="2"> ⭐⭐ trở lên</label><br>
+                            <label><input type="radio" name="rating" value="1"> ⭐ trở lên</label>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+        <div class="grid__row--content">
+            <div class="col-md-10">
+                <div class="home-product">
+                    <div id="product-container" class="grid__row listBook"></div>
+                </div>
+
+                <!-- Phân trang -->
+                <div class="p-4 d-flex justify-content-end">
+                    <ul class="pagination" id="pagination"></ul>
+                    <input type="hidden" value="" id="page" name="page">
+                    <input type="hidden" value="" id="maxPageItem" name="maxPageItem">
+                </div>
+            </div>
+        </div>
+        <form id="filter-form">
+            <input type="hidden" name="publisher" id="publisherFilter">
+            <input type="hidden" name="category" id="categoryFilter">
+            <input type="hidden" name="firstPrice" id="firstPriceFilter">
+            <input type="hidden" name="secondPrice" id="secondPriceFilter">
+            <input type="hidden" name="rating" id="ratingFilter">
+            <input type="hidden" name="sort" id="sortFilter">
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/owl.carousel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.0/mdb.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twbs-pagination/1.4.2/jquery.twbsPagination.min.js"></script>
+
+
+<!--format tiền tệ-->
+<script src="js/FormatMoney.js"></script>
+
+<script th:inline="javascript">
+    /* 1. Lấy keyword an toàn từ URL bằng Thymeleaf Inlining */
+    let keyword = [[${param.find != null ? param.find[0] : ''}]];
+    let page = 1;
+    const maxItems = 20;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById("searchInput");
+        if (searchInput) {
+            searchInput.value = keyword;
+        }
+        fetchProducts(page, maxItems, keyword);
+    });
+
+    /* 2. Xử lý sự kiện Filter */
+    $("input[name='publisher'], input[name='category'], input[name='priceRange'], input[name='rating']").change(function () {
+        page = 1;
+        $("#pageFilter").val("1");
+
+        // Cập nhật các hidden input trong form filter
+        $("#publisherFilter").val($("input[name='publisher']:checked").val());
+        $("#categoryFilter").val($("input[name='category']:checked").val());
+        $("#ratingFilter").val($("input[name='rating']:checked").val());
+
+        let selectedValue = $("input[name='priceRange']:checked").val();
+        if (!selectedValue) {
+            $("#firstPriceFilter").val("");
+            $("#secondPriceFilter").val("");
+        } else {
+            let priceRange = selectedValue.match(/\d+/g);
+            if (priceRange && priceRange.length >= 2) {
+                let firstPrice = parseInt(priceRange[0]) * 1000;
+                let secondPrice = parseInt(priceRange[1]) * 1000;
+                $("#firstPriceFilter").val(firstPrice);
+                $("#secondPriceFilter").val(secondPrice);
+            }
+        }
+
+        fetchProducts(page, maxItems, keyword);
+    });
+
+    /* 3. Sắp xếp */
+    $("#sort-by").change(function () {
+        $("#sortFilter").val($(this).val());
+        fetchProducts(1, maxItems, keyword);
+    });
+
+    function fetchProducts(page, maxItems, findWord) {
+        $.ajax({
+            url: '/books/filter',
+            method: 'GET',
+            dataType: 'json',
+            data: $("#filter-form").serialize() + "&page=" + page + "&maxItems=" + maxItems + "&find=" + findWord,
+            success: function (json) {
+                let data = "";
+                let obj = json.products; // DTO list: BookFilterResponse
+                let totalItems = json.totalItems;
+                let totalItemsOnPage = json.totalItemsOnPage;
+                let itemsPerPage = 20;
+                let maxPage = Math.ceil(totalItems / itemsPerPage);
+
+                // Xóa nội dung cũ
+                $('#product-container').empty();
+
+                // Duyệt qua danh sách DTO
+                obj.forEach(function (val) {
+                    data += '<div class="grid-md-2-4">' +
+                        '<a href="book-detail?id=' + val.bId + '">' +
+                        '<div class="home-product-item">' +
+                        '<div class="home-product-item__img" ';
+                    const imageUrl = val.thumbnail || '/img/logo/default_image.png';
+                    data += 'style="background-image: url(' + imageUrl + ' )"></div>';
+
+                    data +=
+                        '<h4 class="home-product-item__name">' + val.title + '</h4>' +
+                        '<div class="home-product-item__price">';
+
+                    // Hiển thị giá dựa trên promotionId
+                    if (val.promotionId == 0) {
+                        let priceCurrent = formatCurrencyVN(val.originalPrice);
+                        data += '<span class="home-product-item__price-current original-price">' + priceCurrent +' đ</span>' +
+                            '</div>';
+                    } else {
+                        let salePrice = formatCurrencyVN(val.salePrice);
+                        let oldPrice = formatCurrencyVN(val.originalPrice);
+                        data += '<span class="home-product-item__price-current unit-price">' + salePrice + ' đ</span>' +
+                            '<span class="home-product-item__price-old original-price">' + oldPrice + ' đ</span>' + '</div>';
+                    }
+
+                    data +=
+                        // Hành động yêu thích
+                        '<div class="home-product-item__action">' +
+                        '<span class="home-product-item__like home-product-item__like--liked">' +
+                        '<i class="home-product-item__action-icon-empty fa-regular fa-heart"></i>' +
+                        '<i class="home-product-item__action-icon-fill fa-solid fa-heart"></i>' +
+                        '</span>';
+
+                    // Đánh giá
+                    data += '<div class="home-product-item__rating">' +
+                        '<ul class="rating" style= "display:flex" data-mdb-value="' + val.rating + '">';
+                    for (let i = 1; i <= 5; i++) {
+                        if (i <= Math.round(val.rating)) {
+                            data += '<li><i class="fas fa-star fa-sm" style="color: gold;"></i></li>';
+                        } else {
+                            data += '<li><i class="far fa-star fa-sm" style="color: gold;"></i></li>';
+                        }
+                    }
+
+                    data += '</ul>';
+                    data += '</div>'; // Đóng home-product-item__rating
+                    data += '</div>'; // Đóng home-product-item__action
+                    data += '</div>'; // Đóng home-product-item
+                    data += '</a>';   // Đóng thẻ a
+                    data += '</div>'; // Đóng grid-md-2-4
+                });
+
+                // Thêm các sản phẩm vào DOM
+                $('#product-container').html(data);
+
+                // Cập nhật phân trang
+                if (totalItemsOnPage < 10) {
+                    $('#pagination').hide(); // Ẩn phân trang khi chỉ có một trang
+                } else {
+                    $('#pagination').twbsPagination({
+                        totalPages: maxPage,
+                        visiblePages: 5,
+                        onPageClick: function (event, page) {
+                            $('#page').val(page); // Cập nhật trang hiện tại
+                            console.log("Trang hiện tại: " + page);
+                            fetchProducts(page, maxItems, keyword); // Tải lại sản phẩm khi click vào trang
+                        }
+                    });
+                }
+
+            }
+            ,
+            error: function (xhr, status, error) {
+                console.log("Có lỗi xảy ra khi lấy dữ liệu: " + error);
+            }
+        });
+    }
+
+    function formatCurrencyVN(number) {
+        return new Intl.NumberFormat('vi-VN').format(number);
+    }
+</script>
+</body>
+</html>

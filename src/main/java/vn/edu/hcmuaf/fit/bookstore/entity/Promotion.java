@@ -15,12 +15,13 @@ import java.util.List;
 public class Promotion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "promotion_id")
     private Integer promotionId;
 
     @Column(unique = true, nullable = false)
     private String promotionName;
 
-    private BigDecimal discount;
+    private double discount;
 
     private LocalDateTime startDate;
     private LocalDateTime endDate;

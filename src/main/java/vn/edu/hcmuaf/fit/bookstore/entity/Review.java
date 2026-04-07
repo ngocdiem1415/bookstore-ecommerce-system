@@ -16,10 +16,14 @@ public class Review {
     private Integer reviewId;
 
     @ManyToOne @JoinColumns({
-            @JoinColumn(name = "invoice_id", referencedColumnName = "invoice_id"),
-            @JoinColumn(name = "b_id", referencedColumnName = "b_id")
+            @JoinColumn(name = "invoice_id", referencedColumnName = "invoice_id", insertable = false, updatable = false),
+            @JoinColumn(name = "b_id", referencedColumnName = "b_id", insertable = false, updatable = false)
     })
     private InvoiceDetail invoiceDetail;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "b_id")
+    private Book book;
 
     @ManyToOne @JoinColumn(name = "uid")
     private User user;

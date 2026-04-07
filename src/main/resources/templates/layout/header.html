@@ -25,8 +25,8 @@
 
             <div class="col-md-3 clearfix d-flex">
                 <ul class="account-menu mr-1" style="list-style: none; display: flex;">
-                    <li th:if="${userSession != null}" class="account box mt-4">
-                        <a href="javascript:void(0)" th:text="${userSession.username}">Username</a>
+                    <li th:if="${session.userSession != null}" class="account box mt-4">
+                        <a href="javascript:void(0)" th:text="${session.userSession.username}">Username</a>
                         <i class="fa-solid fa-angle-down"></i>
                         <ul class="subnav">
                             <li class="border-bottom border-gray"><a th:href="@{/profile}">Hồ sơ</a></li>
@@ -34,7 +34,7 @@
                         </ul>
                     </li>
 
-                    <li th:if="${userSession == null}" class="account box mt-4">
+                    <li th:if="${session.userSession == null}" class="account box mt-4">
                         <a href="javascript:void(0)">Tài khoản</a>
                         <i class="fa-solid fa-angle-down"></i>
                         <ul class="subnav">
@@ -45,7 +45,7 @@
                 </ul>
 
                 <div class="shopping-cart mt-4">
-                    <a th:if="${userSession != null}" th:href="@{/cart}" style="color: black">
+                    <a th:if="${session.userSession != null}" th:href="@{/cart}" style="color: black">
                         <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" fill="currentColor"
                              class="bi bi-bag-check" viewBox="0 0 16 16">
                             <path fill-rule="evenodd"
@@ -54,7 +54,7 @@
                         </svg>
                     </a>
 
-                    <a th:if="${userSession == null}" th:href="@{/login}" style="color: gray;">
+                    <a th:if="${session.userSession == null}" th:href="@{/login}" style="color: gray;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" fill="currentColor"
                              class="bi bi-bag-check" viewBox="0 0 16 16">
                             <path fill-rule="evenodd"
@@ -72,7 +72,7 @@
             <ul class="main-nav nav">
                 <li class="nav-item"><a th:href="@{/home}">Trang chủ</a></li>
                 <li class="nav-item"><a th:href="@{/about-us}">Giới thiệu</a></li>
-                <li class="nav-item"><a th:href="@{/listBook}">Sản phẩm</a></li>
+                <li class="nav-item"><a th:href="@{/books}">Sản phẩm</a></li>
                 <li class="nav-item"><a th:href="@{/policy}">Chính sách</a></li>
                 <li class="nav-item"><a th:href="@{/contact}">Liên hệ</a></li>
             </ul>

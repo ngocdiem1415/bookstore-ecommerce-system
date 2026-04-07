@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Entity
@@ -14,6 +15,7 @@ import java.util.List;
 public class Book extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "b_id")
     private Integer bId;
     private String title;
     private String author;
@@ -44,8 +46,11 @@ public class Book extends BaseEntity {
     private Integer stockQuantity;
     private Integer status = 0;
 
-    @OneToMany(mappedBy = "book", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "book", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Image> images;
+
+    @OneToMany(mappedBy = "book", fetch = FetchType.LAZY)
+    private List<Review> reviews;
 
     @Transient
     private Image thumbnail;
@@ -54,13 +59,20 @@ public class Book extends BaseEntity {
     private double rating;
 
     @Transient
-    private double salePrice;
+    private BigDecimal salePrice;
 
-    public double getSalePrice(){
-        if (originalPrice == null) return 0.0;
-        double basePrice = originalPrice.doubleValue();
-        if (promotion == null) return basePrice;
-        double discountVal = promotion.getDiscount().doubleValue();
-        return basePrice - (basePrice * (discountVal / 100.0));
+    public BigDecimal getSalePrice() {
+        if (this.salePrice == null) {
+            if (this.originalPrice == null) return BigDecimal.ZERO;
+
+            if (this.promotion != null && this.promotion.getDiscount() > 0) {
+                BigDecimal discountPercent = BigDecimal.valueOf(this.promotion.getDiscount());
+                this.salePrice = this.originalPrice.subtract(this.originalPrice.multiply(discountPercent))
+                        .setScale(2, RoundingMode.HALF_UP);
+            } else {
+                this.salePrice = this.originalPrice;
+            }
+        }
+        return this.salePrice;
     }
 }

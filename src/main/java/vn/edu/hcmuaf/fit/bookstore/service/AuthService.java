@@ -42,7 +42,6 @@ public class AuthService {
         }
 
         session.setAttribute("userSession", user);
-
         // Lấy danh sách mã quyền (Permissions)
         List<Integer> permissions = roleService.getPermissionByUserId(user.getUid());
         session.setAttribute("permissions", permissions);

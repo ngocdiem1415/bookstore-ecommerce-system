@@ -1,5 +1,6 @@
 package vn.edu.hcmuaf.fit.bookstore.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,19 +13,11 @@ import vn.edu.hcmuaf.fit.bookstore.service.BookService;
 import java.util.List;
 
 @Controller
+@RequiredArgsConstructor
 public class HomeController {
-    @Autowired
-    private BookService bookDetailService;
+    private final BookService bookDetailService;
+    private final BookService bookService;
 
-    @Autowired
-    private BookService bookService;
-
-    public HomeController(BookService bookDetailService, BookService bookService) {
-        this.bookDetailService = bookDetailService;
-        this.bookService = bookService;
-    }
-
-    // GET /home
     @GetMapping("/home")
     public String home(Model model) {
 
@@ -32,7 +25,7 @@ public class HomeController {
         List<Book> newBooks = bookDetailService.newBooks(10);
         model.addAttribute("newBooks", newBooks);
 
-        // Sách theo khuyến mãi
+        // Lấy sản phẩm theo promotionId trong ngày
         List<Book> bookByPromotion = bookDetailService.getBookByListPromotion();
         model.addAttribute("bookByPromotion", bookByPromotion);
 
@@ -54,7 +47,7 @@ public class HomeController {
         return "home";
     }
 
-    @PostMapping("/home")
+    @PostMapping
     public String redirectToDetail(@RequestParam(required = false) String id) {
         if (id != null && !id.trim().isEmpty()) {
             return "redirect:/book-detail?id=" + id;
