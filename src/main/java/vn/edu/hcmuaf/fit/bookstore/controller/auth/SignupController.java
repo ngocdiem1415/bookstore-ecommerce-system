@@ -2,6 +2,7 @@ package vn.edu.hcmuaf.fit.bookstore.controller.auth;
 
 import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,18 +24,12 @@ import java.util.Map;
 
 
 @Controller
+@RequiredArgsConstructor
 public class SignupController {
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private LogService logService;
-
-    @Autowired
-    private LoginAttemptTracker loginAttemptTracker;
+    private final EmailService emailService;
+    private final UserService userService;
+    private final LogService logService;
+    private final LoginAttemptTracker loginAttemptTracker;
 
     @GetMapping("/signup")
     public String showSignupPage() {

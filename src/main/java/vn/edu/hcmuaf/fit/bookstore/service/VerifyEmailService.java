@@ -3,6 +3,7 @@ package vn.edu.hcmuaf.fit.bookstore.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hcmuaf.fit.bookstore.entity.VerifyEmail;
 import vn.edu.hcmuaf.fit.bookstore.repository.VerifyEmailRepository;
 
@@ -16,6 +17,7 @@ public class VerifyEmailService {
     private final VerifyEmailRepository verifyEmailRepository;
 
     // Luu mã token vào database và gửi email xác minh
+    @Transactional
     public void saveVerifyEmail(String email, String token) {
         LocalDateTime createdAt = LocalDateTime.now();
         LocalDateTime expiresAt = createdAt.plusMinutes(2);
@@ -25,6 +27,7 @@ public class VerifyEmailService {
         verifyEmailRepository.insertVerifyEmail(email, token, expiresTimestamp);
     }
 
+    @Transactional(readOnly = true)
     public VerifyEmail selectVerifyEmailByCode(String code) {
         List<VerifyEmail> verifyEmails = verifyEmailRepository.findByToken(code);
         if (verifyEmails.isEmpty()) {

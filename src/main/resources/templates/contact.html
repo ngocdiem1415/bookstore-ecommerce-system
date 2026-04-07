@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Home</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.carousel.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.theme.default.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" th:href="@{/css/contact.css}">
+  <link rel="stylesheet" th:href="@{/css/header.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+<div th:replace="~{layout/header :: header}"></div>
+
+<div class="content-contact">
+  <div class="container-contact">
+    <div class="row-contact">
+      <div class="col-md-6">
+        <div class="form">
+          <h3>LIÊN HỆ</h3>
+          <p class="tel">19006750</p>
+          <p class="detail">Làm việc từ Thứ 2 - Thứ 6 hàng tuần</p>
+          <div class="row form-group">
+            <form action="post" class="form" id="contact" name="contactForm">
+              <p class="mess">Bạn cần trợ giúp, hãy gửi lời nhắn cho chúng tôi</p>
+              <div class="name">
+                <input type="text" class="form-control" name="name" id="name" placeholder="Họ và tên">
+              </div>
+              <div class="email">
+                <input type="email" class="form-control" name="email" id="email" placeholder="Email">
+              </div>
+              <div class="message">
+                                <textarea name="message" id="message" cols="30" rows="5" class="form-control"
+                                          placeholder="Nội dung"></textarea>
+              </div>
+            </form>
+          </div>
+          <div class="row">
+            <div class="col-md-12">
+              <button type="submit" class="btn btn-primary" id="submitBtn">Gửi liên hệ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.2145255159858!2d106.78918677583907!3d10.871281657435302!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3175276398969f7b%3A0x9672b7efd0893fc4!2zVHLGsOG7nW5nIMSQ4bqhaSBo4buNYyBOw7RuZyBMw6JtIFRQLiBI4buTIENow60gTWluaA!5e0!3m2!1svi!2s!4v1730259075171!5m2!1svi!2s"
+                width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="footer">
+  <div class="footer-row">
+    <div class="footer-col">
+      <a href="" class="mb-4"><img th:src="@{/img/logo/new_logo.png}"/></a>
+      <p class="detail mb-4">Nơi cung cấp trí thức cho bạn.</p>
+      <div class="detail-icons ">
+        <p><i class="fa-solid fa-location-dot"></i>VQCR+GP6, khu pho 6, Thu Đuc, Ho Chi Minh</p>
+        <p><i class="fa-solid fa-phone"></i>0123456789</p>
+        <p><i class="fa-solid fa-envelope"></i>@st.hcmuaf.edu.vn</p>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Về chúng tôi</h4>
+      <ul class="links">
+        <li><a href="#">Nguyễn Thị Ngọc Diễm</a></li>
+        <li><a href="#">Võ Nguyễn Thanh Diệu</a></li>
+        <li><a href="#">Nguyễn Hữu Thịnh</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Chính sách</h4>
+      <ul class="links">
+        <li><a href="#">Trang chủ</a></li>
+        <li><a href="#">Chính sách bảo mật</a></li>
+        <li><a href="#">Sản phẩm</a></li>
+        <li><a href="#">Tin tức</a></li>
+        <li><a href="#">Liên hệ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Gửi Email</h4>
+      <p>
+        Đăng ký nhận thông tin mới nhất từ chúng tôi.
+      </p>
+      <form action="#">
+        <input type="text" placeholder="Email" required>
+        <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+      <div class="icons">
+        <i class="fa-brands fa-facebook-f"></i>
+        <i class="fa-brands fa-twitter"></i>
+        <i class="fa-brands fa-linkedin"></i>
+        <i class="fa-brands fa-github"></i>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="footer-copyright d-flex justify-content-center">
+    <p>&copy; 2024 BookStore | Designed by <span>Team TDD</span></p>
+  </div>
+</section>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+</body>
+</html>

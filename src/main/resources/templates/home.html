@@ -15,7 +15,7 @@
     <link rel="stylesheet" th:href="@{/css/footer.css}">
 </head>
 <body>
-<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{layout/header :: header}"></div>
 <div class="section">
     <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
         <div class="container mt-30 d-flex justify-content-center" style="width: 990px; height:350px">
@@ -79,12 +79,12 @@
                             </div>
 
                             <div class="product-details text-center pt-2">
-                                <div class="limited-lines">
-                                    <h4>
+<!--                                <div class="limited-lines">-->
+                                    <h4 class="limited-lines">
                                         <a th:href="@{/book-detail(id=${book.getBId()})}" th:text="${book.getTitle()}">Tên
                                             sách</a>
                                     </h4>
-                                </div>
+<!--                                </div>-->
                                 <div class="product-price">
                                     <ul>
                                         <li>
@@ -169,15 +169,15 @@
     </div>
 
     <div class="most-product ">
-        <div class="literary-books mb-30">
+        <div class="literary-books mb-30 mt-30">
             <div class="container">
                 <div class="row row-noGutter-2">
                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 title_top_menu_index row mb-30">
                         <div class="heading1 col-10">
-                            <h2 class="title-head bl-10"><a th:href="@{/listBook}" class="text-dec">Sách văn học</a></h2>
+                            <h2 class="title-head bl-10"><a th:href="@{/books}" class="text-dec">Sách văn học</a></h2>
                         </div>
                         <div class="d-md-block d-none col-12 col-md-2">
-                            <a class="see-more text-dec" th:href="@{/listBook}" title="Xem thêm">Xem thêm</a>
+                            <a class="see-more text-dec" th:href="@{/books}" title="Xem thêm">Xem thêm</a>
                         </div>
                     </div>
                 </div>
@@ -247,10 +247,10 @@
                 <div class="row row-noGutter-2">
                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 title_top_menu_index row mb-30">
                         <div class="heading1 col-10">
-                            <h2 class="title-head bl-10"><a th:href="@{/listBook}" class="text-dec">Tiểu thuyết</a></h2>
+                            <h2 class="title-head bl-10"><a th:href="@{/books}" class="text-dec">Tiểu thuyết</a></h2>
                         </div>
                         <div class="d-md-block d-none col-12 col-md-2">
-                            <a class="see-more text-dec" th:href="@{/listBook}" title="Xem thêm">Xem thêm</a>
+                            <a class="see-more text-dec" th:href="@{/books}" title="Xem thêm">Xem thêm</a>
                         </div>
                     </div>
                 </div>
@@ -319,10 +319,10 @@
                 <div class="row row-noGutter-2">
                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 title_top_menu_index row mb-30">
                         <div class="heading1 col-10">
-                            <h2 class="title-head bl-10"><a th:href="@{/listBook}" class="text-dec">Truyện</a></h2>
+                            <h2 class="title-head bl-10"><a th:href="@{/books}" class="text-dec">Truyện</a></h2>
                         </div>
                         <div class="d-md-block d-none col-12 col-md-2">
-                            <a th:href="@{/listBook}" class="see-more text-dec" title="Xem thêm">Xem thêm</a>
+                            <a th:href="@{/books}" class="see-more text-dec" title="Xem thêm">Xem thêm</a>
                         </div>
                     </div>
                 </div>
@@ -398,7 +398,7 @@
     </div>
 </div>
 
-<div th:replace="~{fragments/footer :: footer}"></div>
+<div th:replace="~{layout/footer :: footer}"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/owl.carousel.min.js"></script>

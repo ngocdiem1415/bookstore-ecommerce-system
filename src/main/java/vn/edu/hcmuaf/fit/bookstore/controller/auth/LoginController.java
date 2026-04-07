@@ -42,8 +42,7 @@ public class LoginController {
         String ip = request.getRemoteAddr();
         String result = authService.authenticate(username, password, session, ip);
         if ("SUCCESS".equals(result)) {
-            List<String> userResources = (List<String>) session.getAttribute("userResources");
-
+            List<String> userResources = (List<String>) session.getAttribute("permissions");
             if (userResources != null && !userResources.isEmpty()) {
                 return "redirect:/admin/dashboard";
             } else {

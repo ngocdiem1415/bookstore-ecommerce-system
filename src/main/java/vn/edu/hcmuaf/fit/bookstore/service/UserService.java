@@ -109,6 +109,7 @@ public class UserService {
         }
     }
 
+    @Transactional
     public void updateEmailVerifiedByEmail(String email) {
         userRepository.updateEmailVerifiedByEmail(email);
     }
