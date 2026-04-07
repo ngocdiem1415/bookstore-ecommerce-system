@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 import vn.edu.hcmuaf.fit.bookstore.entity.Book;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "cart_items")
 @Getter
@@ -21,4 +23,7 @@ public class CartItem {
     private Book book;
 
     private Integer quantity;
+
+    @Column(name = "added_at")
+    private LocalDateTime addedAt;
 }

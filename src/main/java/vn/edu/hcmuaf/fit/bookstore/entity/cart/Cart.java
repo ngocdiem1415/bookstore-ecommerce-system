@@ -19,6 +19,7 @@ public class Cart extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "cart_id")
     private Integer cartId;
 
     @OneToOne(fetch = FetchType.LAZY)
