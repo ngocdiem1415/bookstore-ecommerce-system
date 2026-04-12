@@ -33,7 +33,7 @@ public class SignupController {
 
     @GetMapping("/signup")
     public String showSignupPage() {
-        return "Signup";
+        return "user/Signup";
     }
 
     @PostMapping("/signup")
@@ -45,27 +45,27 @@ public class SignupController {
             // Truyền toàn bộ request xuống Service xử lý
             userService.register(signupRequest, ip, request.getSession().getId());
             model.addAttribute("baoloi", "Đăng ký thành công! Vui lòng kiểm tra email để xác nhận tài khoản");
-            return "EmailVerify";
+            return "user/EmailVerify";
         } catch (UsernameAlreadyExistsException e) {
             // Chỉ chạy vào đây nếu lỗi là trùng Username
             logSignupFail(request.getSession().getId() ,ip, signupRequest.getEmail());
             model.addAttribute("baoloi", e.getMessage());
             model.addAttribute("errorField", "username");
-            return "Signup";
+            return "user/Signup";
 
         } catch (EmailAlreadyExistsException e) {
             // Chỉ chạy vào đây nếu lỗi là trùng Email
             logSignupFail(request.getSession().getId() ,ip, signupRequest.getEmail());
             model.addAttribute("baoloi", e.getMessage());
             model.addAttribute("errorField", "email");
-            return "Signup";
+            return "user/Signup";
 
         } catch (Exception e) {
             // Bắt các lỗi không xác định (lỗi kết nối DB, lỗi logic khác...)
             logSignupFail(request.getSession().getId() ,ip, signupRequest.getEmail());
             model.addAttribute("baoloi", "Lỗi hệ thống!");
             System.out.println(e.getMessage());
-            return "Login";
+            return "user/Login";
         }
     }
 
