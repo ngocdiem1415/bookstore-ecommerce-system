@@ -412,6 +412,8 @@
 
 <!--format tiền tệ-->
 <script src="js/FormatMoney.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
     function updateMainImage(src) {
@@ -521,7 +523,7 @@
         const cartNotifications = document.getElementById('cart-notification-success');
         const cartNotificatione = document.getElementById('cart-notification-error');
         $.ajax({
-            url: 'add-cart?id=' + id + '&quantity=' + quantity,
+            url: 'cart/add?id=' + id + '&quantity=' + quantity,
             type: 'GET',
             success: function (data) {
                 cartNotifications.style.display = 'block';

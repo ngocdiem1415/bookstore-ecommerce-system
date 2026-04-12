@@ -1,61 +1,62 @@
 package vn.edu.hcmuaf.fit.bookstore.controller.cart;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import vn.edu.hcmuaf.fit.bookstore.entity.Log;
-import vn.edu.hcmuaf.fit.bookstore.entity.LogLevel;
+import org.springframework.web.bind.annotation.*;
 import vn.edu.hcmuaf.fit.bookstore.entity.User;
+import vn.edu.hcmuaf.fit.bookstore.entity.cart.Cart;
+import vn.edu.hcmuaf.fit.bookstore.service.CartService;
+import vn.edu.hcmuaf.fit.bookstore.service.LogService;
 
-@Controller
+@RestController
 @RequestMapping("/cart")
+@RequiredArgsConstructor
 public class CartRestController {
 
-//    @GetMapping("/update-quantity")
-//    @ResponseBody
-//    public ResponseEntity<?> updateQuantity(@RequestParam Integer productKey,
-//                                            @RequestParam Integer quantity,
-//                                            HttpSession session) {
-//        User user = (User) session.getAttribute("userSession");
-//        if (user == null) return ResponseEntity.status(401).build();
-//
-//        cartService.updateQuantity(user, productKey, quantity);
-//        return ResponseEntity.ok().build();
-//    }
-//
-//    @GetMapping("/remove-book-in-cart")
-//    @ResponseBody
-//    public ResponseEntity<?> removeProduct(@RequestParam Integer productKey,
-//                                           HttpSession session) {
-//        User user = (User) session.getAttribute("userSession");
-//        if (user == null) return ResponseEntity.status(401).build();
-//
-//        cartService.removeFromCart(user, productKey);
-//        Log log = new Log(
-//                user.getUid(),
-//                session.getId(),
-//                ip,
-//                LogLevel.INFO,
-//                "cart",
-//                "REMOVE_BOOK_IN_CART",
-//                false,
-//                dataBefore,
-//                dataAfter
-//        );
-//        logService.insert(log);
-//        return ResponseEntity.ok().build();
-//    }
-//
-//    @PostMapping("/process-checkout")
-//    public String processCheckout(@RequestParam("selectedVariants") String selectedIds,
-//                                  HttpSession session) {
-//        // selectedIds sẽ là chuỗi "bId1,bId2..." gửi từ JavaScript
-//        session.setAttribute("checkoutItems", selectedIds);
-//        return "redirect:/checkout"; // Chuyển sang trang thanh toán
-//    }
+    private final CartService cartService;
+    private final LogService logService;
 
+    @GetMapping("/items")
+    public ResponseEntity<?> addToCart(@RequestParam("id") Integer id,
+                                       @RequestParam("quantity") Integer quantity,
+                                       HttpServletRequest request,
+                                       HttpSession session) {
+
+        User user = (User) session.getAttribute("userSession");
+        if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        String ip = request.getRemoteAddr();
+        String sessionId = session.getId();
+
+        try {
+            Cart updatedCart = cartService.addToCart(user, id, quantity, ip, sessionId);
+            return ResponseEntity.ok(updatedCart);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PatchMapping("/items")
+    public ResponseEntity<?> updateQuantity(@RequestParam Integer productKey,
+                                            @RequestParam Integer quantity,
+                                            HttpSession session) {
+        User user = (User) session.getAttribute("userSession");
+        if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        Cart updatedCart = cartService.updateQuantity(user, productKey, quantity);
+        return ResponseEntity.ok(updatedCart);
+    }
+
+    @DeleteMapping("/items")
+    public ResponseEntity<?> removeProduct(@RequestParam Integer productKey,
+                                           HttpSession session) {
+        User user = (User) session.getAttribute("userSession");
+        if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        Cart updatedCart = cartService.removeFromCart(user, productKey);
+        return ResponseEntity.ok(updatedCart);
+    }
 }

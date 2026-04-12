@@ -1,5 +1,6 @@
 package vn.edu.hcmuaf.fit.bookstore.entity.cart;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,6 +18,7 @@ public class CartItem {
 
     @ManyToOne
     @MapsId("cartId") @JoinColumn(name = "cart_id")
+    @JsonIgnore
     private Cart cart;
 
     @ManyToOne @MapsId("bId") @JoinColumn(name = "b_id")
