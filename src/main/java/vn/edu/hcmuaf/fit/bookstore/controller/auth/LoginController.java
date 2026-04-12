@@ -29,7 +29,7 @@ public class LoginController {
 
     @GetMapping("/login")
     public String showLoginPage() {
-        return "Login";
+        return "user/Login";
     }
 
     @PostMapping("/login")

@@ -17,8 +17,8 @@
                 <div class="header-search">
                     <form class="d-flex mt-2" id="searchForm" th:action="@{/listBook}" method="get">
                         <input class="input flex-grow-1" type="text" name="find" id="searchInput"
-                               placeholder="Tìm sách...">
-                        <button class="search-btn" type="submit">Search</button>
+                               placeholder="Tìm sách..." data-testid="search-input">
+                        <button class="search-btn" type="submit" data-testid="search-btn">Search</button>
                     </form>
                 </div>
             </div>
@@ -29,8 +29,8 @@
                         <a href="javascript:void(0)" th:text="${session.userSession.username}">Username</a>
                         <i class="fa-solid fa-angle-down"></i>
                         <ul class="subnav">
-                            <li class="border-bottom border-gray"><a th:href="@{/profile}">Hồ sơ</a></li>
-                            <li class="border-bottom border-gray"><a th:href="@{/logout}">Đăng xuất</a></li>
+                            <li class="border-bottom border-gray"><a th:href="@{/profile}" data-testid="nav-profile">Hồ sơ</a></li>
+                            <li class="border-bottom border-gray"><a th:href="@{/logout}" data-testid="nav-logout">Đăng xuất</a></li>
                         </ul>
                     </li>
 
@@ -38,14 +38,14 @@
                         <a href="javascript:void(0)">Tài khoản</a>
                         <i class="fa-solid fa-angle-down"></i>
                         <ul class="subnav">
-                            <li class="border-bottom border-gray"><a th:href="@{/login}">Đăng nhập</a></li>
-                            <li><a th:href="@{/signup}">Đăng ký</a></li>
+                            <li class="border-bottom border-gray"><a th:href="@{/login}" data-testid="nav-login">Đăng nhập</a></li>
+                            <li><a th:href="@{/signup}" data-testid="nav-signup">Đăng ký</a></li>
                         </ul>
                     </li>
                 </ul>
 
                 <div class="shopping-cart mt-4">
-                    <a th:if="${session.userSession != null}" th:href="@{/cart}" style="color: black">
+                    <a th:if="${session.userSession != null}" th:href="@{/cart}" style="color: black" data-testid="nav-cart">
                         <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" fill="currentColor"
                              class="bi bi-bag-check" viewBox="0 0 16 16">
                             <path fill-rule="evenodd"
@@ -54,7 +54,7 @@
                         </svg>
                     </a>
 
-                    <a th:if="${session.userSession == null}" th:href="@{/login}" style="color: gray;">
+                    <a th:if="${session.userSession == null}" th:href="@{/login}" style="color: gray;" data-testid="nav-cart">
                         <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" fill="currentColor"
                              class="bi bi-bag-check" viewBox="0 0 16 16">
                             <path fill-rule="evenodd"
@@ -70,11 +70,11 @@
     <nav id="navigation">
         <div class="container">
             <ul class="main-nav nav">
-                <li class="nav-item"><a th:href="@{/home}">Trang chủ</a></li>
-                <li class="nav-item"><a th:href="@{/about-us}">Giới thiệu</a></li>
-                <li class="nav-item"><a th:href="@{/books}">Sản phẩm</a></li>
-                <li class="nav-item"><a th:href="@{/policy}">Chính sách</a></li>
-                <li class="nav-item"><a th:href="@{/contact}">Liên hệ</a></li>
+                <li class="nav-item"><a th:href="@{/home}" data-testid="nav-home">Trang chủ</a></li>
+                <li class="nav-item"><a th:href="@{/about-us}" data-testid="nav-about">Giới thiệu</a></li>
+                <li class="nav-item"><a th:href="@{/books}" data-testid="nav-books">Sản phẩm</a></li>
+                <li class="nav-item"><a th:href="@{/policy}" data-testid="nav-policy">Chính sách</a></li>
+                <li class="nav-item"><a th:href="@{/contact}" data-testid="nav-contact">Liên hệ</a></li>
             </ul>
         </div>
     </nav>

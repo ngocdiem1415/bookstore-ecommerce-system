@@ -29,7 +29,7 @@
                 <!--Section: Sorting-->
                 <div class="head-filter__list">
                     <div class="col-8 col-lg-6 d-flex justify-content-end mt-2">
-                        <select data-mdb-select-init id="sort-by">
+                        <select data-mdb-select-init id="sort-by" data-testid="filter-sort">
                             <option value="0">Hàng mới nhất</option>
                             <option value="1">Hàng cũ nhất</option>
                             <option value="2">Giá tăng dần</option>
@@ -55,7 +55,7 @@
                                 <th:block th:each=" publisher : ${publishers}">
                                     <div class="publisher-item">
                                         <input type="radio" th:id="${publisher.getPId()}" name="publisher"
-                                               th:value="${publisher.getPId()}">
+                                               th:value="${publisher.getPId()}" data-testid="filter-publisher">
                                         <label class="checkbox-label"
                                                th:for="${publisher.getPId()}" th:text="${publisher.getPName()}"></label>
                                     </div>
@@ -69,7 +69,7 @@
                             <th:block th:each="category : ${categories}">
                                 <div class="categories-item">
                                     <input type="radio" th:id="${category.getCategoryId()}" name="category"
-                                           th:value="${category.getCategoryId()}">
+                                           th:value="${category.getCategoryId()}" data-testid="filter-category">
                                     <label class="checkbox-label"
                                            th:for="${category.getCategoryId()}"
                                            th:text="${category.getCategoryName()}"></label>
@@ -81,42 +81,42 @@
                         <h4 class="category__heading">Giá cả</h4>
 
                         <div class="category-inform">
-                            <input type="radio" id="100" name="priceRange" value="<100k">
+                            <input type="radio" id="100" name="priceRange" value="<100k" data-testid="filter-price">
                             <label class="checkbox-label" for="100">Giá dưới 100.000đ</label>
                         </div>
 
                         <div class="category-inform">
-                            <input type="radio" id="200" name="priceRange" value="100k-200k">
+                            <input type="radio" id="200" name="priceRange" value="100k-200k" data-testid="filter-price">
                             <label class="checkbox-label" for="200">100.000đ - 200.000đ</label>
                         </div>
 
                         <div class="category-inform">
-                            <input type="radio" id="300" name="priceRange" value="200k-300k">
+                            <input type="radio" id="300" name="priceRange" value="200k-300k" data-testid="filter-price">
                             <label class="checkbox-label" for="300">200.000đ - 300.000đ</label>
                         </div>
 
                         <div class="category-inform">
-                            <input type="radio" id="500" name="priceRange" value="300k-500k">
+                            <input type="radio" id="500" name="priceRange" value="300k-500k" data-testid="filter-price">
                             <label class="checkbox-label" for="500">300.000đ - 500.000đ</label>
                         </div>
 
                         <div class="category-inform">
-                            <input type="radio" id="1000" name="priceRange" value="500k-1000k">
+                            <input type="radio" id="1000" name="priceRange" value="500k-1000k" data-testid="filter-price">
                             <label class="checkbox-label" for="1000">500.000đ - 1.000.000đ</label>
                         </div>
 
                         <div class="category-inform">
-                            <input type="radio" id=">1000" name="priceRange" value=">1000k">
+                            <input type="radio" id=">1000" name="priceRange" value=">1000k" data-testid="filter-price">
                             <label class="checkbox-label" for=">1000">Giá trên 1.000.000đ</label>
                         </div>
                     </div>
                     <div class="category-form">
                         <h4 class="category__heading">Đánh Giá Sao</h4>
                         <div class="category-inform">
-                            <label><input type="radio" name="rating" value="4"> ⭐⭐⭐⭐ trở lên</label><br>
-                            <label><input type="radio" name="rating" value="3"> ⭐⭐⭐ trở lên</label><br>
-                            <label><input type="radio" name="rating" value="2"> ⭐⭐ trở lên</label><br>
-                            <label><input type="radio" name="rating" value="1"> ⭐ trở lên</label>
+                            <label><input type="radio" name="rating" value="4" data-testid="filter-rating"> ⭐⭐⭐⭐ trở lên</label><br>
+                            <label><input type="radio" name="rating" value="3" data-testid="filter-rating"> ⭐⭐⭐ trở lên</label><br>
+                            <label><input type="radio" name="rating" value="2" data-testid="filter-rating"> ⭐⭐ trở lên</label><br>
+                            <label><input type="radio" name="rating" value="1" data-testid="filter-rating"> ⭐ trở lên</label>
                         </div>
                     </div>
                 </nav>
@@ -225,7 +225,7 @@
 
                 // Duyệt qua danh sách DTO
                 obj.forEach(function (val) {
-                    data += '<div class="grid-md-2-4">' +
+                    data += '<div class="grid-md-2-4" data-testid="book-item">' +
                         '<a href="book-detail?id=' + val.bId + '">' +
                         '<div class="home-product-item">' +
                         '<div class="home-product-item__img" ';
