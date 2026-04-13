@@ -1,4 +1,4 @@
-package vn.edu.hcmuaf.fit.bookstore.controller;
+package vn.edu.hcmuaf.fit.bookstore.controller.api;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -16,7 +16,7 @@ import java.util.Map;
 
 @Slf4j
 @RestController
-@RequestMapping("/books")
+@RequestMapping("/api/books")
 @RequiredArgsConstructor
 public class BookApiController {
     private final BookService bookService;

@@ -25,16 +25,27 @@ public class CartService {
     private final CartItemRepository cartItemRepository;
     private final BookRepository bookRepository;
     private final LogService logService;
-    private final BookService bookService ;
+    private final BookService bookService;
     private final ObjectMapper objectMapper;
 
     public Cart getCartByUser(User user) {
-        return cartRepository.findByUser(user).orElseGet(() -> {
+        Cart cart = cartRepository.findByUser(user).orElseGet(() -> {
             Cart newCart = new Cart();
             newCart.setUser(user);
             return cartRepository.save(newCart);
         });
+
+        if (cart.getItems() != null && !cart.getItems().isEmpty()) {
+            cart.getItems().forEach(item -> {
+                if (item.getBook() != null) {
+                    bookService.mapOtherBean(item.getBook());
+                }
+            });
+        }
+
+        return cart;
     }
+
 
     @Transactional
     public Cart addToCart(User user, Integer bookId, Integer quantity, String ip, String sessionId) {
@@ -58,7 +69,6 @@ public class CartService {
             item.setBook(book);
             item.setQuantity(quantity);
             item.setAddedAt(LocalDateTime.now());
-            System.out.println(book.toString());
         } else {
             item.setQuantity(item.getQuantity() + quantity);
         }

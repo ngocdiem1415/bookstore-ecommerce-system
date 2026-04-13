@@ -1,8 +1,9 @@
-package vn.edu.hcmuaf.fit.bookstore.controller.cart;
+package vn.edu.hcmuaf.fit.bookstore.controller.api;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,10 +12,11 @@ import vn.edu.hcmuaf.fit.bookstore.entity.cart.Cart;
 import vn.edu.hcmuaf.fit.bookstore.service.CartService;
 import vn.edu.hcmuaf.fit.bookstore.service.LogService;
 
+@Slf4j
 @RestController
-@RequestMapping("/cart")
+@RequestMapping("/api/cart")
 @RequiredArgsConstructor
-public class CartRestController {
+public class CartApiController {
 
     private final CartService cartService;
     private final LogService logService;

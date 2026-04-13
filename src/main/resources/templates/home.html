@@ -61,7 +61,7 @@
 
                                 <div class="overlay"></div>
                                 <div class="quick-view" style="display: flex; justify-content: space-around">
-                                    <a class="action-view" th:href="@{/book-detail(id=${book.getBId()})}"
+                                    <a class="action-view" th:href="@{/books/{id}(id=${book.getBId()})}"
                                        title="Quick View">
                                         <i class="fa fa-search-plus" style="position: absolute"></i>
                                     </a>
@@ -81,7 +81,7 @@
                             <div class="product-details text-center pt-2">
 <!--                                <div class="limited-lines">-->
                                     <h4 class="limited-lines">
-                                        <a th:href="@{/book-detail(id=${book.getBId()})}" th:text="${book.getTitle()}">Tên
+                                        <a th:href="@{/books/{id}(id=${book.getBId()})}" th:text="${book.getTitle()}">Tên
                                             sách</a>
                                     </h4>
 <!--                                </div>-->
@@ -120,7 +120,7 @@
                             <div class="deal-off-day-title mb-30">
                                 <h1>CÁC ƯU ĐÃI HẤP DẪN NHẤT</h1>
                             </div>
-                            <h4><a th:href="@{/book-detail(id=${firstBook.getBId()})}"
+                            <h4><a th:href="@{/books/{id}(id=${firstBook.getBId()})}"
                                    th:text="${firstBook.getTitle()}"></a></h4>
                             <div class="sale-area">
                                 <div class="price-box">
@@ -134,7 +134,7 @@
                                style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;"></p>
                         </div>
                         <div class="banner-img-3" style="width:410px; border: none">
-                            <a th:href="@{/book-detail(id=${firstBook.getBId()})}">
+                            <a th:href="@{/books/{id}(id=${firstBook.getBId()})}">
                                 <img th:src="${firstBook.getThumbnail() != null ? firstBook.getThumbnail().getSourceImg() : '/img/default-book.png'}"
                                      alt="banner" class="img-fluid"/>
                             </a>
@@ -149,13 +149,13 @@
                                  class="item col-6 col-sm-4 col-lg-6 max-width-150">
                                 <div class="bestseller-wrapper mb-30">
                                     <div class="product-img">
-                                        <a th:href="@{/book-detail(id=${pBook.getBId()})}">
+                                        <a th:href="@{/books/{id}(id=${pBook.getBId()})}">
                                             <img th:src="${pBook.getThumbnail() != null ? pBook.getThumbnail().getSourceImg() : '/img/default-book.png'}"
                                                  class="img-fluid" style="height:143px; width: 143px"/>
                                         </a>
                                     </div>
                                     <div class="bestseller-details text-center mt-2">
-                                        <h5><a th:href="@{/book-detail(id=${pBook.getBId()})}"
+                                        <h5><a th:href="@{/books/{id}(id=${pBook.getBId()})}"
                                                th:text="${pBook.getTitle()}"></a></h5>
                                         <span class="new-sale cl-o" th:text="${#numbers.formatDecimal(pBook.getSalePrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
                                     </div>
@@ -187,7 +187,7 @@
                             <div class="tab-total">
                                 <div class="product-wrapper">
                                     <div class="product-img">
-                                        <a th:href="@{/book-detail(id=${book.getBId()})}">
+                                        <a th:href="@{/books/{id}(id=${book.getBId()})}">
                                             <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/default-book.png'}"
                                                  th:alt="${book.getTitle()}"
                                                  class="primary"
@@ -195,7 +195,7 @@
                                         </a>
                                         <div class="overlay"></div>
                                         <div class="quick-view" style="display: flex; gap: 10px;">
-                                            <a class="action-view" th:href="@{/book-detail(id=${book.getBId()})}"
+                                            <a class="action-view" th:href="@{/books/{id}(id=${book.getBId()})}"
                                                title="Quick View">
                                                 <i class="fa fa-search-plus" style="top: 10px;left: 12px;"></i>
                                             </a>
@@ -210,7 +210,7 @@
                                         </div>
                                     </div>
                                     <div class="price-most-product text-center">
-                                        <h5><a th:href="@{/book-detail(id=${book.getBId()})}" class="text-dec"
+                                        <h5><a th:href="@{/books/{id}(id=${book.getBId()})}" class="text-dec"
                                                th:text="${book.getTitle()}">Tên sách</a></h5>
                                         <div class="price-box clearfix d-flex justify-content-center">
                                             <th:block th:if="${book.getPromotion() != null}">
@@ -260,7 +260,7 @@
                             <div class="tab-total">
                                 <div class="product-wrapper">
                                     <div class="product-img">
-                                        <a th:href="@{/book-detail(id=${book.getBId()})}">
+                                        <a th:href="@{/books/{id}(id=${book.getBId()})}">
                                             <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/default-book.png'}"
                                                  th:alt="${book.getTitle()}"
                                                  class="primary"
@@ -268,7 +268,7 @@
                                         </a>
                                         <div class="overlay"></div>
                                         <div class="quick-view" style="display: flex; gap: 10px;">
-                                            <a class="action-view" th:href="@{/book-detail(id=${book.getBId()})}"
+                                            <a class="action-view" th:href="@{/books/{id}(id=${book.getBId()})}"
                                                title="Quick View">
                                                 <i class="fa fa-search-plus" style="top: 10px;left: 12px;"></i>
                                             </a>
@@ -283,7 +283,7 @@
                                         </div>
                                     </div>
                                     <div class="price-most-product text-center">
-                                        <h5><a th:href="@{/book-detail(id=${book.getBId()})}" class="text-dec"
+                                        <h5><a th:href="@{/books/{id}(id=${book.getBId()})}" class="text-dec"
                                                th:text="${book.getTitle()}">Tên sách</a></h5>
                                         <div class="price-box clearfix d-flex justify-content-center">
                                             <th:block th:if="${book.getPromotion() != null}">
@@ -332,7 +332,7 @@
                             <div class="tab-total">
                                 <div class="product-wrapper">
                                     <div class="product-img">
-                                        <a th:href="@{/book-detail(id=${book.getBId()})}">
+                                        <a th:href="@{/books/{id}(id=${book.getBId()})}">
                                             <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/default-book.png'}"
                                                  th:alt="${book.getTitle()}"
                                                  class="primary"
@@ -340,7 +340,7 @@
                                         </a>
                                         <div class="overlay"></div>
                                         <div class="quick-view" style="display: flex; gap: 10px;">
-                                            <a class="action-view" th:href="@{/book-detail(id=${book.getBId()})}"
+                                            <a class="action-view" th:href="@{/books/{id}(id=${book.getBId()})}"
                                                title="Quick View">
                                                 <i class="fa fa-search-plus" style="top: 10px;left: 12px;"></i>
                                             </a>
@@ -355,7 +355,7 @@
                                         </div>
                                     </div>
                                     <div class="price-most-product text-center">
-                                        <h5><a th:href="@{/book-detail(id=${book.getBId()})}" class="text-dec"
+                                        <h5><a th:href="@{/books/{id}(id=${book.getBId()})}" class="text-dec"
                                                th:text="${book.getTitle()}">Tên sách</a></h5>
                                         <div class="price-box clearfix d-flex justify-content-center">
                                             <th:block th:if="${book.getPromotion() != null}">

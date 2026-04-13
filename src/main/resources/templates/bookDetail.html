@@ -303,13 +303,13 @@
                         <h5 class="card-title mb-3">Sản phẩm liên quan</h5>
                         <th:block th:each=" relatedBook : ${relatedBooks}">
                             <div class="d-flex mb-3">
-                                <a th:href="@{/book-detail(id=${relatedBook.getBId()})}" class="me-3">
+                                <a th:href="@{/books/{id}(id=${relatedBook.getBId()})}" class="me-3">
                                     <img th:src="${relatedBook.getThumbnail() != null ? relatedBook.getThumbnail().getSourceImg() : '/img/product_imgs/default_image.png'}"
                                          th:alt="${relatedBook.getTitle()}" style="min-width: 96px; height: 96px;"
                                          class="img-md img-thumbnail"/>
                                 </a>
                                 <div class="info">
-                                    <a th:href="@{/book-detail(id=${relatedBook.getBId()})}" class="nav-link mb-1"
+                                    <a th:href="@{/books/{id}(id=${relatedBook.getBId()})}" class="nav-link mb-1"
                                        th:text="${relatedBook.getTitle()}">
                                         Tên sách mặc định
                                     </a>
@@ -490,7 +490,7 @@
 </script>
 
 <!--Script tăng giảm số lượng-->
-<script>
+<script th:inline="javascript">
     const decreaseButton = document.getElementById("decrease");
     const increaseButton = document.getElementById("increase");
     const quantityInput = document.getElementById("quantity");
@@ -526,7 +526,7 @@
         const cartNotifications = document.getElementById('cart-notification-success');
         const cartNotificatione = document.getElementById('cart-notification-error');
         $.ajax({
-            url: 'cart/add?id=' + id + '&quantity=' + quantity,
+            url: '/api/cart/items?id=' + id + '&quantity=' + quantity,
             type: 'GET',
             success: function (data) {
                 cartNotifications.style.display = 'block';
@@ -548,20 +548,18 @@
     }
 
     document.getElementById('buy-now').addEventListener('click', function (event) {
-        let id = '${book.bId}';
+        let id = '${book.getBId()}';
         buyNowHandler(event, id);
     });
 
     function buyNowHandler(event, bookId) {
         event.preventDefault();
         addToCart(bookId, function () {
-            window.location.href = 'cart';
+            window.location.href = '/cart';
         });
     }
-</script>
 
-<!--Script yêu thích-->
-<script>
+    <!--Script yêu thích-->
     const favouriteButton = document.getElementById('favourite');
 
     // Xử lý sự kiện khi nhấn nút
@@ -587,10 +585,8 @@
             icon.style.color = ''; // Trở về màu ban đầu
         }
     });
-</script>
 
-<!--Script xem thêm-->
-<script>
+    <!--Script xem thêm-->
     document.getElementById('toggleContent').addEventListener('click', function () {
         const content = document.getElementById('content');
         const isLimited = content.classList.toggle('content-limited');

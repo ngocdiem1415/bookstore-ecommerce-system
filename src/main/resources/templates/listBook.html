@@ -208,7 +208,7 @@
 
     function fetchProducts(page, maxItems, findWord) {
         $.ajax({
-            url: '/books/filter',
+            url: '/api/books/filter',
             method: 'GET',
             dataType: 'json',
             data: $("#filter-form").serialize() + "&page=" + page + "&maxItems=" + maxItems + "&find=" + findWord,
@@ -226,7 +226,7 @@
                 // Duyệt qua danh sách DTO
                 obj.forEach(function (val) {
                     data += '<div class="grid-md-2-4" data-testid="book-item">' +
-                        '<a href="book-detail?id=' + val.bId + '">' +
+                        '<a href="/books/' + val.bId + '">' +
                         '<div class="home-product-item">' +
                         '<div class="home-product-item__img" ';
                     const imageUrl = val.thumbnail || '/img/logo/default_image.png';
