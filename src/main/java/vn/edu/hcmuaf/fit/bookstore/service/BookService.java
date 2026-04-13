@@ -1,12 +1,8 @@
 package vn.edu.hcmuaf.fit.bookstore.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hcmuaf.fit.bookstore.dto.BookFilterRequest;
@@ -14,6 +10,7 @@ import vn.edu.hcmuaf.fit.bookstore.dto.BookFilterResponse;
 import vn.edu.hcmuaf.fit.bookstore.entity.Book;
 import vn.edu.hcmuaf.fit.bookstore.entity.Image;
 import vn.edu.hcmuaf.fit.bookstore.entity.Promotion;
+import vn.edu.hcmuaf.fit.bookstore.mapper.BookMapper;
 import vn.edu.hcmuaf.fit.bookstore.repository.BookRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.ImageRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.PromotionRepository;
@@ -23,10 +20,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BookService {
@@ -34,13 +33,15 @@ public class BookService {
     private final ReviewRepository reviewRepository;
     private final BookRepository bookRepository;
     private final PromotionRepository promotionRepository;
+    private final BookMapper bookMapper;
 
     @Transactional(readOnly = true)
     public List<Book> listByCategory(String categoryName, int limit, int offset) {
         List<Book> books = bookRepository.listByCategory(categoryName, limit, offset);
         return books.stream()
                 .map(this::mapOtherBean)
-                .collect(Collectors.toList());    }
+                .collect(Collectors.toList());
+    }
 
     @Transactional(readOnly = true)
     public List<Book> getBookByListPromotion() {
@@ -91,77 +92,65 @@ public class BookService {
     }
 
     @Transactional(readOnly = true)
-    public List<Book> listProductsTest(int limit, int offset, String publisher, String category, String firstPrice, String secondPrice,
-                                       String rating, String sort, String findWord) {
+    public Map<String, Object> getFilteredBooks(BookFilterRequest request, int page, int maxItems, String findWord) {
+        int offset = (page - 1) * maxItems;
+        log.info("Filtering Books - Page: {}, MaxItems: {}, Request: {}", page, maxItems, request);
 
-        System.out.println(
-                "limit: " + limit +
-                        "; offset: " + offset +
-                        "; publisher: " + publisher +
-                        "; category: " + category +
-                        "; firstPrice: " + firstPrice +
-                        "; secondPrice: " + secondPrice +
-                        "; rating: " + rating +
-                        "; sort: " + sort +
-                        "; findWord: " + findWord
-        );
         List<Book> books = new ArrayList<>();
         try {
-            Integer publisherId = (!"".equals(publisher)) ? Integer.parseInt(publisher) : null;
-            Integer categoryId = (!"".equals(category)) ? Integer.parseInt(category) : null;
-            Integer minPrice = (!"".equals(firstPrice)) ? Integer.parseInt(firstPrice) : null;
-            Integer maxPrice = (!"".equals(secondPrice)) ? Integer.parseInt(secondPrice) : null;
-            Integer totalRating = (!"".equals(rating)) ? Integer.parseInt(rating) : null;
+            Integer publisherId = request.getPublisherAsInt();
+            Integer categoryId = request.getCategoryAsInt();
+            Integer minPrice = request.getFirstPriceAsInt();
+            Integer maxPrice = request.getSecondPriceAsInt();
+            Integer totalRating = request.getRatingAsInt();
+            String sort = request.getSortAsString();
 
             switch (sort) {
                 case "0":
-                    System.out.println("Hàng mới nhất");
-                    books = bookRepository.findByBookUpdateDESC(limit, offset, publisherId, categoryId
+                    log.info("Sorting: Hàng mới nhất");
+                    books = bookRepository.findByBookUpdateDESC(maxItems, offset, publisherId, categoryId
                             , minPrice, maxPrice, totalRating, findWord);
                     break;
                 case "1":
-                    //Hàng cũ nhất
-                    System.out.println("Hàng cũ nhất");
-                    books = bookRepository.findByBookUpdateASC(limit, offset, publisherId, categoryId
+                    log.info("Sorting: Hàng cũ nhất");
+                    books = bookRepository.findByBookUpdateASC(maxItems, offset, publisherId, categoryId
                             , minPrice, maxPrice, totalRating, findWord);
                     break;
                 case "2":
-                    //Giá tăng dần
-                    System.out.println("Giá tăng dần");
-                    books = bookRepository.findByPriceASC(limit, offset, publisherId, categoryId
+                    log.info("Sorting: Giá tăng dần");
+                    books = bookRepository.findByPriceASC(maxItems, offset, publisherId, categoryId
                             , minPrice, maxPrice, totalRating, findWord);
                     break;
                 case "3":
-                    //Giá giảm dần
-                    System.out.println("Giá giảm dần");
-                    books = bookRepository.findByPriceDESC(limit, offset, publisherId, categoryId
+                    log.info("Sorting: Giá giảm dần");
+                    books = bookRepository.findByPriceDESC(maxItems, offset, publisherId, categoryId
                             , minPrice, maxPrice, totalRating, findWord);
                     break;
-
                 case "4":
-                    //Hàng gỉam giá
-                    System.out.println("Hàng gỉam giá");
-                    books = bookRepository.listProductDiscount(limit, offset, publisherId, categoryId
+                    log.info("Sorting: Hàng gỉam giá");
+                    books = bookRepository.listProductDiscount(maxItems, offset, publisherId, categoryId
                             , minPrice, maxPrice, totalRating, findWord);
                     break;
-
                 default:
-                    // Không sort
-                    try {
-                        books = bookRepository.listProductFilter(limit, offset, publisherId, categoryId
-                                , minPrice, maxPrice, totalRating, findWord);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
+                    books = bookRepository.listProductFilter(maxItems, offset, publisherId, categoryId
+                            , minPrice, maxPrice, totalRating, findWord);
                     break;
-
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error while filtering books", e);
         }
-        return books.stream()
-                .map(book -> mapOtherBean(book))
+        List<BookFilterResponse> dtoList = books.stream()
+                .map(this::mapOtherBean)
+                .map(bookMapper::toFilterResponseDTO)
                 .collect(Collectors.toList());
+
+        int totalItems = totalBooks();
+
+        return Map.of(
+                "products", dtoList,
+                "totalItems", totalItems,
+                "totalItemsOnPage", dtoList.size()
+        );
     }
 
     @Transactional(readOnly = true)
@@ -172,22 +161,6 @@ public class BookService {
             e.printStackTrace();
             return 0; // Trả về 0 nếu có lỗi
         }
-    }
-
-    @Transactional
-    public BookFilterResponse convertToDTO(Book book) {
-        BookFilterResponse dto = new BookFilterResponse();
-        dto.setBId(book.getBId());
-        dto.setTitle(book.getTitle());
-        dto.setThumbnail(book.getThumbnail().getSourceImg());
-        dto.setOriginalPrice(book.getOriginalPrice());
-        if (book.getPromotion() != null) {
-            dto.setPromotionId(book.getPromotion().getPromotionId());
-            dto.setPromotion(book.getPromotion().getDiscount());
-            dto.setSalePrice(book.getSalePrice());
-        }
-        dto.setRating(book.getRating());
-        return dto;
     }
 
 }
