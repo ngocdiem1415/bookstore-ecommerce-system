@@ -26,26 +26,26 @@
         <form id="register-form" th:action="@{/signup}" method="post">
           <div class="form-group">
             <label for="username">Tên đăng nhập <span class="required">*</span></label>
-            <input type="text" name="username" id="username" class="form-control" required>
-            <p class="error text-danger" th:if="${baoloi}" th:text="${baoloi}"></p>
+            <input type="text" name="username" id="username" class="form-control" data-testid="register-username" required>
+            <p class="error text-danger" th:if="${baoloi}" data-testid="register-error-message" th:text="${baoloi}"></p>
           </div>
 
           <div class="form-group">
             <label for="password">Mật khẩu<span class="required">*</span></label>
-            <input type="password" name="password" id="password" class="form-control" onkeyup="checkPass()"
+            <input type="password" name="password" id="password" class="form-control" data-testid="register-password" onkeyup="checkPass()"
                    required>
-            <p id="password-msg" class="text-danger"></p>
+            <p id="password-msg" class="text-danger" data-testid="register-pass-warning"></p>
           </div>
 
           <div class="form-group">
             <label for="email">Email<span class="required">*</span></label>
-            <input type="email" name="email" id="email" class="form-control" required>
+            <input type="email" name="email" id="email" class="form-control" data-testid="register-email" required>
           </div>
 
           <div class="form-group form-group-container-inform ">
             <div class="form-group-left">
               <label for="gender">Giới Tính<span class="required">*</span></label>
-              <select class="form-select infor" id="gender" name="gender" required>
+              <select class="form-select infor" id="gender" name="gender" data-testid="register-gender" required>
                 <option value="">--Hãy chọn--</option>
                 <option value="male">Nam</option>
                 <option value="female">Nữ</option>
@@ -54,17 +54,16 @@
             </div>
             <div class="form-group-right">
               <label for="birthdate">Ngày sinh<span class="required">*</span></label>
-              <input type="date" id="birthdate" name="birthdate" class="form-control inform" required>
+              <input type="date" id="birthdate" name="birthdate" class="form-control inform" data-testid="register-birthdate" required>
             </div>
 
           </div>
           <div class="form-group">
             <label for="tel">Số Điện Thoại<span class="required">*</span></label>
-            <input type="tel" name="phone" id="tel" class="form-control"
-                   required>
+            <input type="tel" name="phone" id="tel" class="form-control" data-testid="register-phone" required>
           </div>
           <div class="form-group-button-login" style="text-align: center">
-            <button type="submit" class="form-submit-sign-in">Đăng ký</button>
+            <button type="submit" class="form-submit-sign-in" data-testid="register-submit-btn">Đăng ký</button>
           </div>
         </form>
       </div>

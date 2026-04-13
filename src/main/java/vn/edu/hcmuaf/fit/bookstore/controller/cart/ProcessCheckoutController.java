@@ -1,16 +1,20 @@
 package vn.edu.hcmuaf.fit.bookstore.controller.cart;
 
 import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+
 
 import java.io.IOException;
 import java.io.PrintWriter;
 
-@WebServlet(name = "ProcessCheckoutController", value = "/process-checkout")
+
+@Controller
+@RequiredArgsConstructor
 public class ProcessCheckoutController extends HttpServlet {
 
     @Override
