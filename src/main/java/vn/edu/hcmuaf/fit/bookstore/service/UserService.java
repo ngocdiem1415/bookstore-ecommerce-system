@@ -1,25 +1,20 @@
 package vn.edu.hcmuaf.fit.bookstore.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.edu.hcmuaf.fit.bookstore.dto.SignupRequest;
+import vn.edu.hcmuaf.fit.bookstore.dto.request.SignupRequestDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.*;
 import vn.edu.hcmuaf.fit.bookstore.exception.*;
 import vn.edu.hcmuaf.fit.bookstore.repository.RoleRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.UserRepository;
-import vn.edu.hcmuaf.fit.bookstore.repository.VerifyEmailRepository;
 import vn.edu.hcmuaf.fit.bookstore.util.RandomCode;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 @Service
 @RequiredArgsConstructor
@@ -61,7 +56,7 @@ public class UserService {
     }
 
     @Transactional
-    public void register(SignupRequest req, String ip, String sessionId) {
+    public void register(SignupRequestDTO req, String ip, String sessionId) {
         validateSignup(req);
         if (userRepository.existsByUsername(req.getUsername()))
             throw new UsernameAlreadyExistsException("Username đã tồn tại");
@@ -96,7 +91,7 @@ public class UserService {
         verifyEmailService.saveVerifyEmail(req.getEmail(), verifyCode);
     }
 
-    private void validateSignup(SignupRequest req) {
+    private void validateSignup(SignupRequestDTO req) {
         if (!req.getEmail().matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
             throw new InvalidEmailException("Email không đúng định dạng (Ví dụ: abc@gmail.com)");
         }

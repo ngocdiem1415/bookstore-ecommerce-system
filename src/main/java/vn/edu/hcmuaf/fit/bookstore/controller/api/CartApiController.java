@@ -7,10 +7,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.edu.hcmuaf.fit.bookstore.dto.response.CartResponseDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.User;
 import vn.edu.hcmuaf.fit.bookstore.entity.cart.Cart;
+import vn.edu.hcmuaf.fit.bookstore.mapper.CartMapper;
 import vn.edu.hcmuaf.fit.bookstore.service.CartService;
-import vn.edu.hcmuaf.fit.bookstore.service.LogService;
 
 @Slf4j
 @RestController
@@ -19,9 +20,9 @@ import vn.edu.hcmuaf.fit.bookstore.service.LogService;
 public class CartApiController {
 
     private final CartService cartService;
-    private final LogService logService;
+    private final CartMapper cartMapper;
 
-    @GetMapping("/items")
+    @PostMapping("/items")
     public ResponseEntity<?> addToCart(@RequestParam("id") Integer id,
                                        @RequestParam("quantity") Integer quantity,
                                        HttpServletRequest request,
@@ -35,7 +36,8 @@ public class CartApiController {
 
         try {
             Cart updatedCart = cartService.addToCart(user, id, quantity, ip, sessionId);
-            return ResponseEntity.ok(updatedCart);
+            CartResponseDTO responseDTO = cartMapper.toResponseDTO(updatedCart);
+            return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -49,7 +51,8 @@ public class CartApiController {
         if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         Cart updatedCart = cartService.updateQuantity(user, productKey, quantity);
-        return ResponseEntity.ok(updatedCart);
+        CartResponseDTO responseDTO = cartMapper.toResponseDTO(updatedCart);
+        return ResponseEntity.ok(responseDTO);
     }
 
     @DeleteMapping("/items")
@@ -59,6 +62,7 @@ public class CartApiController {
         if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         Cart updatedCart = cartService.removeFromCart(user, productKey);
-        return ResponseEntity.ok(updatedCart);
+        CartResponseDTO responseDTO = cartMapper.toResponseDTO(updatedCart);
+        return ResponseEntity.ok(responseDTO);
     }
 }

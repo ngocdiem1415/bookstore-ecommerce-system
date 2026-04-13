@@ -1,9 +1,9 @@
-package vn.edu.hcmuaf.fit.bookstore.dto;
+package vn.edu.hcmuaf.fit.bookstore.dto.request;
 
 import lombok.Data;
 
 @Data
-public class BookFilterRequest {
+public class BookFilterRequestDTO {
     private String publisher;
     private String category;
     private String firstPrice;

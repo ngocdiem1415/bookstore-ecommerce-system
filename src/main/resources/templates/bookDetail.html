@@ -527,7 +527,7 @@
         const cartNotificatione = document.getElementById('cart-notification-error');
         $.ajax({
             url: '/api/cart/items?id=' + id + '&quantity=' + quantity,
-            type: 'GET',
+            type: 'POST',
             success: function (data) {
                 cartNotifications.style.display = 'block';
                 // Ẩn thông báo sau 2 giây
@@ -548,7 +548,7 @@
     }
 
     document.getElementById('buy-now').addEventListener('click', function (event) {
-        let id = '${book.getBId()}';
+        let id = [[${book.getBId()}]];
         buyNowHandler(event, id);
     });
 

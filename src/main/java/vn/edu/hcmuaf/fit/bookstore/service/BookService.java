@@ -5,8 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.edu.hcmuaf.fit.bookstore.dto.BookFilterRequest;
-import vn.edu.hcmuaf.fit.bookstore.dto.BookFilterResponse;
+import vn.edu.hcmuaf.fit.bookstore.dto.request.BookFilterRequestDTO;
+import vn.edu.hcmuaf.fit.bookstore.dto.response.BookFilterResponseDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.Book;
 import vn.edu.hcmuaf.fit.bookstore.entity.Image;
 import vn.edu.hcmuaf.fit.bookstore.entity.Promotion;
@@ -16,13 +16,11 @@ import vn.edu.hcmuaf.fit.bookstore.repository.ImageRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.PromotionRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.ReviewRepository;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -92,7 +90,7 @@ public class BookService {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, Object> getFilteredBooks(BookFilterRequest request, int page, int maxItems, String findWord) {
+    public Map<String, Object> getFilteredBooks(BookFilterRequestDTO request, int page, int maxItems, String findWord) {
         int offset = (page - 1) * maxItems;
         log.info("Filtering Books - Page: {}, MaxItems: {}, Request: {}", page, maxItems, request);
 
@@ -139,7 +137,7 @@ public class BookService {
         } catch (Exception e) {
             log.error("Error while filtering books", e);
         }
-        List<BookFilterResponse> dtoList = books.stream()
+        List<BookFilterResponseDTO> dtoList = books.stream()
                 .map(this::mapOtherBean)
                 .map(bookMapper::toFilterResponseDTO)
                 .collect(Collectors.toList());

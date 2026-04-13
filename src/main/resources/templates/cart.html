@@ -52,7 +52,7 @@
                                      style="min-width: 80px; height: 80px;" class="img-md img-thumbnail" />
                             </a>
                             <div class="info">
-                                <a th:href="@{/book-detail(id=${item.book?.bId})}"
+                                <a th:href="@{/books/{id}(id=${item.book?.getBId()})}"
                                    class="nav-link mb-1 text-wrap product-name" th:text="${item.book?.title}">Tên
                                     sách</a>
                             </div>

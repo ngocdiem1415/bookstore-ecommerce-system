@@ -53,12 +53,8 @@ public class CartService {
         CartItemId itemId = new CartItemId(cart.getCartId(), bookId);
 
         // Lưu lại trạng thái trước khi thay đổi để ghi Log
-        String dataBefore = "";
-        try {
-            dataBefore = objectMapper.writeValueAsString(cart);
-        } catch (JacksonException e) {
-            e.printStackTrace();
-        }
+        String dataBefore = "Cart ID: " + cart.getCartId() + ", Total Items: " +
+                (cart.getItems() != null ? cart.getItems().size() : 0);
 
         CartItem item = cartItemRepository.findById(itemId).orElse(new CartItem());
         if (item.getId() == null) {
@@ -76,7 +72,9 @@ public class CartService {
         cartItemRepository.save(item);
         Cart updatedCart = cartRepository.findById(cart.getCartId()).orElseThrow();
         // Ghi Log
-        String dataAfter = objectMapper.writeValueAsString(updatedCart);
+        // Ghi Log
+        String dataAfter = "Cart ID: " + updatedCart.getCartId() + ", Total Items: " +
+                (updatedCart.getItems() != null ? updatedCart.getItems().size() : 0);
         Log log = new Log(user.getUid(), sessionId, ip, LogLevel.INFO, "cart", "ADD_BOOK_IN_CART",
                 false, dataBefore, dataAfter);
         logService.insert(log);
