@@ -1,4 +1,33 @@
 package vn.edu.hcmuaf.fit.bookstore.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import vn.edu.hcmuaf.fit.bookstore.service.PaymentService;
+
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
+
+@Controller
+@RequiredArgsConstructor
 public class VnpayReturnController {
+
+    private final PaymentService paymentService;
+
+    @GetMapping("/vnpay_return")
+    public String vnpayReturn(HttpServletRequest request) {
+        Map<String, String> fields = new HashMap<>();
+        for (Enumeration<String> params = request.getParameterNames(); params.hasMoreElements();) {
+            String fieldName = params.nextElement();
+            String fieldValue = request.getParameter(fieldName);
+            if ((fieldValue != null) && (fieldValue.length() > 0)) {
+                fields.put(fieldName, fieldValue);
+            }
+        }
+
+        paymentService.processVnpayReturn(fields);
+        return "redirect:/invoice?action=list";
+    }
 }

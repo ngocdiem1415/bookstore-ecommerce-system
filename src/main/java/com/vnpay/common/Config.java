@@ -17,10 +17,10 @@ import java.util.*;
 public class Config {
 
     public static String vnp_PayUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-    //    public static String vnp_ReturnUrl = "http://localhost:8080/vn_pay/vnpayReturn";
-    public static String vnp_ReturnUrl = "https://rimberio.id.vn/vnpay_return";
-    public static String vnp_TmnCode = "0ZEMNQM6";
-    public static String secretKey = "TVXGEX9UQ73FG98APATY4EYJYD2O9AOG";
+        public static String vnp_ReturnUrl = "http://localhost:8080/vnpayReturn";
+//    public static String vnp_ReturnUrl = "https://rimberio.id.vn/vnpay_return";
+    public static String vnp_TmnCode = "NQB1M3RX";
+    public static String secretKey = "F4O8AJ3219VWIKQH8WJORQ5Q13H7O0BX";
     public static String vnp_ApiUrl = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";
 
     public static String md5(String message) {
