@@ -1,4 +1,4 @@
-package vn.edu.hcmuaf.fit.bookstore.dto;
+package vn.edu.hcmuaf.fit.bookstore.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class BookFilterResponse {
+public class BookFilterResponseDTO {
     private int bId;
     private String title;
     private String thumbnail;

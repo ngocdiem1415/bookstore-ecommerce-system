@@ -1,11 +1,11 @@
-package vn.edu.hcmuaf.fit.bookstore.dto;
+package vn.edu.hcmuaf.fit.bookstore.dto.request;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class SignupRequest {
+public class SignupRequestDTO {
     private String username;
     private String password;
     private String email;

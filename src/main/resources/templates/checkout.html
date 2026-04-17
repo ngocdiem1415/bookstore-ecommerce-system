@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/cart.css}">
+    <link rel="stylesheet" th:href="@{/css/checkout.css}">
+</head>
+<body>
+<!--    header-->
+<header xmlns:th="http://www.thymeleaf.org">
+    <div class="checkout-header">
+        <div class="row">
+            <div class="col bg-white d-flex justify-content-start align-items-center ps-5 py-3">
+                <div class="logo">
+                    <a th:href="@{/home}">
+                        <img th:src="@{/img/logo/new_logo.png}" height="90" width="100" alt="logo" class="logo"/>
+                    </a>
+                </div>
+                <div class="title ps-3">
+                    <h5>Thanh toán</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container mt-3" xmlns:th="http://www.thymeleaf.org">
+    <div class="address-box pb-4 px-4">
+        <div class="title-address py-3">
+            <div class="row align-items-center my-3">
+                <div class="col-11 d-flex align-items-center">
+                    <i class="fa-solid fa-location-dot fa-lg" style="color: #dc3545;"></i>
+                    <span class="ps-3 text-danger h5 mb-0">Địa Chỉ Nhận Hàng</span>
+                </div>
+                <div class="col-1">
+                    <button id="save" class="btn btn-success w-100" style="background: #4B908E;">Lưu</button>
+                </div>
+            </div>
+
+            <div class="row d-flex align-items-center my-3">
+                <div class="col-6 d-flex align-items-center">
+                    <input type="text" name="shipping_full_name" class="form-control" id="customer_name"
+                           placeholder="Họ và tên" required th:value="${session.userSession.username}">
+                </div>
+                <div class="col-6 d-flex align-items-center">
+                    <input type="text" name="shipping_phone" class="form-control" id="customer_phone"
+                           placeholder="Số điện thoại" required th:value="${session.userSession.phone}">
+                </div>
+            </div>
+
+            <select name="shipping_city" class="form-select form-select-sm mb-3" id="city" required>
+                <option value="" selected>Chọn tỉnh thành</option>
+            </select>
+
+            <select name="shipping_district" class="form-select form-select-sm mb-3" id="district" required>
+                <option value="" selected>Chọn quận huyện</option>
+            </select>
+
+            <select name="shipping_ward" class="form-select form-select-sm" id="ward" required>
+                <option value="" selected>Chọn phường xã</option>
+            </select>
+
+            <div class="d-flex align-items-center mt-3">
+                <input type="text" name="specific_address" class="form-control" id="specific_address"
+                       placeholder="Địa chỉ cụ thể" required>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="productContent bg-white rounded-2" xmlns:th="http://www.thymeleaf.org">
+    <section class="product-header row border-bottom mt-2 mx-0 py-3 px-2">
+        <div class="col-6 text-dark fw-bold">Sản phẩm</div>
+        <div class="col-2 text-center text-muted">Đơn giá</div>
+        <div class="col-2 text-center text-muted">Số lượng</div>
+        <div class="col-2 text-center text-muted">Thành tiền</div>
+    </section>
+
+    <section class="cart-items bg-white border-top border">
+        <div id="product-list">
+            <div th:if="${#lists.isEmpty(checkoutView.items)}" class="p-3">
+                <p>Không có sản phẩm nào được chọn để thanh toán</p>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(checkoutView.items)}" th:each="item : ${checkoutView.items}"
+                 class="product row m-2 py-3 border-bottom" th:data-product-id="${item.bookId}">
+
+                <div class="col-6 d-flex align-items-center">
+                    <div class="d-flex align-items-center">
+                        <img th:src="${item.thumbnailUrl}" style="min-width: 80px; height: 80px;"
+                             class="img-md img-thumbnail" th:alt="${item.bookTitle}"/>
+                        <div class="info ps-3" th:text="${item.bookTitle}">Tên sách</div>
+                    </div>
+                </div>
+
+                <div class="col-2 d-flex align-items-center justify-content-center text-center">
+                    <div class="d-flex align-items-center justify-content-center text-center ms-2">
+                        <span class="unit-price"
+                              th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                    </div>
+                </div>
+
+                <div class="col-2 d-flex align-items-center justify-content-center text-center">
+                    <span class="quantity" th:text="${item.quantity}">0</span>
+                </div>
+
+                <div class="col-2 d-flex align-items-center justify-content-center text-center text-danger">
+                    <span class="total-price"
+                          th:text="${#numbers.formatDecimal(item.itemTotal, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="shipping row m-0">
+            <div class="col-10 d-flex justify-content-end align-items-center p-0">
+                <i class="fa-solid fa-truck" style="color: #4b908e;"></i>
+                <span class="ms-2">Vận chuyển</span>
+            </div>
+            <div class="col-2 d-flex justify-content-center align-items-center p-0 my-2 text-danger">
+                <div class="ship-price">0</div>
+                <i class="fa-solid fa-dong-sign fa-xs"></i>
+            </div>
+        </div>
+    </section>
+
+    <section class="row m-2 py-3">
+        <div class="col-10 d-flex justify-content-end align-items-center">
+            <span class="count fw-bold"
+                  th:text="'Tổng số tiền (' + ${checkoutView.totalQuantity} + ' sản phẩm):'">
+            </span>
+        </div>
+        <div class="col-2 d-flex justify-content-center align-items-center text-danger">
+            <span class="total-with-shipping"
+                  th:text="${#numbers.formatDecimal(checkoutView.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+            </span>
+        </div>
+    </section>
+</div>
+
+<div class="payment-method bg-white border-top border rounded-2 mb-3" xmlns:th="http://www.thymeleaf.org">
+    <div class="row d-flex align-items-center my-2 mx-0 p-3">
+        <div class="col-4 h5">Phương thức thanh toán</div>
+        <div class="col-8 d-flex justify-content-center">
+            <select class="form-select w-50" id="payment-method-select">
+                <option value="1">Thanh toán khi nhận hàng (COD)</option>
+                <option value="2">Chuyển khoản ngân hàng (VNPay)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="summary row border-top border-bottom m-0 p-3">
+        <div class="col-7"></div>
+        <div class="col-5">
+            <div class="d-flex justify-content-between p-2">
+                <span>Tổng tiền hàng</span>
+                <div class="text-end d-flex align-items-center">
+                    <span class="total-price-all"
+                          th:text="${#numbers.formatDecimal(checkoutView.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                    </span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between p-2">
+                <span>Tổng tiền phí vận chuyển</span>
+                <div class="text-end d-flex align-items-center">
+                    <span class="ship-price">0 đ</span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between fw-bold p-2">
+                <span>Tổng thanh toán</span>
+                <div class="text-end d-flex align-items-center text-danger h5">
+                    <strong class="total-with-shipping"
+                            th:text="${#numbers.formatDecimal(checkoutView.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="buy-now mx-5 my-3">
+        <button id="buy-now" class="btn btn-success w-100" style="background: #4B908E">Đặt hàng</button>
+    </div>
+</div>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const paymentButtons = document.querySelectorAll(".payment-btn");
+
+        paymentButtons.forEach(button => {
+            button.addEventListener("click", function () {
+                // Loại bỏ lớp 'active' khỏi tất cả các nút
+                paymentButtons.forEach(btn => btn.classList.remove("active"));
+
+                // Thêm lớp 'active' vào nút được bấm
+                this.classList.add("active");
+            });
+        });
+    });
+
+    <!--Thu thập data để chuyển dữ liệu qua backend-->
+    const citySelect = document.getElementById("city");
+    const districtSelect = document.getElementById("district");
+    const wardSelect = document.getElementById("ward");
+    const specificAddressInput = document.getElementById("specific_address");
+    let isShippingSaved = false;
+
+    const ghnData = {
+        cities: [],
+        districts: {},
+        wards: {}
+    };
+
+    //Load data địa lí hành chính VN từ api GHN
+    // Load danh sách tỉnh (provinces) từ BE
+    axios.get("/api/ghn/provinces")
+        .then(response => {
+            // Giả định API BE trả về JSON có thuộc tính 'data' chứa danh sách tỉnh
+            ghnData.cities = response.data.data;
+            ghnData.cities.forEach(city => {
+                const option = new Option(city.ProvinceName, city.ProvinceID);
+                citySelect.appendChild(option);
+            });
+        })
+        .catch(err => console.error("Lỗi load tỉnh:", err));
+
+    // Khi chọn tỉnh, load danh sách quận (districts)
+    citySelect.onchange = function () {
+        // Reset district và ward
+        districtSelect.length = 1;
+        wardSelect.length = 1;
+        const provinceId = parseInt(this.value);
+        if (!provinceId) return;
+
+        axios.post("/api/ghn/districts", new URLSearchParams({province_id: provinceId}))
+            .then(response => {
+                ghnData.districts[provinceId] = response.data.data;
+                response.data.data.forEach(d => {
+                    const option = new Option(d.DistrictName, d.DistrictID);
+                    districtSelect.appendChild(option);
+                });
+            })
+            .catch(err => console.error("Lỗi load quận:", err));
+    };
+
+    // Khi chọn quận, load danh sách phường (wards)
+    districtSelect.onchange = function () {
+        // Reset ward
+        wardSelect.length = 1;
+        const districtId = parseInt(this.value);
+        if (!districtId) return;
+
+        axios.post("/api/ghn/wards", new URLSearchParams({district_id: districtId}))
+            .then(response => {
+                ghnData.wards[districtId] = response.data.data;
+                response.data.data.forEach(w => {
+                    const option = new Option(w.WardName, w.WardCode);
+                    wardSelect.appendChild(option);
+                });
+            })
+            .catch(err => console.error("Lỗi load phường:", err));
+    };
+
+    //Tính phí vận chuyển khi bấm vào nút lưu
+    document.getElementById("save").addEventListener("click", function () {
+        const recipientName = document.querySelector("input[name='shipping_full_name']").value;
+        const recipientPhone = document.querySelector("input[name='shipping_phone']").value;
+        const specificAddress = specificAddressInput.value;
+        const shippingCity = citySelect.value;
+        const shippingDistrict = districtSelect.value;
+        const shippingWard = wardSelect.value;
+
+        if (!recipientName || !recipientPhone || !specificAddress || !shippingCity || !shippingDistrict || !shippingWard) {
+            alert("Vui lòng điền đầy đủ thông tin giao hàng.");
+            return;
+        }
+        const requestData = {
+            toDistrictId: parseInt(shippingDistrict),
+            toWardCode: shippingWard
+        };
+
+        $.ajax({
+            url: "/api/ghn/calculate-shipping",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(requestData),
+            success: function (response) {
+                isShippingSaved = true; //Đánh dấu là đã lưu địa chỉ và tính phí
+                const fee = response.fee;
+                const totalWithShipping = [[${checkoutView.totalPrice}]] + fee;
+                $(".ship-price").text(fee.toLocaleString());
+                $(".total-with-shipping").text(totalWithShipping.toLocaleString());
+                alert("Cập nhật địa chỉ và phí giao hàng thành công!");
+            },
+            error: function (xhr, status, error) {
+                console.error("Lỗi khi tính phí vận chuyển:", error);
+                alert("Không thể tính phí vận chuyển. Vui lòng thử lại.");
+            }
+        });
+    });
+
+    // Tạo địa chỉ đầy đủ
+    function getFullAddress_GHN(provinceId, districtId, wardCode, specificAddress) {
+        const city = ghnData.cities.find(c => c.ProvinceID == provinceId);
+        const districtList = ghnData.districts[provinceId] || [];
+        const district = districtList.find(d => d.DistrictID == districtId);
+        const wardList = ghnData.wards[districtId] || [];
+        const ward = wardList.find(w => w.WardCode == wardCode);
+
+        return specificAddress + ', ' +
+            (ward ? ward.WardName : '') + ', ' +
+            (district ? district.DistrictName : '') + ', ' +
+            (city ? city.ProvinceName : '');
+    }
+
+    //Tìm ra districtId và wardCode dựa vào địa chỉ có sẵn
+    function findLocationIdsFromAddress(address, ghnData) {
+        const normalize = (str) =>
+            str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+        const normalizedAddress = normalize(address);
+
+        let foundCity = null;
+        for (const city of ghnData.cities) {
+            if (normalizedAddress.includes(normalize(city.ProvinceName))) {
+                foundCity = city;
+                break;
+            }
+        }
+
+        if (!foundCity) {
+            console.warn("Không tìm thấy tỉnh/thành trong địa chỉ.");
+            return null;
+        }
+
+        const districts = ghnData.districts[foundCity.ProvinceID] || [];
+        let foundDistrict = null;
+        for (const district of districts) {
+            if (normalizedAddress.includes(normalize(district.DistrictName))) {
+                foundDistrict = district;
+                break;
+            }
+        }
+
+        if (!foundDistrict) {
+            console.warn("Không tìm thấy quận/huyện trong địa chỉ.");
+            return null;
+        }
+
+        const wards = ghnData.wards[foundDistrict.DistrictID] || [];
+        let foundWard = null;
+        for (const ward of wards) {
+            if (normalizedAddress.includes(normalize(ward.WardName))) {
+                foundWard = ward;
+                break;
+            }
+        }
+
+        return {
+            provinceId: foundCity.ProvinceID,
+            districtId: foundDistrict?.DistrictID,
+            wardCode: foundWard?.WardCode
+        };
+    }
+
+    const buyNowButton = document.getElementById("buy-now");
+    buyNowButton.addEventListener("click", function () {
+        const recipientName = document.querySelector("input[name='shipping_full_name']").value;
+        const recipientPhone = document.querySelector("input[name='shipping_phone']").value;
+        const specificAddress = specificAddressInput.value;
+        const shippingCity = citySelect.value;
+        const shippingDistrict = districtSelect.value;
+        const shippingWard = wardSelect.value;
+
+        if (!isShippingSaved) {
+            alert("Vui lòng bấm nút Lưu để cập nhật địa chỉ và tính phí giao hàng trước khi đặt hàng.");
+            return;
+        }
+
+        const paymentMethodValue = document.getElementById("payment-method-select").value;
+        const paymentMethod = (paymentMethodValue === "2") ? "BANK_TRANSFER" : "COD";
+
+        const fullAddress = getFullAddress_GHN(shippingCity, shippingDistrict, shippingWard, specificAddress);
+        const shippingFeeText = $(".ship-price").text().replace(/[^\d]/g, '');
+        const shippingFee = shippingFeeText ? parseInt(shippingFeeText) : 30000;
+
+        const orderData = {
+            recipientName: recipientName,
+            recipientPhone: recipientPhone,
+            address: fullAddress,
+            paymentMethod: paymentMethod,
+            shippingFee: shippingFee
+        };
+
+        $.ajax({
+            url: '/api/checkout/process',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(orderData),
+            success: function (response) {
+                const invoiceId = response.invoiceId;
+                if (paymentMethod === 'COD') {
+                    window.location.href = '/invoice?action=list';
+                } else {
+                    $.ajax({
+                        url: '/api/payment/vnpay/create-url',
+                        type: 'GET',
+                        data: { invoiceId: invoiceId },
+                        success: function (vnpRes) {
+                            if (vnpRes && vnpRes.url) {
+                                window.location.href = vnpRes.url;
+                            } else {
+                                alert('Lỗi không lấy được dòng URL thanh toán!');
+                            }
+                        },
+                        error: function (xhr) {
+                            alert('Lỗi tạo URL VNPay!');
+                        }
+                    });
+                }
+            },
+            error: function (xhr) {
+                if (xhr.status === 400 || xhr.status === 401) {
+                    const res = JSON.parse(xhr.responseText);
+                    alert(res.error);
+                    window.location.href = '/cart';
+                } else {
+                    alert('Đã xảy ra lỗi khi tạo đơn hàng!');
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

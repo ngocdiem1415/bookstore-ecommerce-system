@@ -1,18 +1,18 @@
 package vn.edu.hcmuaf.fit.bookstore.mapper;
 
 import org.springframework.stereotype.Component;
-import vn.edu.hcmuaf.fit.bookstore.dto.BookFilterResponse;
+import vn.edu.hcmuaf.fit.bookstore.dto.response.BookFilterResponseDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.Book;
 
 @Component
 public class BookMapper {
 
-    public BookFilterResponse toFilterResponseDTO(Book book) {
+    public BookFilterResponseDTO toFilterResponseDTO(Book book) {
         if (book == null) {
             return null;
         }
 
-        BookFilterResponse dto = new BookFilterResponse();
+        BookFilterResponseDTO dto = new BookFilterResponseDTO();
         dto.setBId(book.getBId());
         dto.setTitle(book.getTitle());
 

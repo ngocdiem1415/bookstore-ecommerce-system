@@ -3,13 +3,12 @@ package vn.edu.hcmuaf.fit.bookstore.controller.auth;
 import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import vn.edu.hcmuaf.fit.bookstore.dto.SignupRequest;
+import vn.edu.hcmuaf.fit.bookstore.dto.request.SignupRequestDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.Log;
 import vn.edu.hcmuaf.fit.bookstore.entity.LogLevel;
 import vn.edu.hcmuaf.fit.bookstore.exception.EmailAlreadyExistsException;
@@ -37,7 +36,7 @@ public class SignupController {
     }
 
     @PostMapping("/signup")
-    public String handleSignup(@ModelAttribute SignupRequest signupRequest,
+    public String handleSignup(@ModelAttribute SignupRequestDTO signupRequest,
                                HttpServletRequest request,
                                Model model) {
         String ip = request.getRemoteAddr();
