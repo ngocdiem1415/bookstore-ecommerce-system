@@ -1,7 +1,7 @@
 package vn.edu.hcmuaf.fit.bookstore.apighn;
 
-import org.cloudinary.json.JSONArray;
-import org.cloudinary.json.JSONObject;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.IOException;
