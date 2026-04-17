@@ -1,10 +1,128 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <title>content left</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+    <link rel="stylesheet" th:href="@{/css/like.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
 </head>
 <body>
-$END$
+
+<div th:fragment="profile-bar" class="container-profile-content-inner__left">
+    <div class="profile-info">
+        <a th:href="@{/profile}" class="profile-info-logo">
+            <div class="profile-info-avatar-img" style="border: none">
+                <div class="profile-info-avatar_img__placeholder">
+                    <img class="icon-user w-100 h-100" style="opacity: 1"
+                         th:src="${userSession.avatar != null ? userSession.avatar : 'https://res.cloudinary.com/dh90ponfw/image/upload/v1736864014/defaultavatar.jpg'}"/>
+                </div>
+            </div>
+        </a>
+        <div class="profile-info-username">
+            <div class="profile-info-username__text">
+                <span class="profile-info-username__text-name" th:text="${userSession.username}">
+                    Tên người dùng
+                </span>
+            </div>
+            <div>
+                <a th:href="@{/profile}" class="profile-info-username__edit">
+                    <i class="fa-solid fa-pencil"></i>
+                    <span>Sửa Hồ Sơ</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-stardust-dropdown">
+        <div class="stardust-dropdown stardust-dropdown--open">
+            <div class="stardust-dropdown__item-header">
+                <a href="javascript:void(0)" class="stardust-dropdown__item-header-menu">
+                    <div class="stardust-dropdown__item-header-account-img">
+                        <img th:src="@{/admin/img/Sample_user_icon_profile.png}" height="48" width="48"/>
+                    </div>
+                    <div class="stardust-dropdown__item-header-account-name">
+                        <span class="stardust-dropdown__item-header-account-name-text">Tài Khoản Của Tôi</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                </a>
+            </div>
+            <div class="stardust-dropdown__item-body stardust-dropdown__item-body--open">
+                <div class="stardust-dropdown__item-body__content">
+                    <a th:href="@{/profile}" id="profile-link"
+                       class="stardust-dropdown__item-body__content-item stardust-dropdown__item-body__content-item-active">
+                        <span class="stardust-dropdown__item-body__content-item--text">Hồ sơ</span>
+                    </a>
+                    <a th:href="@{/change-password}" id="password-change-link"
+                       class="stardust-dropdown__item-body__content-item">
+                        <span class="stardust-dropdown__item-body__content-item--text">Đổi Lại Mật Khẩu</span>
+                    </a>
+                    <a th:href="@{/privacy}" id="privacy-link" class="stardust-dropdown__item-body__content-item">
+                        <span class="stardust-dropdown__item-body__content-item--text">Những Thiết Lập Riêng Tư</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="stardust-dropdown">
+            <div class="stardust-dropdown__item-header">
+                <a th:href="@{/invoice}" class="stardust-dropdown__item-header-menu">
+                    <div class="stardust-dropdown__item-header-account-img">
+                        <img th:src="@{/admin/img/sample_Menu_Icon.png}"/>
+                    </div>
+                    <div class="stardust-dropdown__item-header-account-name">
+                        <span class="stardust-dropdown__item-header-account-name-text">Đơn Mua</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="stardust-dropdown">
+            <div class="stardust-dropdown__item-header">
+                <a th:href="@{/wishlist}" class="stardust-dropdown__item-header-menu">
+                    <div class="stardust-dropdown__item-header-account-img">
+                        <img th:src="@{/admin/img/Heart-icon.png}"/>
+                    </div>
+                    <div class="stardust-dropdown__item-header-account-name">
+                        <span class="stardust-dropdown__item-header-account-name-text">Yêu Thích</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="stardust-dropdown">
+            <div class="stardust-dropdown__item-header">
+                <a th:href="@{/logout}" class="stardust-dropdown__item-header-menu">
+                    <div class="stardust-dropdown__item-header-account-img">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </div>
+                    <div class="stardust-dropdown__item-header-account-name">
+                        <span class="stardust-dropdown__item-header-account-name-text">Đăng Xuất</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${isAdmin}" class="stardust-dropdown">
+            <div class="stardust-dropdown__item-header">
+                <a th:href="@{/admin/dashboard}" class="stardust-dropdown__item-header-menu">
+                    <div class="stardust-dropdown__item-header-account-img">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div class="stardust-dropdown__item-header-account-name">
+                        <span class="stardust-dropdown__item-header-account-name-text">Admin</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
