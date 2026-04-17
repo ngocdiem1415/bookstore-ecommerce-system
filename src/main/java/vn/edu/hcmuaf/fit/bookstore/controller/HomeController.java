@@ -47,11 +47,4 @@ public class HomeController {
         return "home";
     }
 
-    @PostMapping
-    public String redirectToDetail(@RequestParam(required = false) String id) {
-        if (id != null && !id.trim().isEmpty()) {
-            return "redirect:/book-detail?id=" + id;
-        }
-        return "redirect:/home";
-    }
 }
