@@ -28,6 +28,7 @@ public class CartService {
     private final BookService bookService;
     private final ObjectMapper objectMapper;
 
+    @Transactional
     public Cart getCartByUser(User user) {
         Cart cart = cartRepository.findByUser(user).orElseGet(() -> {
             Cart newCart = new Cart();
@@ -45,7 +46,6 @@ public class CartService {
 
         return cart;
     }
-
 
     @Transactional
     public Cart addToCart(User user, Integer bookId, Integer quantity, String ip, String sessionId) {
