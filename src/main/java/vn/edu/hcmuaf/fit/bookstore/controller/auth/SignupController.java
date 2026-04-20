@@ -44,7 +44,7 @@ public class SignupController {
             // Truyền toàn bộ request xuống Service xử lý
             userService.register(signupRequest, ip, request.getSession().getId());
             model.addAttribute("baoloi", "Đăng ký thành công! Vui lòng kiểm tra email để xác nhận tài khoản");
-            return "user/emailVerify";
+            return "email-verify";
         } catch (UsernameAlreadyExistsException e) {
             // Chỉ chạy vào đây nếu lỗi là trùng Username
             logSignupFail(request.getSession().getId() ,ip, signupRequest.getEmail());

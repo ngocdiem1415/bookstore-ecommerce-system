@@ -21,13 +21,13 @@
             <div class="profile-info-avatar-img" style="border: none">
                 <div class="profile-info-avatar_img__placeholder">
                     <img class="icon-user w-100 h-100" style="opacity: 1"
-                         th:src="${userSession.avatar != null ? userSession.avatar : 'https://res.cloudinary.com/dh90ponfw/image/upload/v1736864014/defaultavatar.jpg'}"/>
+                         th:src="${session.userSession.avatar != null ? session.userSession.avatar : 'https://res.cloudinary.com/dh90ponfw/image/upload/v1736864014/defaultavatar.jpg'}"/>
                 </div>
             </div>
         </a>
         <div class="profile-info-username">
             <div class="profile-info-username__text">
-                <span class="profile-info-username__text-name" th:text="${userSession.username}">
+                <span class="profile-info-username__text-name" th:text="${session.userSession.username}">
                     Tên người dùng
                 </span>
             </div>

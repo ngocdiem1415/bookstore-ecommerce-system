@@ -28,14 +28,14 @@ public class VerifyEmailController {
     @GetMapping("/verify")
     public String showVerifyPage(@RequestParam(required = false) String email, Model model) {
         model.addAttribute("email", email);
-        return "user/emailVerify";
+        return "email-verify";
     }
 
     @GetMapping("/success")
     public String showSuccessPage(Model model) {
         model.addAttribute("baoloi", "Chúc mừng! Bạn đã hoàn tất xác thực email.");
 
-        return "user/successVerify";
+        return "verify-success";
     }
 
     @PostMapping("/verify")
@@ -61,7 +61,7 @@ public class VerifyEmailController {
 
                 model.addAttribute("email", email);
                 model.addAttribute("thongbao", "Mã xác nhận đã được gửi! Vui lòng kiểm tra email.");
-                return "user/emailVerify";
+                return "email-verify";
             } else {
                 return "redirect:/login";
             }
@@ -76,7 +76,7 @@ public class VerifyEmailController {
             } else {
                 model.addAttribute("baoloi", "Mã xác nhận không đúng hoặc đã hết hạn.");
                 logService.insert(new Log(0, sessionId, ip, LogLevel.WARNING, "email", "VERIFY_CODE_INVALID", false, "Input: " + code, null));
-                return "user/emailVerify";
+                return "email-verify";
             }        }
         return "redirect:/error";
     }
