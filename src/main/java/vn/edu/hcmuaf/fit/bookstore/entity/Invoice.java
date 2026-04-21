@@ -6,6 +6,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "invoices")
@@ -26,4 +27,7 @@ public class Invoice {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
     private BigDecimal shippingFee;
+
+    @OneToMany(mappedBy = "invoice", fetch = FetchType.LAZY)
+    private List<InvoiceDetail> invoiceDetails;
 }
