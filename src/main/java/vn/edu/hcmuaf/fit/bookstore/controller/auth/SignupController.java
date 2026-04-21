@@ -3,6 +3,7 @@ package vn.edu.hcmuaf.fit.bookstore.controller.auth;
 import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,20 +14,18 @@ import vn.edu.hcmuaf.fit.bookstore.entity.Log;
 import vn.edu.hcmuaf.fit.bookstore.entity.LogLevel;
 import vn.edu.hcmuaf.fit.bookstore.exception.EmailAlreadyExistsException;
 import vn.edu.hcmuaf.fit.bookstore.exception.UsernameAlreadyExistsException;
-import vn.edu.hcmuaf.fit.bookstore.service.EmailService;
 import vn.edu.hcmuaf.fit.bookstore.service.LogService;
-import vn.edu.hcmuaf.fit.bookstore.service.LoginStracked.LoginAttemptTracker;
+import vn.edu.hcmuaf.fit.bookstore.service.LoginTracked.LoginAttemptTracker;
 import vn.edu.hcmuaf.fit.bookstore.service.UserService;
 
 import java.util.HashMap;
 import java.util.Map;
 
-
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 public class SignupController {
-    private final EmailService emailService;
-    private final UserService userService;
+   private final UserService userService;
     private final LogService logService;
     private final LoginAttemptTracker loginAttemptTracker;
 
@@ -44,7 +43,7 @@ public class SignupController {
             // Truyền toàn bộ request xuống Service xử lý
             userService.register(signupRequest, ip, request.getSession().getId());
             model.addAttribute("baoloi", "Đăng ký thành công! Vui lòng kiểm tra email để xác nhận tài khoản");
-            return "email-verify";
+            return "user/email-verify";
         } catch (UsernameAlreadyExistsException e) {
             // Chỉ chạy vào đây nếu lỗi là trùng Username
             logSignupFail(request.getSession().getId() ,ip, signupRequest.getEmail());
@@ -62,8 +61,8 @@ public class SignupController {
         } catch (Exception e) {
             // Bắt các lỗi không xác định (lỗi kết nối DB, lỗi logic khác...)
             logSignupFail(request.getSession().getId() ,ip, signupRequest.getEmail());
+            log.error("Lỗi không xác định khi đăng ký user {}: {}", signupRequest.getEmail(), e.getMessage(), e);
             model.addAttribute("baoloi", "Lỗi hệ thống!");
-            System.out.println(e.getMessage());
             return "user/login";
         }
     }

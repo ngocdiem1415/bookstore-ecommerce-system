@@ -1,6 +1,7 @@
 package vn.edu.hcmuaf.fit.bookstore.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hcmuaf.fit.bookstore.dto.request.SignupRequestDTO;
@@ -24,31 +25,27 @@ public class UserService {
     private final LogService logService;
     private final RoleRepository roleRepository;
     private final VerifyEmailService verifyEmailService;
+    private final PasswordEncoder passwordEncoder;
 
-    public User findByUsernameAndPassword(String username, String password) {
-        String originPass = hashPassword(password);
-        User user = userRepository.findByUsernameAndPassword(username, originPass);
-        if (user == null) return null;
+    /**
+     * Tìm user theo username và xác thực mật khẩu bằng BCrypt.
+     * BCrypt dùng matches()
+     */
+    public User findByUsernameAndPassword(String username, String rawPassword) {
+        User user = userRepository.findByUsername(username);
+        // BCrypt tự so sánh raw password với hash đã lưu trong DB
+        if (!passwordEncoder.matches(rawPassword, user.getPassword())) return null;
         return user;
     }
 
-    // ma hoa mat khau
-    public String hashPassword(String password) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("MD5");
-            md.update(password.getBytes());
-            byte[] bytes = md.digest();
-
-            StringBuilder sb = new StringBuilder();
-            for (byte aByte : bytes) {
-                sb.append(Integer.toString((aByte & 0xff) + 0x100, 16).substring(1));
-            }
-            return sb.toString();
-        } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
-            return null;
-        }
+    /**
+     * Mã hóa mật khẩu bằng BCrypt (thay thế MD5 không an toàn).
+     * BCrypt tự sinh salt ngẫu nhiên — mỗi lần hash cho kết quả khác nhau.
+     */
+    public String hashPassword(String rawPassword) {
+        return passwordEncoder.encode(rawPassword);
     }
+
 
     // Giai ma mat khau
     public String decodePassword(String password) {
@@ -60,7 +57,8 @@ public class UserService {
         validateSignup(req);
         if (userRepository.existsByUsername(req.getUsername()))
             throw new UsernameAlreadyExistsException("Username đã tồn tại");
-        if (userRepository.existsByEmail(req.getEmail())) throw new EmailAlreadyExistsException("Email đã tồn tại");
+        if (userRepository.existsByEmail(req.getEmail()))
+            throw new EmailAlreadyExistsException("Email đã tồn tại");
 
         String hashedPassword = hashPassword(req.getPassword());
 
@@ -76,9 +74,9 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò CUSTOMER trong hệ thống!"));
 
         user.getRoles().add(customerRole);
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
-        Integer id = userRepository.findByUsername(req.getUsername()).getUid();
+        Integer id = savedUser.getUid();
         Map<String, String> data = new HashMap<>();
         data.put("username", req.getUsername());
         data.put("email", req.getEmail());

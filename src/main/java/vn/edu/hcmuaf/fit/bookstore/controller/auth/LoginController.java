@@ -3,22 +3,14 @@ package vn.edu.hcmuaf.fit.bookstore.controller.auth;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import vn.edu.hcmuaf.fit.bookstore.entity.Log;
-import vn.edu.hcmuaf.fit.bookstore.entity.LogLevel;
 import vn.edu.hcmuaf.fit.bookstore.entity.User;
 import vn.edu.hcmuaf.fit.bookstore.service.AuthService;
-import vn.edu.hcmuaf.fit.bookstore.service.LogService;
-import vn.edu.hcmuaf.fit.bookstore.service.LoginStracked.LoginAttemptTracker;
 import vn.edu.hcmuaf.fit.bookstore.service.RoleService;
-import vn.edu.hcmuaf.fit.bookstore.service.UserService;
 
 import java.util.List;
 
@@ -26,6 +18,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class LoginController {
     private final AuthService authService;
+    private final RoleService roleService;
+
 
     @GetMapping("/login")
     public String showLoginPage() {
@@ -40,16 +34,22 @@ public class LoginController {
                               RedirectAttributes redirectAttributes) {
 
         String ip = request.getRemoteAddr();
-        String result = authService.authenticate(username, password, session, ip);
-        if ("SUCCESS".equals(result)) {
-            List<String> userResources = (List<String>) session.getAttribute("permissions");
-            if (userResources != null && !userResources.isEmpty()) {
+        String sessionId = session.getId();
+        try {
+            User user = authService.authenticate(username, password, sessionId, ip);
+
+            session.setAttribute("userSession", user);
+            List<Integer> permissions = roleService.getPermissionByUserId(user.getUid());
+            session.setAttribute("permissions", permissions);
+
+            // Phân quyền chuyển trang
+            if (permissions != null && !permissions.isEmpty()) {
                 return "redirect:/admin/dashboard";
             } else {
                 return "redirect:/home";
             }
-        } else {
-            redirectAttributes.addFlashAttribute("baoloi", result);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("baoloi", e.getMessage());
             return "redirect:/login";
         }
     }
