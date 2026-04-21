@@ -1,4 +1,4 @@
-package vn.edu.hcmuaf.fit.bookstore.apighn;
+package vn.edu.hcmuaf.fit.bookstore.integration.ghn;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -16,7 +16,7 @@ public class GHNUtils {
         URL url = new URL(urlStr);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("GET");
-        conn.setRequestProperty("Token", APIGHNConfig.getToken());
+        conn.setRequestProperty("Token", GHNConfig.getToken());
 
         BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
         StringBuilder json = new StringBuilder();
@@ -33,7 +33,7 @@ public class GHNUtils {
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
-        conn.setRequestProperty("Token", APIGHNConfig.getToken());
+        conn.setRequestProperty("Token", GHNConfig.getToken());
         conn.setRequestProperty("Content-Type", "application/json");
 
         OutputStream os = conn.getOutputStream();

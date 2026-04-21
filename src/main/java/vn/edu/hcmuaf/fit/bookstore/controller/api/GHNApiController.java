@@ -3,10 +3,9 @@ package vn.edu.hcmuaf.fit.bookstore.controller.api;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.http.MediaType;
-import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.hcmuaf.fit.bookstore.apighn.APIGHNConfig;
-import vn.edu.hcmuaf.fit.bookstore.apighn.GHNUtils;
+import vn.edu.hcmuaf.fit.bookstore.integration.ghn.GHNConfig;
+import vn.edu.hcmuaf.fit.bookstore.integration.ghn.GHNUtils;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -67,8 +66,8 @@ public class GHNApiController {
             body.put("service_type_id", 2);
             body.put("insurance_value", 0);
             body.put("coupon", JSONObject.NULL);
-            body.put("from_district_id", APIGHNConfig.getShopDistrictId());
-            body.put("from_ward_code", APIGHNConfig.getShopWardCode());
+            body.put("from_district_id", GHNConfig.getShopDistrictId());
+            body.put("from_ward_code", GHNConfig.getShopWardCode());
             body.put("to_district_id", toDistrictId);
             body.put("to_ward_code", toWardCode);
             body.put("weight", 500);
@@ -80,8 +79,8 @@ public class GHNApiController {
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
-            conn.setRequestProperty("Token", APIGHNConfig.getToken());
-            conn.setRequestProperty("ShopId", String.valueOf(APIGHNConfig.getShopId()));
+            conn.setRequestProperty("Token", GHNConfig.getToken());
+            conn.setRequestProperty("ShopId", String.valueOf(GHNConfig.getShopId()));
             conn.setRequestProperty("Content-Type", "application/json");
 
             try (OutputStream os = conn.getOutputStream()) {

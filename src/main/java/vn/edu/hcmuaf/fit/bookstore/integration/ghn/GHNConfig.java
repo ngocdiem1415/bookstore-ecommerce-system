@@ -1,4 +1,4 @@
-package vn.edu.hcmuaf.fit.bookstore.apighn;
+package vn.edu.hcmuaf.fit.bookstore.integration.ghn;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -8,13 +8,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
-public class APIGHNConfig {
+public class GHNConfig {
 
     private static Properties properties = new Properties();
 
     static {
         try {
-            properties.load(APIGHNConfig.class.getClassLoader().getResourceAsStream("apighn.Properties"));
+            properties.load(GHNConfig.class.getClassLoader().getResourceAsStream("apighn.Properties"));
         } catch (IOException e) {
             throw new RuntimeException("Failed to load apighn.Properties file", e);
         }
