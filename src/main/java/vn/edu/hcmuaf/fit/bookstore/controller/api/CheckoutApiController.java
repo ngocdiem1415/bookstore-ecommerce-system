@@ -12,25 +12,16 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.edu.hcmuaf.fit.bookstore.dto.request.CheckoutProcessRequestDTO;
 import vn.edu.hcmuaf.fit.bookstore.dto.request.PrepareCheckoutRequestDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.User;
-import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceDetailRepository;
-import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceRepository;
-import vn.edu.hcmuaf.fit.bookstore.repository.PaymentRepository;
-import vn.edu.hcmuaf.fit.bookstore.service.CartService;
 import vn.edu.hcmuaf.fit.bookstore.service.CheckoutService;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
 @RequestMapping("/api/checkout")
 @RequiredArgsConstructor
 public class CheckoutApiController {
-    private final CartService cartService;
-    private final InvoiceRepository invoiceRepository;
-    private final InvoiceDetailRepository invoiceDetailRepository;
-    private final PaymentRepository paymentRepository;
     private final CheckoutService checkoutService;
 
 
