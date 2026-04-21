@@ -1,10 +1,10 @@
 package vn.edu.hcmuaf.fit.bookstore.service;
 
-import com.vnpay.common.Config;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hcmuaf.fit.bookstore.entity.*;
+import vn.edu.hcmuaf.fit.bookstore.integration.vnpay.VNPayConfig;
 import vn.edu.hcmuaf.fit.bookstore.repository.BookRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceDetailRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceRepository;
@@ -24,6 +24,14 @@ public class PaymentService {
     private final InvoiceDetailRepository invoiceDetailRepository;
     private final BookRepository bookRepository;
 
+    public Payment findByInvoiceId(Integer invoiceId) {
+        return paymentRepository.findByInvoice_InvoiceId(invoiceId);
+    }
+
+    public Payment save(Payment payment) {
+        return paymentRepository.save(payment);
+    }
+
     public String generateVNPayUrl(Integer invoiceId, String remoteAddr) {
         Invoice invoice = invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
@@ -39,14 +47,14 @@ public class PaymentService {
             Map<String, String> vnp_Params = new HashMap<>();
             vnp_Params.put("vnp_Version", "2.1.0");
             vnp_Params.put("vnp_Command", "pay");
-            vnp_Params.put("vnp_TmnCode", Config.vnp_TmnCode);
+            vnp_Params.put("vnp_TmnCode", VNPayConfig.vnp_TmnCode);
             vnp_Params.put("vnp_Amount", String.valueOf(amount));
             vnp_Params.put("vnp_CurrCode", "VND");
             vnp_Params.put("vnp_TxnRef", String.valueOf(invoiceId));
             vnp_Params.put("vnp_OrderInfo", "Thanh toan don hang: " + invoiceId);
             vnp_Params.put("vnp_OrderType", "other");
             vnp_Params.put("vnp_Locale", "vn");
-            vnp_Params.put("vnp_ReturnUrl", Config.vnp_ReturnUrl);
+            vnp_Params.put("vnp_ReturnUrl", VNPayConfig.vnp_ReturnUrl);
             vnp_Params.put("vnp_IpAddr", remoteAddr);
 
             SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
@@ -73,10 +81,10 @@ public class PaymentService {
                 }
             }
 
-            String vnp_SecureHash = Config.hmacSHA512(Config.secretKey, hashData.toString());
+            String vnp_SecureHash = VNPayConfig.hmacSHA512(VNPayConfig.secretKey, hashData.toString());
             query.append("&vnp_SecureHash=").append(vnp_SecureHash);
 
-            return Config.vnp_PayUrl + "?" + query.toString();
+            return VNPayConfig.vnp_PayUrl + "?" + query.toString();
         } catch (Exception e) {
             throw new RuntimeException("Error generating VNPay URL", e);
         }
@@ -92,7 +100,7 @@ public class PaymentService {
             fields.remove("vnp_SecureHash");
         }
 
-        String signValue = Config.hashAllFields(fields);
+        String signValue = VNPayConfig.hashAllFields(fields);
         int invoiceId = Integer.parseInt(fields.get("vnp_TxnRef"));
         Invoice invoice = invoiceRepository.findById(invoiceId).orElse(null);
 
