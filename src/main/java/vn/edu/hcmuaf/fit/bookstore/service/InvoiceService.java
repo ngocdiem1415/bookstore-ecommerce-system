@@ -8,7 +8,6 @@ import vn.edu.hcmuaf.fit.bookstore.entity.*;
 import vn.edu.hcmuaf.fit.bookstore.mapper.InvoiceMapper;
 import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.PaymentRepository;
-import vn.edu.hcmuaf.fit.bookstore.repository.ReviewRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -74,7 +73,7 @@ public class InvoiceService {
                             userId,
                             invoice.getInvoiceId()
                     );
-                    return invoiceMapper.toResponse(invoice, hasReview);
+                    return invoiceMapper.toResponseDTO(invoice, hasReview);
                 })
                 .toList();
     }
