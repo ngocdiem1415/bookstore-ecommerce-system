@@ -413,7 +413,7 @@
             success: function (response) {
                 const invoiceId = response.invoiceId;
                 if (paymentMethod === 'COD') {
-                    window.location.href = '/api/invoice';
+                    window.location.href = '/invoice';
                 } else {
                     $.ajax({
                         url: '/api/payment/vnpay/create-url',

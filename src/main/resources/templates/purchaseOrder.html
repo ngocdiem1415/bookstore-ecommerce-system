@@ -15,6 +15,8 @@
     <link rel="stylesheet" th:href="@{/css/purchaseOrder.css}">
     <link rel="stylesheet" th:href="@{/css/header.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+
 </head>
 <body>
 <div th:replace="~{layout/header :: header}"></div>
@@ -28,23 +30,23 @@
                 <div style="display: contents">
                     <div class="container-product-content-inner__right-inner">
                         <section class="container-product-content-inner__right-inner-list" aria-label="tablist">
-                            <a th:href="@{/invoice(action='list')}"
+                            <a th:href="@{/invoice}"
                                class="container-product-content-inner__right-inner-item" title="Tất cả">
                                 <span class="right-inner-item-text">Tất cả</span>
                             </a>
-                            <a th:href="@{/invoice(action='filterByStatus', status='pending')}"
-                               class="container-product-content-inner__right-inner-item" title="Chờ thanh toán">
+                            <a th:href="@{/api/invoices/status(userId=${session.userSession.getUid()}, status='pending')}"
+                                class="container-product-content-inner__right-inner-item" title="Chờ thanh toán">
                                 <span class="right-inner-item-text">Chờ thanh toán</span>
                             </a>
-                            <a th:href="@{/invoice(action='filterByStatus', status='shipping')}"
+                            <a th:href="@{/api/invoices/status(userId=${session.userSession.getUid()}, status='shipping')}"
                                class="container-product-content-inner__right-inner-item" title="Chờ giao hàng">
                                 <span class="right-inner-item-text">Chờ giao hàng</span>
                             </a>
-                            <a th:href="@{/invoice(action='filterByStatus', status='completed')}"
+                            <a th:href="@{/api/invoices/status(userId=${session.userSession.getUid()}, status='completed')}"
                                class="container-product-content-inner__right-inner-item" title="Hoàn thành">
                                 <span class="right-inner-item-text">Hoàn thành</span>
                             </a>
-                            <a th:href="@{/invoice(action='filterByStatus', status='cancelled')}"
+                            <a th:href="@{/api/invoices/status(userId=${session.userSession.getUid()}, status='cancelled')}"
                                class="container-product-content-inner__right-inner-item" title="Đã hủy">
                                 <span class="right-inner-item-text">Đã hủy</span>
                             </a>
@@ -82,24 +84,24 @@
                             </div>
 
                             <section th:id="'details-' + ${invoice.invoiceId}">
-                                <div th:each="detail : ${invoice.listInvoiceDetails}">
-                                    <a th:href="@{/invoice(action='detail', id=${invoice.invoiceId})}">
+                                <div th:each="detail : ${invoice.getListInvoiceDetails()}">
+                                    <a th:href="@{/invoice}">
                                         <div class="container-product-content-inner__right-inner-center-product__header__link">
                                             <div class="content-inner__right-inner-infor">
-                                                <img th:src="${detail.book.image.sourceImg}"
-                                                     th:alt="${detail.book.title}"
+                                                <img th:src="${detail.getThumbnail()}"
+                                                     th:alt="${detail.getBookTitle()}"
                                                      class="content-inner__right-inner-infor-img">
                                                 <div class="content-inner__right-inner-infor__text">
                                                     <div>
                                                         <div class="content-inner__right-inner-infor__text-content">
                                                             <span class="content-inner__right-inner-infor__text-content-name"
-                                                                  th:text="${detail.book.title}">Tên sách</span>
+                                                                  th:text="${detail.getBookTitle()}">Tên sách</span>
                                                         </div>
                                                     </div>
                                                     <div>
                                                         <div class="content-inner__right-inner-infor__text-content">
                                                             <div class="content-inner__right-inner-infor__text-content-quanlity"
-                                                                 th:text="'Số lượng: ' + ${detail.quantity}">
+                                                                 th:text="'Số lượng: ' + ${detail.getQuantity()}">
                                                                 Số lượng: 0
                                                             </div>
                                                         </div>
@@ -107,8 +109,7 @@
                                                 </div>
                                             </div>
                                             <div class="content-inner__right-inner-infor__price">
-                                                <span class="content-inner__right-inner-infor__price-text">
-                                                    [[${#numbers.formatDecimal(detail.unitPrice, 0, 'COMMA', 0, 'POINT')}]]
+                                                <span class="content-inner__right-inner-infor__price-text" th:text="${#numbers.formatDecimal(detail.getUnitPrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
                                                     <i class="fa-solid fa-dong-sign fa-xs"></i>
                                                 </span>
                                             </div>
@@ -125,7 +126,7 @@
                                 <label class="right-inner-center-product__header__total-price-contain">Thành
                                     tiền:</label>
                                 <div class="right-inner-center-product__header__total-price-contain-cost">
-                                    [[${#numbers.formatDecimal(invoice.payment.amount, 0, 'COMMA', 0, 'POINT')}]]
+                                    <span th:text="${#numbers.formatDecimal(invoice.getPaymentAmount(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
                                     <i class="fa-solid fa-dong-sign fa-xs"></i>
                                 </div>
                             </div>
@@ -162,7 +163,7 @@
 
                                 <div th:if="${invoice.status == 'Pending'}"
                                      class="right-inner-center-product__header__rating-cancel">
-                                    <form th:action="@{/invoice(action='cancel')}" method="post"
+                                    <form th:action="@{/invoices/${invoice.invoiceId}/cancel}" method="post"
                                           onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
                                         <input type="hidden" name="id" th:value="${invoice.invoiceId}">
                                         <button type="submit" class="stardust-button stardust-button--danger">Hủy đơn
@@ -176,7 +177,7 @@
                                     <form method="POST">
                                         <input type="hidden" name="action" value="review">
                                         <input type="hidden" name="invoiceId" th:value="${invoice.invoiceId}">
-                                        <input type="hidden" name="userId" th:value="${userSession.uid}">
+                                        <input type="hidden" name="userId" th:value="${session.userSession.getUid()}">
                                         <div class="rating-container">
                                             <div class="rating-container-form">
                                                 <div class="rating-container-form__header">
@@ -184,22 +185,22 @@
                                                     </div>
                                                 </div>
                                                 <div class="rating-container-form__main">
-                                                    <div th:each="detail : ${invoice.listInvoiceDetails}"
+                                                    <div th:each="detail : ${invoice.getListInvoiceDetails()}"
                                                          class="rating-container-form__main-container"
-                                                         th:attr="data-product-id=${detail.bId}">
+                                                         th:attr="data-product-id=${detail.getBookId()}">
                                                         <div class="rating-infor rating-proc">
                                                             <div class="rating-infor__product">
-                                                                <img th:src="${detail.book.image.sourceImg}"
+                                                                <img th:src="${detail.getThumbnail()}"
                                                                      class="img-product" width="60px" height="80px">
                                                                 <div class="rating-infor__product--name">
                                                                     <span class="rating-infor__product--name-text"
-                                                                          th:text="${detail.book.title}"></span>
+                                                                          th:text="${detail.getBookTitle()}"></span>
                                                                     <span class="rating-infor__product--quantity"
                                                                           th:text="'x' + ${detail.quantity}"></span>
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div style="margin: 20px 0px">
+                                                        <div style="margin: 20px 0">
                                                             <div class="rating-infor__star">
                                                                 <span>Chất lượng sản phẩm</span>
                                                                 <div class="rating-infor__star--container">
@@ -250,17 +251,29 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const accountDropdownHeader = document.querySelector('.stardust-dropdown__item-header-menu');
-        const dropdownBody = document.querySelector('.stardust-dropdown__item-body');
-        const icon = document.querySelector('.stardust-dropdown__item-header-account-name i');
 
-        accountDropdownHeader.addEventListener('click', function (event) {
-            event.preventDefault(); // Ngăn chặn load lại trang
-            dropdownBody.classList.toggle('stardust-dropdown__item-body--open');
-            icon.classList.toggle('rotate-icon');
-        });
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        /* Lấy biến paymentStatus từ controller nếu có */
+        const paymentStatus = [[${paymentStatus}]];
+
+        if (paymentStatus === 'success') {
+            Swal.fire({
+                icon: "success",
+                title: "Thanh toán thành công!",
+                text: "Đơn hàng của bạn đã được ghi nhận.",
+                timer: 4000,
+                showConfirmButton: false
+            });
+        } else if (paymentStatus === 'failed') {
+            Swal.fire({
+                icon: "error",
+                title: "Thanh toán thất bại!",
+                text: "Rất tiếc, giao dịch của bạn đã bị hủy hoặc có lỗi xảy ra.",
+                timer: 5000,
+                showConfirmButton: true
+            });
+        }
     });
 </script>
 
@@ -398,8 +411,7 @@
                     if (reviews.length === reviewContainers.length) {
                         // Gửi yêu cầu AJAX để lưu đánh giá
                         $.ajax({
-                            // fix thêm chỗ truyền tham số invoiceId và userId
-                            url: '/submitReview?&action=' +'review' + '&invoiceId=' + invoiceId, // URL backend để xử lý việc lưu đánh giá
+                            url: '/submitReview?&action=' + 'review' + '&invoiceId=' + invoiceId, // URL backend để xử lý việc lưu đánh giá
                             type: 'POST',
                             contentType: 'application/json',
                             data: JSON.stringify(reviews),

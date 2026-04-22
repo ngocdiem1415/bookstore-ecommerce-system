@@ -6,11 +6,14 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/profile.css}">
     <link rel="stylesheet" th:href="@{/css/header.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/like.css}">
+
 </head>
 <body>
 <div th:replace="~{layout/header :: header}"></div>
@@ -201,9 +204,6 @@
 </div>
 
 <div th:replace="~{layout/footer :: footer}"></div>
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/owl.carousel.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
     $('form').on('submit', function (e) {
@@ -345,113 +345,5 @@
     });
 </script>
 
-<script>
-    document.getElementById('profile-link').addEventListener('click', function (event) {
-        event.preventDefault();
-
-        // Show profile section and hide others
-        document.getElementById('profile-section').style.display = 'block';
-        document.getElementById('bank-section').style.display = 'none';
-        document.getElementById('address-section').style.display = 'none';
-        document.getElementById('password-change-section').style.display = 'none';
-        document.getElementById('privacy-section').style.display = 'none';
-
-        // Set active class on profile link
-        this.classList.add('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('bank-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('address-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('password-change-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('privacy-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-    });
-
-    document.getElementById('bank-link').addEventListener('click', function (event) {
-        event.preventDefault();
-
-        // Show bank section and hide others
-        document.getElementById('profile-section').style.display = 'none';
-        document.getElementById('bank-section').style.display = 'block';
-        document.getElementById('address-section').style.display = 'none';
-        document.getElementById('password-change-section').style.display = 'none';
-        document.getElementById('privacy-section').style.display = 'none';
-
-
-        // Set active class on bank link
-        this.classList.add('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('profile-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('address-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('password-change-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('privacy-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-    });
-
-    document.getElementById('address-link').addEventListener('click', function (event) {
-        event.preventDefault();
-
-        // Show address section and hide others
-        document.getElementById('profile-section').style.display = 'none';
-        document.getElementById('bank-section').style.display = 'none';
-        document.getElementById('address-section').style.display = 'block';
-        document.getElementById('password-change-section').style.display = 'none';
-        document.getElementById('privacy-section').style.display = 'none';
-
-
-        // Set active class on address link
-        this.classList.add('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('profile-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('bank-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('password-change-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('privacy-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-    });
-
-    document.getElementById('password-change-link').addEventListener('click', function (event) {
-        event.preventDefault();
-
-        // Show password change section and hide others
-        document.getElementById('profile-section').style.display = 'none';
-        document.getElementById('bank-section').style.display = 'none';
-        document.getElementById('address-section').style.display = 'none';
-        document.getElementById('password-change-section').style.display = 'block';
-        document.getElementById('privacy-section').style.display = 'none';
-
-        // Set active class on password change link
-        this.classList.add('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('profile-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('bank-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('address-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('privacy-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-    });
-
-
-    document.getElementById('privacy-link').addEventListener('click', function (event) {
-        event.preventDefault();
-
-        // Show privacy change section and hide others
-        document.getElementById('profile-section').style.display = 'none';
-        document.getElementById('bank-section').style.display = 'none';
-        document.getElementById('address-section').style.display = 'none';
-        document.getElementById('password-change-section').style.display = 'none';
-        document.getElementById('privacy-section').style.display = 'block';
-
-        // Set privacy class on password change link
-        this.classList.add('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('profile-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('bank-link').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('password-change-section').classList.remove('stardust-dropdown__item-body__content-item-active');
-        document.getElementById('address-section').classList.remove('stardust-dropdown__item-body__content-item-active');
-    });
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const accountDropdownHeader = document.querySelector('.stardust-dropdown__item-header-menu');
-        const dropdownBody = document.querySelector('.stardust-dropdown__item-body');
-        const icon = document.querySelector('.stardust-dropdown__item-header-account-name i');
-
-        accountDropdownHeader.addEventListener('click', function (event) {
-            event.preventDefault(); // Ngăn chặn load lại trang
-            dropdownBody.classList.toggle('stardust-dropdown__item-body--open');
-            icon.classList.toggle('rotate-icon');
-        });
-    });
-</script>
 </body>
 </html>
