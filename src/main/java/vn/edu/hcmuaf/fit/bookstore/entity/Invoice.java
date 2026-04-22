@@ -30,4 +30,5 @@ public class Invoice {
 
     @OneToMany(mappedBy = "invoice", fetch = FetchType.LAZY)
     private List<InvoiceDetail> invoiceDetails;
+
 }
