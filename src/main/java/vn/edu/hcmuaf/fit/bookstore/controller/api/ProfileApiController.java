@@ -15,9 +15,12 @@ public class ProfileApiController {
     @PutMapping("/{id}")
     public ResponseEntity<?> updateProfile(
             @PathVariable int id,
-            @ModelAttribute UpdateProfileRequestDTO request
+            @ModelAttribute UpdateProfileRequestDTO requestDto,
+            jakarta.servlet.http.HttpServletRequest request
     ) {
-        userService.updateProfile(id, request);
+        String ip = request.getRemoteAddr();
+        String sessionId = request.getSession().getId();
+        userService.updateProfile(id, requestDto, requestDto.getImageFile(), ip, sessionId);
         return ResponseEntity.ok("Update success");
     }
 }
