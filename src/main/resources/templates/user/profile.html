@@ -41,6 +41,9 @@
                                 </div>
                             </div>
 
+                            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+                            <div th:if="${baoloi}" class="alert alert-danger" th:text="${baoloi}"></div>
+
                             <form th:action="@{/profile}" method="post" enctype="multipart/form-data">
 
                                 <!-- Content -->
