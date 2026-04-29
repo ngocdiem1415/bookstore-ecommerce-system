@@ -5,24 +5,20 @@ import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.edu.hcmuaf.fit.bookstore.dto.BookFilterRequest;
-import vn.edu.hcmuaf.fit.bookstore.dto.BookFilterResponse;
-import vn.edu.hcmuaf.fit.bookstore.entity.Book;
-import vn.edu.hcmuaf.fit.bookstore.entity.Image;
-import vn.edu.hcmuaf.fit.bookstore.entity.Promotion;
+import vn.edu.hcmuaf.fit.bookstore.dto.request.BookFilterRequestDTO;
+import vn.edu.hcmuaf.fit.bookstore.dto.response.BookFilterResponseDTO;
+import vn.edu.hcmuaf.fit.bookstore.entity.*;
 import vn.edu.hcmuaf.fit.bookstore.mapper.BookMapper;
 import vn.edu.hcmuaf.fit.bookstore.repository.BookRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.ImageRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.PromotionRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.ReviewRepository;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -34,6 +30,7 @@ public class BookService {
     private final BookRepository bookRepository;
     private final PromotionRepository promotionRepository;
     private final BookMapper bookMapper;
+    private final LogService logService;
 
     @Transactional(readOnly = true)
     public List<Book> listByCategory(String categoryName, int limit, int offset) {
@@ -92,7 +89,7 @@ public class BookService {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, Object> getFilteredBooks(BookFilterRequest request, int page, int maxItems, String findWord) {
+    public Map<String, Object> getFilteredBooks(BookFilterRequestDTO request, int page, int maxItems, String findWord) {
         int offset = (page - 1) * maxItems;
         log.info("Filtering Books - Page: {}, MaxItems: {}, Request: {}", page, maxItems, request);
 
@@ -139,7 +136,7 @@ public class BookService {
         } catch (Exception e) {
             log.error("Error while filtering books", e);
         }
-        List<BookFilterResponse> dtoList = books.stream()
+        List<BookFilterResponseDTO> dtoList = books.stream()
                 .map(this::mapOtherBean)
                 .map(bookMapper::toFilterResponseDTO)
                 .collect(Collectors.toList());
@@ -158,9 +155,36 @@ public class BookService {
         try {
             return (int) bookRepository.count();
         } catch (Exception e) {
-            e.printStackTrace();
-            return 0; // Trả về 0 nếu có lỗi
+            log.error("Error counting total books", e);
+            return 0;
         }
     }
 
+    public Map<String, Object> getFilteredBooksWithLog(
+            BookFilterRequestDTO filter, int page, int maxItems, String findWord,
+            Integer userId, String sessionId, String ip) {
+
+        Map<String, Object> result = getFilteredBooks(filter, page, maxItems, findWord);
+
+        if (findWord != null && !findWord.trim().isEmpty()) {
+            String responseInfo = "Returned: " + result.get("totalItemsOnPage")
+                    + " / " + result.get("totalItems") + " books";
+            Log logEntry = new Log(userId, sessionId, ip, LogLevel.INFO,
+                    "book", "FILTER_BOOKS", false, filter.toString(), responseInfo);
+            logService.insert(logEntry);
+        }
+
+        return result;
+    }
+
+    /**
+     * Ghi log khi có lỗi filter sách.
+     */
+    public void logFilterError(BookFilterRequestDTO filter, String errorMsg,
+                               Integer userId, String sessionId, String ip) {
+        Log logEntry = new Log(userId, sessionId, ip, LogLevel.WARNING,
+                "book", "FILTER_BOOKS_FAIL", false,
+                "Request error: " + filter.toString(), errorMsg);
+        logService.insert(logEntry);
+    }
 }

@@ -43,16 +43,16 @@
                     <div class="col-5 d-flex align-items-center">
                         <label class="me-4">
                             <input type="checkbox" name="item" class="item-checkbox" th:value="${item.book?.bId}"
-                                   data-testid="cart-item-checkbox" />
+                                   data-testid="cart-item-checkbox"/>
                         </label>
 
                         <div class="d-flex align-items-center">
                             <a href="#" class="me-3">
                                 <img th:src="${item.book?.thumbnail?.sourceImg ?: '/img/default.png'}" alt="product"
-                                     style="min-width: 80px; height: 80px;" class="img-md img-thumbnail" />
+                                     style="min-width: 80px; height: 80px;" class="img-md img-thumbnail"/>
                             </a>
                             <div class="info">
-                                <a th:href="@{/book-detail(id=${item.book?.bId})}"
+                                <a th:href="@{/books/{id}(id=${item.book?.getBId()})}"
                                    class="nav-link mb-1 text-wrap product-name" th:text="${item.book?.title}">Tên
                                     sách</a>
                             </div>
@@ -92,7 +92,7 @@
                             <i class="fas fa-minus"></i>
                         </button>
                         <input type="text" class="quantity form-control text-center border border-secondary mx-1"
-                               th:value="${item.quantity}" disabled data-testid="cart-item-quantity" />
+                               th:value="${item.quantity}" disabled data-testid="cart-item-quantity"/>
                         <button class="increase btn btn-white border border-secondary px-3" type="button"
                                 th:onclick="|updateQuantity(${item.book?.bId}, 1)|" data-testid="cart-item-increase">
                             <i class="fas fa-plus"></i>
@@ -125,10 +125,10 @@
             </strong>
         </div>
         <div class="col-2 d-flex justify-content-center">
-            <form id="checkout-form" action="/process-checkout" method="post" data-testid="cart-checkout-form">
-                <input type="hidden" id="selectedVariants" name="selectedVariants" value="" />
+            <form id="checkout-form" data-testid="cart-checkout-form">
                 <button id="buy-button" class="MUA btn px-3" type="submit" data-testid="cart-buy-btn">Mua
-                    hàng</button>
+                    hàng
+                </button>
             </form>
         </div>
     </div>
@@ -167,9 +167,13 @@
         $.ajax({
             url: "/api/cart/items",
             type: "PATCH",
-            data: { productKey: productKey, quantity: value },
-            success: function () { window.location.reload(); },
-            error: function (err) { console.error(err); }
+            data: {productKey: productKey, quantity: value},
+            success: function () {
+                window.location.reload();
+            },
+            error: function (err) {
+                console.error(err);
+            }
         });
     }
 
@@ -177,20 +181,43 @@
         $.ajax({
             url: "/api/cart/items",
             type: "DELETE",
-            data: { productKey: productKey },
-            success: function () { window.location.reload(); },
-            error: function (err) { console.error(err); }
+            data: {productKey: productKey},
+            success: function () {
+                window.location.reload();
+            },
+            error: function (err) {
+                console.error(err);
+            }
         });
     }
 
     document.getElementById("checkout-form").addEventListener("submit", function (e) {
-        const selected = Array.from(document.querySelectorAll(".item-checkbox:checked")).map(cb => cb.value);
+        e.preventDefault();
+        const selected = Array.from(document.querySelectorAll(".item-checkbox:checked")).map(cb => parseInt(cb.value));
         if (selected.length === 0) {
-            e.preventDefault();
             alert("Vui lòng chọn ít nhất một sản phẩm.");
             return;
         }
-        document.getElementById("selectedVariants").value = selected.join(",");
+        $.ajax({
+            url: "/api/checkout/prepare",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({selectedVariants: selected}),
+            success: function () {
+                window.location.href = "/checkout";
+            },
+            error: function (xhr) {
+                let errorMsg = "Đã xảy ra lỗi khi chuẩn bị thanh toán.";
+                if (xhr.responseText) {
+                    try {
+                        const res = JSON.parse(xhr.responseText);
+                        if (res.error) errorMsg = res.error;
+                    } catch (e) {
+                    }
+                }
+                alert(errorMsg);
+            }
+        });
     });
 </script>
 </body>

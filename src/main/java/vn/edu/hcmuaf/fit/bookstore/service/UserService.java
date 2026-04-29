@@ -1,25 +1,23 @@
 package vn.edu.hcmuaf.fit.bookstore.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.edu.hcmuaf.fit.bookstore.dto.SignupRequest;
+import org.springframework.web.multipart.MultipartFile;
+import vn.edu.hcmuaf.fit.bookstore.dto.request.SignupRequestDTO;
+import vn.edu.hcmuaf.fit.bookstore.dto.request.UpdateProfileRequestDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.*;
 import vn.edu.hcmuaf.fit.bookstore.exception.*;
 import vn.edu.hcmuaf.fit.bookstore.repository.RoleRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.UserRepository;
-import vn.edu.hcmuaf.fit.bookstore.repository.VerifyEmailRepository;
 import vn.edu.hcmuaf.fit.bookstore.util.RandomCode;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 @Service
 @RequiredArgsConstructor
@@ -29,43 +27,35 @@ public class UserService {
     private final LogService logService;
     private final RoleRepository roleRepository;
     private final VerifyEmailService verifyEmailService;
+    private final PasswordEncoder passwordEncoder;
 
-    public User findByUsernameAndPassword(String username, String password) {
-        String originPass = hashPassword(password);
-        User user = userRepository.findByUsernameAndPassword(username, originPass);
-        if (user == null) return null;
+    /**
+     * Tìm user theo username và xác thực mật khẩu bằng BCrypt.
+     * BCrypt dùng matches()
+     */
+    public User findByUsernameAndPassword(String username, String rawPassword) {
+        User user = userRepository.findByUsername(username);
+        // BCrypt tự so sánh raw password với hash đã lưu trong DB
+        if (!passwordEncoder.matches(rawPassword, user.getPassword())) return null;
         return user;
     }
 
-    // ma hoa mat khau
-    public String hashPassword(String password) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("MD5");
-            md.update(password.getBytes());
-            byte[] bytes = md.digest();
-
-            StringBuilder sb = new StringBuilder();
-            for (byte aByte : bytes) {
-                sb.append(Integer.toString((aByte & 0xff) + 0x100, 16).substring(1));
-            }
-            return sb.toString();
-        } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
-            return null;
-        }
+    /**
+     * Mã hóa mật khẩu bằng BCrypt (thay thế MD5 không an toàn).
+     * BCrypt tự sinh salt ngẫu nhiên — mỗi lần hash cho kết quả khác nhau.
+     */
+    public String hashPassword(String rawPassword) {
+        return passwordEncoder.encode(rawPassword);
     }
 
-    // Giai ma mat khau
-    public String decodePassword(String password) {
-        return password;
-    }
 
     @Transactional
-    public void register(SignupRequest req, String ip, String sessionId) {
+    public void register(SignupRequestDTO req, String ip, String sessionId) {
         validateSignup(req);
         if (userRepository.existsByUsername(req.getUsername()))
             throw new UsernameAlreadyExistsException("Username đã tồn tại");
-        if (userRepository.existsByEmail(req.getEmail())) throw new EmailAlreadyExistsException("Email đã tồn tại");
+        if (userRepository.existsByEmail(req.getEmail()))
+            throw new EmailAlreadyExistsException("Email đã tồn tại");
 
         String hashedPassword = hashPassword(req.getPassword());
 
@@ -81,9 +71,9 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò CUSTOMER trong hệ thống!"));
 
         user.getRoles().add(customerRole);
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
-        Integer id = userRepository.findByUsername(req.getUsername()).getUid();
+        Integer id = savedUser.getUid();
         Map<String, String> data = new HashMap<>();
         data.put("username", req.getUsername());
         data.put("email", req.getEmail());
@@ -96,7 +86,7 @@ public class UserService {
         verifyEmailService.saveVerifyEmail(req.getEmail(), verifyCode);
     }
 
-    private void validateSignup(SignupRequest req) {
+    private void validateSignup(SignupRequestDTO req) {
         if (!req.getEmail().matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
             throw new InvalidEmailException("Email không đúng định dạng (Ví dụ: abc@gmail.com)");
         }
@@ -114,4 +104,74 @@ public class UserService {
         userRepository.updateEmailVerifiedByEmail(email);
     }
 
+    @Transactional
+    public User updateProfile(Integer userId, UpdateProfileRequestDTO req, MultipartFile imageFile, String ip, String sessionId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        Map<String, String> dataBefore = new HashMap<>();
+        dataBefore.put("username", user.getUsername());
+        dataBefore.put("email", user.getEmail());
+        dataBefore.put("phone", user.getPhone());
+        dataBefore.put("gender", user.getGender() != null ? user.getGender().name().toLowerCase() : "");
+        dataBefore.put("dob", user.getDob() != null ? user.getDob().toString() : "");
+        dataBefore.put("avatar", user.getAvatar());
+
+        if (req.getUsername() == null || req.getEmail() == null || req.getUsername().isBlank() || req.getEmail().isBlank()) {
+            throw new RuntimeException("Tên đăng nhập và Email không được để trống");
+        }
+        if (!req.getEmail().matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
+            throw new RuntimeException("Email không hợp lệ");
+        }
+        if (req.getPhone() != null && !req.getPhone().matches("0\\d{9}")) {
+            throw new RuntimeException("Số điện thoại không hợp lệ (10 số, bắt đầu bằng 0)");
+        }
+
+        // Handle Image Upload
+        String imageUrl = user.getAvatar();
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                imageUrl = vn.edu.hcmuaf.fit.bookstore.integration.cloudinary.CloudinaryConfig.getUrl(imageFile);
+            } catch (Exception e) {
+                logService.insert(new Log(userId, sessionId, ip, LogLevel.WARNING, "profile", "UPLOAD_IMAGE_FAIL",
+                        false, gson.toJson(dataBefore), "{}"));
+                throw new RuntimeException("Lỗi khi tải ảnh lên");
+            }
+        }
+
+        try {
+            // Update Entity
+            user.setUsername(req.getUsername());
+            user.setEmail(req.getEmail());
+            user.setPhone(req.getPhone());
+            if (req.getGender() != null) {
+                user.setGender(Gender.valueOf(req.getGender().toLowerCase()));
+            }
+            if (req.getBirthdate() != null && !req.getBirthdate().isBlank()) {
+                user.setDob(LocalDate.parse(req.getBirthdate()));
+            }
+            user.setAvatar(imageUrl);
+            userRepository.save(user);
+
+            // Log success
+            Map<String, String> dataAfter = new HashMap<>();
+            dataAfter.put("username", req.getUsername());
+            dataAfter.put("email", req.getEmail());
+            dataAfter.put("phone", req.getPhone());
+            dataAfter.put("gender", req.getGender());
+            dataAfter.put("dob", req.getBirthdate());
+            dataAfter.put("avatar", imageUrl);
+
+            logService.insert(new Log(userId, sessionId, ip, LogLevel.INFO, "profile", "UPDATE_PROFILE_SUCCESS",
+                    false, gson.toJson(dataBefore), gson.toJson(dataAfter)));
+
+            return user;
+
+        } catch (Exception e) {
+            logService.insert(new Log(userId, sessionId, ip, LogLevel.WARNING, "profile", "UPDATE_PROFILE_FAIL",
+                    false, gson.toJson(dataBefore), "{}"));
+            throw (e instanceof RuntimeException) ? (RuntimeException) e : new RuntimeException("Lỗi khi cập nhật thông tin: " + e.getMessage());
+        }
+    }
 }

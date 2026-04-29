@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.theme.default.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/purchaseOrder.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+
+</head>
+<body>
+<div th:replace="~{layout/header :: header}"></div>
+
+<div class="content-profile">
+    <div class="container-profile-content">
+        <div class="container-profile container-profile-content-inner">
+            <div th:replace="~{fragments/content-left-profile :: profile-bar}"></div>
+
+            <div class="container-product-content-inner__right">
+                <div style="display: contents">
+                    <div class="container-product-content-inner__right-inner">
+                        <section class="container-product-content-inner__right-inner-list" aria-label="tablist">
+                            <a th:href="@{/invoice}"
+                               class="container-product-content-inner__right-inner-item" title="Tất cả">
+                                <span class="right-inner-item-text">Tất cả</span>
+                            </a>
+                            <a th:href="@{/api/invoices/status(userId=${session.userSession.getUid()}, status='pending')}"
+                                class="container-product-content-inner__right-inner-item" title="Chờ thanh toán">
+                                <span class="right-inner-item-text">Chờ thanh toán</span>
+                            </a>
+                            <a th:href="@{/api/invoices/status(userId=${session.userSession.getUid()}, status='shipping')}"
+                               class="container-product-content-inner__right-inner-item" title="Chờ giao hàng">
+                                <span class="right-inner-item-text">Chờ giao hàng</span>
+                            </a>
+                            <a th:href="@{/api/invoices/status(userId=${session.userSession.getUid()}, status='completed')}"
+                               class="container-product-content-inner__right-inner-item" title="Hoàn thành">
+                                <span class="right-inner-item-text">Hoàn thành</span>
+                            </a>
+                            <a th:href="@{/api/invoices/status(userId=${session.userSession.getUid()}, status='cancelled')}"
+                               class="container-product-content-inner__right-inner-item" title="Đã hủy">
+                                <span class="right-inner-item-text">Đã hủy</span>
+                            </a>
+                        </section>
+                    </div>
+
+                    <section>
+                        <div class="container mt-3">
+                            <form th:action="@{/invoice}" method="get" class="d-flex">
+                                <div class="input-group bg-dark-subtle border rounded align-items-center">
+                                    <span class="input-group-text bg-transparent border-0">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </span>
+                                    <input type="text" class="form-control bg-transparent border-0" autocomplete="off"
+                                           placeholder="Bạn có thể tìm kiếm tên Sản phẩm"
+                                           th:value="${searchKeyword}" name="searchKeyword"/>
+                                    <input type="hidden" name="action" value="search">
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+
+                    <div th:if="${#lists.isEmpty(invoices)}" class="m-5 text-center">
+                        <p>Không có hóa đơn nào để hiển thị.</p>
+                    </div>
+
+                    <div th:each="invoice : ${invoices}"
+                         class="container-product-content-inner__right-inner-center-product">
+                        <div>
+                            <div class="container-product-content-inner__right-inner-center-product__header">
+                                <h3 class="container-product-content-inner__right-inner-center-product__header-title"
+                                    th:text="${invoice.status}">
+                                    Trạng thái
+                                </h3>
+                            </div>
+
+                            <section th:id="'details-' + ${invoice.invoiceId}">
+                                <div th:each="detail : ${invoice.getListInvoiceDetails()}">
+                                    <a th:href="@{/invoice}">
+                                        <div class="container-product-content-inner__right-inner-center-product__header__link">
+                                            <div class="content-inner__right-inner-infor">
+                                                <img th:src="${detail.getThumbnail()}"
+                                                     th:alt="${detail.getBookTitle()}"
+                                                     class="content-inner__right-inner-infor-img">
+                                                <div class="content-inner__right-inner-infor__text">
+                                                    <div>
+                                                        <div class="content-inner__right-inner-infor__text-content">
+                                                            <span class="content-inner__right-inner-infor__text-content-name"
+                                                                  th:text="${detail.getBookTitle()}">Tên sách</span>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="content-inner__right-inner-infor__text-content">
+                                                            <div class="content-inner__right-inner-infor__text-content-quanlity"
+                                                                 th:text="'Số lượng: ' + ${detail.getQuantity()}">
+                                                                Số lượng: 0
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="content-inner__right-inner-infor__price">
+                                                <span class="content-inner__right-inner-infor__price-text" th:text="${#numbers.formatDecimal(detail.getUnitPrice(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                                    <i class="fa-solid fa-dong-sign fa-xs"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="container-product-content-inner__right-inner-center-product__header__empty"></div>
+
+                        <div class="right-inner-center-product__header__total-price">
+                            <div class="right-inner-center-product__header__total-price-contain">
+                                <label class="right-inner-center-product__header__total-price-contain">Thành
+                                    tiền:</label>
+                                <div class="right-inner-center-product__header__total-price-contain-cost">
+                                    <span th:text="${#numbers.formatDecimal(invoice.getPaymentAmount(), 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                                    <i class="fa-solid fa-dong-sign fa-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="right-inner-center-product__header__date-and-rating d-flex justify-content-between align-items-center">
+                            <div class="right-inner-center-product__header__date-contain">
+                                <th:block th:switch="${invoice.status}">
+                                    <th:block th:case="'Completed'">
+                                        <span th:if="${!invoice.hasReviews && invoice.reviewDeadline lt #dates.createToday()}"
+                                              class="date__text">
+                                            <strong>Đã quá hạn đánh giá</strong>
+                                        </span>
+                                        <span th:if="${!invoice.hasReviews && invoice.reviewDeadline ge #dates.createToday()}"
+                                              class="date__text">
+                                            Đánh giá sản phẩm trước ngày: &nbsp; <u
+                                                th:text="${#temporals.format(invoice.reviewDeadline, 'dd-MM-yyyy')}"></u>
+                                        </span>
+                                    </th:block>
+                                    <th:block th:case="'Pending'">
+                                        <span class="date__text">Trạng thái: Chờ xử lý</span>
+                                    </th:block>
+                                </th:block>
+                            </div>
+
+                            <section class="right-inner-center-product__header__rating">
+                                <div th:if="${invoice.status == 'Completed' && !invoice.hasReviews && !(invoice.reviewDeadline lt #dates.createToday())}"
+                                     class="right-inner-center-product__header__rating-vote">
+                                    <button class="stardust-button stardust-button--primary" style="background: #4B908E"
+                                            th:attr="data-invoice-id=${invoice.invoiceId}">
+                                        Đánh giá
+                                    </button>
+                                </div>
+
+                                <div th:if="${invoice.status == 'Pending'}"
+                                     class="right-inner-center-product__header__rating-cancel">
+                                    <form th:action="@{/invoices/${invoice.invoiceId}/cancel}" method="post"
+                                          onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
+                                        <input type="hidden" name="id" th:value="${invoice.invoiceId}">
+                                        <button type="submit" class="stardust-button stardust-button--danger">Hủy đơn
+                                            hàng
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <div th:if="${invoice.status == 'Completed'}" th:id="'overlay-' + ${invoice.invoiceId}"
+                                     class="overlay hidden" th:attr="data-invoice-id=${invoice.invoiceId}">
+                                    <form method="POST">
+                                        <input type="hidden" name="action" value="review">
+                                        <input type="hidden" name="invoiceId" th:value="${invoice.invoiceId}">
+                                        <input type="hidden" name="userId" th:value="${session.userSession.getUid()}">
+                                        <div class="rating-container">
+                                            <div class="rating-container-form">
+                                                <div class="rating-container-form__header">
+                                                    <div class="rating-container-form-header-title">Đánh Giá Sản Phẩm
+                                                    </div>
+                                                </div>
+                                                <div class="rating-container-form__main">
+                                                    <div th:each="detail : ${invoice.getListInvoiceDetails()}"
+                                                         class="rating-container-form__main-container"
+                                                         th:attr="data-product-id=${detail.getBookId()}">
+                                                        <div class="rating-infor rating-proc">
+                                                            <div class="rating-infor__product">
+                                                                <img th:src="${detail.getThumbnail()}"
+                                                                     class="img-product" width="60px" height="80px">
+                                                                <div class="rating-infor__product--name">
+                                                                    <span class="rating-infor__product--name-text"
+                                                                          th:text="${detail.getBookTitle()}"></span>
+                                                                    <span class="rating-infor__product--quantity"
+                                                                          th:text="'x' + ${detail.quantity}"></span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div style="margin: 20px 0">
+                                                            <div class="rating-infor__star">
+                                                                <span>Chất lượng sản phẩm</span>
+                                                                <div class="rating-infor__star--container">
+                                                                    <span class="star" data-value="1"><i
+                                                                            class="fas fa-star" style="color: #ccc"></i></span>
+                                                                    <span class="star" data-value="2"><i
+                                                                            class="fas fa-star" style="color: #ccc"></i></span>
+                                                                    <span class="star" data-value="3"><i
+                                                                            class="fas fa-star" style="color: #ccc"></i></span>
+                                                                    <span class="star" data-value="4"><i
+                                                                            class="fas fa-star" style="color: #ccc"></i></span>
+                                                                    <span class="star" data-value="5"><i
+                                                                            class="fas fa-star" style="color: #ccc"></i></span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="rating-infor-cmt">
+                                                            <textarea rows="3" placeholder="Chia sẻ cảm nhận..."
+                                                                      class="rating-infor-cmt-inner--textarea"
+                                                                      style="min-height: 100px"></textarea>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="rating-container-form__footer">
+                                                    <button type="button" class="rating-cancel-btn cancel-overlay-btn">
+                                                        Trở lại
+                                                    </button>
+                                                    <button type="submit"
+                                                            class="btn btn-solid-primary rating-submit-btn">Hoàn thành
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/owl.carousel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        /* Lấy biến paymentStatus từ controller nếu có */
+        const paymentStatus = [[${paymentStatus}]];
+
+        if (paymentStatus === 'success') {
+            Swal.fire({
+                icon: "success",
+                title: "Thanh toán thành công!",
+                text: "Đơn hàng của bạn đã được ghi nhận.",
+                timer: 4000,
+                showConfirmButton: false
+            });
+        } else if (paymentStatus === 'failed') {
+            Swal.fire({
+                icon: "error",
+                title: "Thanh toán thất bại!",
+                text: "Rất tiếc, giao dịch của bạn đã bị hủy hoặc có lỗi xảy ra.",
+                timer: 5000,
+                showConfirmButton: true
+            });
+        }
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const hash = window.location.hash;
+        if (hash) {
+            const targetSection = document.querySelector(hash);
+            if (targetSection) {
+                targetSection.scrollIntoView({behavior: 'smooth'});
+            }
+        }
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Lấy tất cả các nút "Đánh giá"
+        const reviewButtons = document.querySelectorAll(".stardust-button--primary");
+
+        // Lấy tất cả các overlay
+        const overlays = document.querySelectorAll(".overlay");
+
+        // Hiển thị overlay khi bấm nút "Đánh giá"
+        reviewButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const invoiceId = button.getAttribute("data-invoice-id");
+                console.log("invoiceId:", invoiceId);  // Kiểm tra giá trị invoiceId
+                const overlay = document.querySelector('.overlay[data-invoice-id="' + invoiceId + '"]');
+                console.log('.overlay[data-invoice-id=' + invoiceId + ']');
+                if (overlay) {
+                    overlay.classList.remove("hidden");
+                } else {
+                    console.log("Overlay không tìm thấy!");
+                }
+            });
+        });
+
+        // Đóng overlay khi bấm nút "Trở lại"
+        overlays.forEach((overlay) => {
+            const cancelButton = overlay.querySelector("#cancel-overlay");
+            if (cancelButton) {
+                cancelButton.addEventListener("click", (event) => {
+                    event.preventDefault();
+                    overlay.classList.add("hidden");
+                });
+            }
+        });
+
+        overlays.forEach((overlay) => {
+            overlay.addEventListener("click", (event) => {
+                if (event.target === overlay) {
+                    overlay.classList.add("hidden");
+                }
+            });
+        });
+
+        // Xử lý logic chọn sao
+        const ratingContainers = document.querySelectorAll(".rating-container-form__main-container");
+        ratingContainers.forEach((container) => {
+            const stars = container.querySelectorAll(".rating-infor__star--container .star");
+            let selectedRating = 0;
+
+            stars.forEach((star) => {
+                // Xử lý hover để highlight sao
+                star.addEventListener("mouseover", () => {
+                    const value = parseInt(star.getAttribute("data-value"), 10);
+                    highlightStars(stars, value);
+                });
+
+                // Xử lý hover out
+                star.addEventListener("mouseout", () => {
+                    highlightStars(stars, selectedRating); // Trả về trạng thái đã chọn
+                });
+
+                // Xử lý click để chọn sao
+                star.addEventListener("click", () => {
+                    selectedRating = parseInt(star.getAttribute("data-value"));
+                    highlightStars(stars, selectedRating);
+                    console.log("User selected rating:", selectedRating);
+                });
+            });
+        });
+
+        // Hàm highlight sao
+        function highlightStars(stars, value) {
+            stars.forEach((star) => {
+                const starValue = parseInt(star.getAttribute("data-value"), 10);
+                const icon = star.querySelector("i");
+                if (starValue <= value) {
+                    icon.style.color = "#ffcc00"; // Màu vàng khi được chọn
+                    star.classList.add("selected");
+                } else {
+                    icon.style.color = "#ccc"; // Màu xám khi không được chọn
+                    star.classList.remove("selected");
+                }
+            });
+        }
+
+        // Gửi đánh giá khi bấm nút "Hoàn thành"
+        overlays.forEach((overlay) => {
+            const submitButton = overlay.querySelector("#submit-overlay");
+            if (submitButton) {
+                submitButton.addEventListener("click", (event) => {
+                    event.preventDefault();
+
+                    const form = overlay.querySelector("form");
+                    let invoiceId = form.querySelector("input[name='invoiceId']").value;
+                    let userId = form.querySelector("input[name='userId']").value;
+
+                    const reviews = [];
+                    const reviewContainers = form.querySelectorAll(".rating-container-form__main-container");
+                    reviewContainers.forEach((container) => {
+                        let bookId = container.getAttribute("data-product-id");
+                        let selectedStars = container.querySelectorAll(".rating-infor__star--container .star.selected");
+                        let comment = container.querySelector("textarea").value;
+
+                        // Kiểm tra nếu có sao nào được chọn
+                        if (selectedStars.length > 0) {
+                            // Lấy giá trị "data-value" lớn nhất từ các sao đã chọn
+                            const maxRating = Math.max(...Array.from(selectedStars).map(star => parseInt(star.getAttribute("data-value"), 10)));
+
+                            // Thêm vào mảng reviews
+                            reviews.push({
+                                bookId: parseInt(bookId, 10),
+                                rating: maxRating, // Sử dụng sao lớn nhất
+                                comment: comment.trim(),
+                            });
+                        }
+                    });
+
+                    console.log(reviews);
+                    // const reviewsString = JSON.stringify(reviews);
+
+                    if (reviews.length === reviewContainers.length) {
+                        // Gửi yêu cầu AJAX để lưu đánh giá
+                        $.ajax({
+                            url: '/submitReview?&action=' + 'review' + '&invoiceId=' + invoiceId, // URL backend để xử lý việc lưu đánh giá
+                            type: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify(reviews),
+                            success: function (data) {
+                                Swal.fire({
+                                    position: "center",
+                                    icon: "success",
+                                    title: "Đánh giá thành công!",
+                                    fontsize: 20,
+                                    showConfirmButton: false,
+                                    width: 300,
+                                    height: 50,
+                                    timer: 1000
+                                });
+                                overlay.classList.add("hidden"); // Đóng overlay sau khi gửi đánh giá thành công
+
+                                // Ẩn nút "Đánh giá" tương ứng với invoiceId
+                                const reviewButton = document.querySelector('button.stardust-button--primary[data-invoice-id="' + invoiceId + '"]');
+                                if (reviewButton) {
+                                    reviewButton.style.display = 'none';
+                                }
+                            },
+                            error: function (data) {
+                                Swal.fire({
+                                    position: "center",
+                                    icon: "error",
+                                    title: "Đánh giá không thành công!",
+                                    fontsize: 20,
+                                    showConfirmButton: false,
+                                    width: 300,
+                                    height: 50,
+                                    timer: 1000
+                                });
+                                const reviewButton = document.querySelector('button.stardust-button--primary[data-invoice-id="' + invoiceId + '"]');
+                                reviewButton.classList.add("hidden");
+                            }
+                        });
+                    } else {
+                        Swal.fire({
+                            position: "center",
+                            icon: "warning",
+                            title: "Vui lòng đánh giá tất cả sản phẩm trong đơn hàng!",
+                            fontsize: 20,
+                            showConfirmButton: false,
+                            width: 300,
+                            height: 50,
+                            timer: 1000
+                        });
+                    }
+                });
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,6 +1,5 @@
 package vn.edu.hcmuaf.fit.bookstore.service;
 
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,21 +7,21 @@ import vn.edu.hcmuaf.fit.bookstore.entity.Log;
 import vn.edu.hcmuaf.fit.bookstore.entity.LogLevel;
 import vn.edu.hcmuaf.fit.bookstore.entity.User;
 import vn.edu.hcmuaf.fit.bookstore.repository.LogRepository;
-import vn.edu.hcmuaf.fit.bookstore.service.LoginStracked.LoginAttemptTracker;
-
-import java.util.List;
+import vn.edu.hcmuaf.fit.bookstore.service.LoginTracked.LoginAttemptTracker;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
     private final UserService userService;
     private final LogRepository logRepository;
-    private final RoleService roleService;
     private final LoginAttemptTracker attemptService;
 
+    /**
+     * Xác thực người dùng và trả về User nếu thành công.
+     * Ném RuntimeException với message lỗi cụ thể nếu thất bại.
+     */
     @Transactional
-    public String authenticate(String username, String password, HttpSession session, String ip) {
-        String sessionId = session.getId();
+    public User authenticate(String username, String password, String sessionId, String ip) {
         User user = userService.findByUsernameAndPassword(username, password);
 
         if (user == null) {
@@ -30,28 +29,20 @@ public class AuthService {
                 saveLog(null, sessionId, ip, LogLevel.WARNING, "LOGIN_FAIL", username);
             }
             attemptService.getAttempts(sessionId); // Tăng số lần thử
-            return "Sai tên đăng nhập hoặc mật khẩu";
+            throw new RuntimeException("Sai tên đăng nhập hoặc mật khẩu");
         }
-
         if (user.getStatus() == 0) {
             if (attemptService.shouldLogLoginFail(sessionId)) {
                 saveLog(null, sessionId, ip, LogLevel.ALERT, "LOGIN_INACTIVE", username);
             }
             attemptService.getAttempts(sessionId);
-            return "Tài khoản chưa được kích hoạt";
+            throw new RuntimeException("Tài khoản chưa được kích hoạt");
         }
-
-        session.setAttribute("userSession", user);
-        // Lấy danh sách mã quyền (Permissions)
-        List<Integer> permissions = roleService.getPermissionByUserId(user.getUid());
-        session.setAttribute("permissions", permissions);
-
         saveLog(user.getUid(), sessionId, ip, LogLevel.INFO, "LOGIN_SUCCESS", username);
         attemptService.reset(sessionId);
 
-        return "SUCCESS";
+        return user;
     }
-
     private void saveLog(Integer uid, String sid, String ip, LogLevel level, String action, String username) {
         Log log = new Log();
         log.setUserId(uid);

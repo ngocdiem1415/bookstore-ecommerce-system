@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.hcmuaf.fit.bookstore.dto.BookFilterRequest;
+import vn.edu.hcmuaf.fit.bookstore.dto.request.BookFilterRequestDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.Log;
 import vn.edu.hcmuaf.fit.bookstore.entity.LogLevel;
 import vn.edu.hcmuaf.fit.bookstore.service.BookService;
@@ -24,7 +24,7 @@ public class BookApiController {
 
     @GetMapping("/filter")
     public ResponseEntity<Map<String, Object>> filterProducts(
-            @ModelAttribute BookFilterRequest filter,
+            @ModelAttribute BookFilterRequestDTO filter,
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "maxItems", defaultValue = "10") int maxItems,
             @RequestParam(name = "find", required = false) String findWord,
@@ -33,8 +33,6 @@ public class BookApiController {
 
         try {
             Map<String, Object> result = bookService.getFilteredBooks(filter, page, maxItems, findWord);
-
-            // Xử lý ghi log (tốt nhất sau này nên dùng AOP để tách hoàn toàn khỏi đây)
             if (findWord != null && !findWord.trim().isEmpty()) {
                 saveLog(session, request, filter.toString(), "Returned: " + result.get("totalItemsOnPage") + " / " + result.get("totalItems") + " books");
             }
