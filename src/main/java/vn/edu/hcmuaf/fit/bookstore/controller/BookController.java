@@ -30,7 +30,7 @@ public class BookController {
     @GetMapping
     public String listBook(Model model) {
         List<Category> categories = categoryService.listCategory();
-        List<Publisher> publishers = publisherService.listPublisher();
+        List<Publisher> publishers = publisherService.findAll();
 
         model.addAttribute("categories", categories);
         model.addAttribute("publishers", publishers);

@@ -45,7 +45,12 @@ public class QUERIES {
         public static final String RESET_USER_ROLE = "UPDATE role r join resource res on r.resource_id = res.resource_id SET r.permission = 0 WHERE r.uid = :uid AND res.resource_code = :resource";
         public static final String DELETE_ALL_RESOURCES_BY_UID = "DELETE FROM role WHERE uid = :uid";
         public static final String INSERT_ROLE_PERMISSION = "INSERT INTO role(uid, resource_id) VALUES (:uid, (SELECT resource_id FROM resource WHERE resource_code = :resource))";
-
+        public static final String GET_RESOURCE_PERMISSIONS_BY_USER_ID =
+                "SELECT res.resource_code AS resourceCode, rs.permission AS permission " +
+                        "FROM role_resource rs " +
+                        "JOIN resource res ON rs.resource_id = res.resource_id " +
+                        "JOIN user_roles ur ON rs.role_id = ur.role_id " +
+                        "WHERE ur.uid = :uid";
     }
 
     public class PERMISSION {

@@ -1,4 +1,4 @@
-package vn.edu.hcmuaf.fit.bookstore.dto.response;
+package vn.edu.hcmuaf.fit.bookstore.dto.response.admin;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

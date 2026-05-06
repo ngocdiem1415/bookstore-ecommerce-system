@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 
 /**
  * AdminOrderResponseDTO — dữ liệu đơn hàng trả về cho admin table.
- * Không expose: User.password, User.verificationCode, payment internal detail...
  */
 @Getter
 @Setter
@@ -18,12 +17,11 @@ public class AdminOrderResponseDTO {
     private String recipientPhone;
     private String address;
     private LocalDateTime orderDate;
-    private String status;          // Tên trạng thái String (không expose enum raw)
+    private String status;
     private BigDecimal shippingFee;
-    private BigDecimal totalAmount; // Tổng tiền (tính từ invoiceDetails)
+    private BigDecimal totalAmount;
     private String paymentMethod;   // "COD" hoặc "VNPAY"
-    private String paymentStatus;   // Trạng thái thanh toán
-    // Thông tin khách hàng (tối thiểu — không lộ password, verificationCode)
+    private String paymentStatus;
     private Integer userId;
     private String username;
 }

@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Quản lí khuyến mãi - Admin</title>
-    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/datatables.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/all.min.css}"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css"/>
+
     <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
 </head>
 <body>
@@ -112,9 +113,10 @@
     </div>
     <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden" role="alert"></div>
 </section>
-<script th:src="@{/js/jquery.min.js}"></script>
-<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
-<script th:src="@{/js/datatables.min.js}"></script>
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
 <script>
     $('#discountTable').DataTable({ language:{search:"Tìm kiếm",lengthMenu:"Hiển thị _MENU_ dòng",info:"_START_-_END_ / _TOTAL_",zeroRecords:"Không tìm thấy",emptyTable:"Không có dữ liệu",infoFiltered:""}, columnDefs:[{"className":"text-center","targets":"_all"}] });
     const discModal=new bootstrap.Modal(document.getElementById('discountModal'));

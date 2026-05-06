@@ -17,7 +17,7 @@ import java.util.List;
 public class HomeController {
     private final BookService bookService;
 
-    @GetMapping("/home")
+    @GetMapping({"/home", "", "/"})
     public String home(Model model) {
 
         // Sách mới

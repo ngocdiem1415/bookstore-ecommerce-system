@@ -5,9 +5,6 @@ import lombok.Setter;
 
 /**
  * AdminPublisherRequestDTO — input tạo/sửa nhà xuất bản.
- * REST: POST/PUT /api/admin/suppliers
- * Body JSON: {"publisherName": "NXB Trẻ", "phone": "028...", "address": "..."}
- *
  * Mapping sang entity Publisher:
  *   publisherName → pName
  *   phone         → pPhone

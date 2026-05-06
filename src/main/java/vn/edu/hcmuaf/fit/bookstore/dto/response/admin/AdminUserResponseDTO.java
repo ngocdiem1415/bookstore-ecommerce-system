@@ -7,7 +7,6 @@ import java.time.LocalDate;
 
 /**
  * AdminUserResponseDTO — dữ liệu user trả về cho admin table.
- * QUAN TRỌNG: Không bao giờ expose password, verificationCode, bcrypt hash.
  */
 @Getter
 @Setter
@@ -20,5 +19,5 @@ public class AdminUserResponseDTO {
     private LocalDate dob;
     private String avatar;
     private Integer status; // 1=active, 0=locked
-    private String roleName; // "ADMIN" | "USER"
+    private int roleId;
 }

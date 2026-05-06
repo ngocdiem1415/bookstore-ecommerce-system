@@ -1,10 +1,232 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Quản lí danh mục - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css"/>
+
+    <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
 </head>
 <body>
-$END$
+<div th:replace="~{admin/layout/sidebar :: sidebar('categories')}"></div>
+<div th:replace="~{admin/layout/header :: header('Quản lí danh mục')}"></div>
+<section class="section">
+    <div class="container-fluid mb-5">
+        <div class="title-wrapper pt-3">
+            <ol class="breadcrumb mx-4">
+                <li class="breadcrumb-item">
+                    <a th:href="@{/admin/dashboard}" class="text-dec" style="color:gray">Dashboard</a>
+                    <span style="color:gray"> / </span>
+                    <a class="text-dec" style="color:#f07c29">Quản lí danh mục</a>
+                </li>
+            </ol>
+        </div>
+        <div th:if="${successMsg}" class="alert alert-success mx-4" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="alert alert-danger  mx-4" th:text="${errorMsg}"></div>
+        <div class="container-fluid">
+            <div class="content-main d-flex justify-content-center">
+                <table class="main-listUser-table table table-bordered w-100">
+                    <thead>
+                    <tr>
+                        <th>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="my-3"><h3>Quản lí danh mục</h3></div>
+                                <button class="btn btn-green my-4 border rounded" data-bs-toggle="modal"
+                                        data-bs-target="#addCategoryModal">
+                                    <i class="fa-solid fa-plus"></i> Thêm danh mục
+                                </button>
+                            </div>
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>
+                            <table class="table" id="categoriesTable">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên danh mục</th>
+                                    <th>Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody style="font-weight:lighter">
+                                <tr th:each="cat : ${categories}">
+                                    <td th:text="${cat.getCategoryId()}">1</td>
+                                    <td th:text="${cat.getCategoryName()}">Danh mục</td>
+                                    <td>
+                                        <button class="btn btn-sm p-0 btn-edit-category me-2"
+                                                th:data-id="${cat.getCategoryId()}"
+                                                th:data-name="${cat.getCategoryName()}"
+                                                title="Sửa">
+                                            <i class="fa-regular fa-pen-to-square fa-lg" style="color:#236844"></i>
+                                        </button>
+                                        <button class="btn btn-sm p-0 btn-delete-category"
+                                                th:data-id="${cat.getCategoryId()}"
+                                                th:data-name="${cat.getCategoryName()}"
+                                                title="Xóa">
+                                            <i class="fa-regular fa-trash-can fa-lg" style="color:#ef5f5f"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr th:if="${categories == null or #lists.isEmpty(categories)}">
+                                    <td colspan="4" class="text-center text-muted">Chưa có danh mục nào</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thêm danh mục -->
+    <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm danh mục</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên danh mục <span class="text-danger">*</span></label>
+                        <input type="text" id="newCateName" class="form-control" placeholder="Nhập tên danh mục"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả</label>
+                        <textarea id="newCateDesc" class="form-control" rows="3" placeholder="Nhập mô tả"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-green" id="saveCategoryBtn">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Sửa danh mục -->
+    <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Sửa danh mục</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editCateId"/>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên danh mục</label>
+                        <input type="text" id="editCateName" class="form-control"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả</label>
+                        <textarea id="editCateDesc" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-green" id="updateCategoryBtn">Cập nhật</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden"
+         role="alert"></div>
+</section>
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+<script>
+    $('#categoriesTable').DataTable({
+        language: {
+            search: "Tìm kiếm",
+            lengthMenu: "Hiển thị _MENU_ dòng",
+            info: "_START_-_END_ / _TOTAL_",
+            zeroRecords: "Không tìm thấy",
+            emptyTable: "Không có dữ liệu",
+            infoFiltered: ""
+        },
+        columnDefs: [{"className": "text-center", "targets": "_all"}]
+    });
+
+    const addModal = new bootstrap.Modal(document.getElementById('addCategoryModal'));
+    const editModal = new bootstrap.Modal(document.getElementById('editCategoryModal'));
+
+    // REST POST /api/admin/categories
+    document.getElementById('saveCategoryBtn').addEventListener('click', function () {
+        const name = document.getElementById('newCateName').value.trim();
+        const desc = document.getElementById('newCateDesc').value.trim();
+        if (!name) {
+            alert('Vui lòng nhập tên danh mục!');
+            return;
+        }
+        fetch('/api/admin/categories', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({cateName: name, description: desc})
+        }).then(res => {
+            addModal.hide();
+            if (res.ok) {
+                showNotification('Đã thêm danh mục!', 'success');
+                setTimeout(() => location.reload(), 1200);
+            } else showNotification('Thêm thất bại!', 'danger');
+        });
+    });
+
+    // Mở modal sửa
+    document.querySelectorAll('.btn-edit-category').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.getElementById('editCateId').value = this.dataset.id;
+            document.getElementById('editCateName').value = this.dataset.name;
+            document.getElementById('editCateDesc').value = this.dataset.desc;
+            editModal.show();
+        });
+    });
+
+    document.getElementById('updateCategoryBtn').addEventListener('click', function () {
+        const id = document.getElementById('editCateId').value;
+        const name = document.getElementById('editCateName').value.trim();
+        const desc = document.getElementById('editCateDesc').value.trim();
+        fetch(`/api/admin/categories/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({cateName: name, description: desc})
+        }).then(res => {
+            editModal.hide();
+            if (res.ok) {
+                showNotification('Đã cập nhật!', 'success');
+                setTimeout(() => location.reload(), 1200);
+            } else showNotification('Cập nhật thất bại!', 'danger');
+        });
+    });
+
+    document.querySelectorAll('.btn-delete-category').forEach(btn => {
+        btn.addEventListener('click', function () {
+            if (!confirm(`Xóa danh mục "${this.dataset.name}"?`)) return;
+            fetch(`/api/admin/categories/${this.dataset.id}`, {method: 'DELETE'}).then(res => {
+                if (res.ok) {
+                    showNotification('Đã xóa!', 'success');
+                    setTimeout(() => location.reload(), 1200);
+                } else showNotification('Xóa thất bại!', 'danger');
+            });
+        });
+    });
+
+    function showNotification(msg, type) {
+        const el = document.getElementById('notification');
+        el.textContent = msg;
+        el.className = `alert alert-${type} text-center position-fixed top-50 start-50 translate-middle show`;
+        setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+</script>
 </body>
 </html>

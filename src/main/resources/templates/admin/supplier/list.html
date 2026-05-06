@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Quản lí nhà xuất bản - Admin</title>
-    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/datatables.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/all.min.css}"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css"/>
+
     <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
 </head>
 <body>
@@ -43,21 +44,21 @@
                             </tr></thead>
                             <tbody style="font-weight:lighter">
                             <tr th:each="sup : ${suppliers}">
-                                <td th:text="${sup.publisherId}">1</td>
-                                <td th:text="${sup.publisherName}">Tên NXB</td>
-                                <td th:text="${sup.address}">Địa chỉ</td>
-                                <td th:text="${sup.phone}">SĐT</td>
+                                <td th:text="${sup. getPId()}">1</td>
+                                <td th:text="${sup.getPName()}">Tên NXB</td>
+                                <td th:text="${sup.getPAddress()}">Địa chỉ</td>
+                                <td th:text="${sup.getPPhone()}">SĐT</td>
                                 <td>
                                     <button class="btn btn-edit m-0 p-0 me-1"
-                                            th:data-id="${sup.publisherId}"
-                                            th:data-name="${sup.publisherName}"
-                                            th:data-phone="${sup.phone}"
-                                            th:data-address="${sup.address}">
+                                            th:data-id="${sup.getPId()}"
+                                            th:data-name="${sup.getPName()}"
+                                            th:data-phone="${sup.getPPhone()}"
+                                            th:data-address="${sup.getPAddress()}">
                                         <i class="fa-regular fa-pen-to-square fa-lg mx-2" style="color:#236844"></i>
                                     </button>
                                     <button class="btn m-0 p-0 btn-delete-supplier"
-                                            th:data-id="${sup.publisherId}"
-                                            th:data-name="${sup.publisherName}">
+                                            th:data-id="${sup.getPId()}"
+                                            th:data-name="${sup.getPName()}">
                                         <i class="fa-regular fa-trash-can fa-lg mx-2" style="color:#ef5f5f"></i>
                                     </button>
                                 </td>
@@ -119,9 +120,10 @@
 
     <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden" role="alert"></div>
 </section>
-<script th:src="@{/js/jquery.min.js}"></script>
-<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
-<script th:src="@{/js/datatables.min.js}"></script>
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
 <script>
     var table = $('#supplierTable').DataTable({
         language: { search:"Tìm kiếm", lengthMenu:"Hiển thị _MENU_ dòng", info:"_START_-_END_ / _TOTAL_ NXB", zeroRecords:"Không tìm thấy", emptyTable:"Không có dữ liệu", infoFiltered:"" },
@@ -155,7 +157,6 @@
         });
     });
 
-    // Lưu (POST hoặc PUT)
     document.getElementById('saveSupplierBtn').addEventListener('click', function () {
         const name    = document.getElementById('suppName').value.trim();
         const phone   = document.getElementById('suppPhone').value.trim();
