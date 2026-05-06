@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Chỉnh sửa sản phẩm - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/all.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
+    <style>
+        .add-product-wrap{padding:24px;background:#f8f9fa;min-height:calc(100vh - 70px);}
+        .card-section{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:24px;margin-bottom:20px;}
+        .img-preview{width:120px;height:120px;object-fit:cover;border-radius:8px;border:2px dashed #dee2e6;margin:4px;}
+        .img-preview-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+    </style>
+</head>
+<body>
+<div th:replace="~{admin/layout/sidebar :: sidebar('products')}"></div>
+<div th:replace="~{admin/layout/header :: header('Chỉnh sửa sản phẩm')}"></div>
+<div class="add-product-wrap section">
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}" style="color:gray" class="text-dec">Dashboard</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/admin/products}" style="color:gray" class="text-dec">Quản lý sản phẩm</a></li>
+        <li class="breadcrumb-item active" style="color:#f07c29">Chỉnh sửa</li>
+    </ol>
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2>Chỉnh sửa sản phẩm</h2>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-success px-4" id="saveProductBtn">
+                <i class="fa-solid fa-check me-1"></i> Lưu thay đổi
+            </button>
+            <a th:href="@{/admin/products}" class="btn btn-danger px-4">
+                <i class="fa-solid fa-times me-1"></i> Hủy
+            </a>
+        </div>
+    </div>
+
+    <!-- MVC Form submit -->
+    <form id="editProductForm"
+          th:action="@{/admin/products/{id}/edit(id=${book?.bId})}"
+          method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_method" value="PUT"/>
+
+        <div class="row g-4">
+            <!-- Left column -->
+            <div class="col-lg-7">
+                <div class="card-section">
+                    <h6 class="fw-bold mb-3">Thông tin cơ bản</h6>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên sản phẩm <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" th:value="${book?.title}" required/>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold">Tác giả</label>
+                            <input type="text" name="author" class="form-control" th:value="${book?.author}"/>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold">Nhà xuất bản</label>
+                            <select name="publisherId" class="form-select">
+                                <option value="">-- Chọn NXB --</option>
+                                <option th:each="pub : ${publishers}"
+                                        th:value="${pub.publisherId}"
+                                        th:text="${pub.publisherName}"
+                                        th:selected="${book?.publisher?.publisherId == pub.publisherId}">NXB</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Năm XB</label>
+                            <input type="number" name="publishYear" class="form-control" th:value="${book?.publishYear}"/>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả sản phẩm</label>
+                        <textarea name="description" class="form-control" rows="4" th:text="${book?.description}"></textarea>
+                    </div>
+                </div>
+
+                <div class="card-section">
+                    <h6 class="fw-bold mb-3">Hình ảnh sản phẩm</h6>
+                    <div class="mb-2">
+                        <label class="form-label">Ảnh thumbnail hiện tại</label>
+                        <div class="img-preview-wrap">
+                            <img th:if="${book?.thumbnail != null}"
+                                 th:src="${book.thumbnail.sourceImg}"
+                                 class="img-preview" alt="thumbnail"/>
+                            <span th:unless="${book?.thumbnail != null}" class="text-muted small">Chưa có ảnh</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thay ảnh thumbnail</label>
+                        <input type="file" name="thumbnail" class="form-control" accept="image/*" id="thumbnailInput"/>
+                        <div class="img-preview-wrap" id="thumbnailPreview"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column -->
+            <div class="col-lg-5">
+                <div class="card-section">
+                    <h6 class="fw-bold mb-3">Giá & Tồn kho</h6>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Giá bán (đ)</label>
+                        <input type="number" name="originalPrice" class="form-control"
+                               th:value="${book?.originalPrice}" min="0"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số lượng tồn kho</label>
+                        <input type="number" name="quantity" class="form-control"
+                               th:value="${book?.quantity}" min="0"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Trạng thái</label>
+                        <select name="status" class="form-select">
+                            <option value="1" th:selected="${book?.status == 1}">Hoạt động</option>
+                            <option value="0" th:selected="${book?.status == 0}">Ngừng bán</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-section">
+                    <h6 class="fw-bold mb-3">Phân loại</h6>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Danh mục</label>
+                        <select name="categoryId" class="form-select">
+                            <option value="">-- Chọn danh mục --</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.cateId}"
+                                    th:text="${cat.cateName}"
+                                    th:selected="${book?.category?.cateId == cat.cateId}">Danh mục</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Chương trình khuyến mãi</label>
+                        <select name="promotionId" class="form-select">
+                            <option value="">-- Không áp dụng --</option>
+                            <option th:each="promo : ${promotions}"
+                                    th:value="${promo.promotionId}"
+                                    th:text="${promo.promotionName}"
+                                    th:selected="${book?.promotion?.promotionId == promo.promotionId}">CTKM</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script>
+    document.getElementById('thumbnailInput').addEventListener('change', function(){
+        const preview = document.getElementById('thumbnailPreview');
+        preview.innerHTML = '';
+        if(this.files[0]){
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(this.files[0]);
+            img.className = 'img-preview';
+            preview.appendChild(img);
+        }
+    });
+    document.getElementById('saveProductBtn').addEventListener('click', function(){
+        document.getElementById('editProductForm').submit();
+    });
+</script>
+</body>
+</html>

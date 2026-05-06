@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Quản lí Admin - Admin Panel</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/datatables.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/all.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
+</head>
+<body>
+<div th:replace="~{admin/layout/sidebar :: sidebar('admins')}"></div>
+<div th:replace="~{admin/layout/header :: header('Quản lí Admin')}"></div>
+<section class="section">
+    <div class="container-fluid mb-5">
+        <div class="title-wrapper pt-3">
+            <ol class="breadcrumb mx-4">
+                <li class="breadcrumb-item">
+                    <a th:href="@{/admin/dashboard}" class="text-dec" style="color:gray">Dashboard</a>
+                    <span style="color:gray"> / </span>
+                    <a class="text-dec" style="color:#f07c29">Quản lí admin</a>
+                </li>
+            </ol>
+        </div>
+        <div th:if="${successMsg}" class="alert alert-success mx-4" th:text="${successMsg}"></div>
+        <div class="container-fluid">
+            <div class="content-main d-flex justify-content-center">
+                <table class="main-listUser-table table table-bordered w-100">
+                    <thead><tr><th>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="my-3"><h3>Quản lí admin</h3></div>
+                            <a th:href="@{/admin/admins/add}" class="btn btn-green my-4 border rounded">
+                                <i class="fa-solid fa-plus"></i> Thêm admin
+                            </a>
+                        </div>
+                    </th></tr></thead>
+                    <tbody><tr><td>
+                        <table class="table" id="adminTable">
+                            <thead><tr>
+                                <th>ID</th><th>Avatar</th><th>Tên người dùng</th>
+                                <th>SĐT</th><th>Email</th><th>Trạng thái</th><th>Hành động</th>
+                            </tr></thead>
+                            <tbody style="font-weight:lighter">
+                            <tr th:each="adm : ${admins}">
+                                <td th:text="${adm.uid}">1</td>
+                                <td><img th:src="@{/img/Sample_User_Icon.png}" height="50" width="50" style="border-radius:50%" alt=""/></td>
+                                <td th:text="${adm.username}">Username</td>
+                                <td th:text="${adm.phone}">0xxxxxxxxx</td>
+                                <td th:text="${adm.email}">email@example.com</td>
+                                <td>
+                                    <span th:if="${adm.status == 1}" class="badge-active">Hoạt động</span>
+                                    <span th:if="${adm.status == 0}" class="badge-inactive">Khóa</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/admin/admins/{id}/edit(id=${adm.uid})}" class="text-dec me-2">
+                                        <i class="fa-regular fa-pen-to-square fa-lg" style="color:#236844"></i>
+                                    </a>
+                                    <button class="btn btn-sm p-0 btn-delete-admin"
+                                            th:data-id="${adm.uid}" th:data-name="${adm.username}">
+                                        <i class="fa-regular fa-trash-can fa-lg" style="color:#ef5f5f"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${admins == null or #lists.isEmpty(admins)}">
+                                <td colspan="7" class="text-center text-muted">Chưa có admin nào</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- Modal xóa -->
+    <div class="modal fade" id="deleteAdminModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Xóa admin</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">Xóa admin <strong id="deleteAdminName"></strong>? Thao tác không thể hoàn tác.</div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-danger" id="confirmDeleteAdminBtn">Xóa</button>
+            </div>
+        </div></div>
+    </div>
+    <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden" role="alert"></div>
+</section>
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/datatables.min.js}"></script>
+<script>
+    $('#adminTable').DataTable({ language:{search:"Tìm kiếm",lengthMenu:"Hiển thị _MENU_ dòng",info:"_START_-_END_ / _TOTAL_ admin",zeroRecords:"Không tìm thấy",emptyTable:"Không có dữ liệu",infoFiltered:""}, columnDefs:[{"className":"text-center","targets":"_all"}] });
+    const delModal=new bootstrap.Modal(document.getElementById('deleteAdminModal'));
+    let delAdminId=null;
+    document.querySelectorAll('.btn-delete-admin').forEach(btn=>btn.addEventListener('click',function(){
+        delAdminId=this.dataset.id;
+        document.getElementById('deleteAdminName').textContent=this.dataset.name;
+        delModal.show();
+    }));
+    document.getElementById('confirmDeleteAdminBtn').addEventListener('click',function(){
+        fetch(`/api/admin/admins/${delAdminId}`,{method:'DELETE'}).then(res=>{delModal.hide();if(res.ok){showNoti('Đã xóa!','success');setTimeout(()=>location.reload(),1200);}else showNoti('Xóa thất bại!','danger');});
+    });
+    function showNoti(msg,type){const el=document.getElementById('notification');el.textContent=msg;el.className=`alert alert-${type} text-center position-fixed top-50 start-50 translate-middle show`;setTimeout(()=>el.classList.add('hidden'),2500);}
+</script>
+</body>
+</html>
