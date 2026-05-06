@@ -15,6 +15,8 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+import static java.util.Arrays.stream;
+
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
@@ -30,6 +32,11 @@ public class PaymentService {
 
     public Payment save(Payment payment) {
         return paymentRepository.save(payment);
+    }
+
+    @Transactional(readOnly = true)
+    public int getTotalAmountInDay() {
+        return (int) Math.round(paymentRepository.sumAmountInDay());
     }
 
     public String generateVNPayUrl(Integer invoiceId, String remoteAddr) {

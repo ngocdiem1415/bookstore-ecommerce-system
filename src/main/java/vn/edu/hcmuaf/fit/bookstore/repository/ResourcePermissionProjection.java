@@ -1,4 +1,6 @@
 package vn.edu.hcmuaf.fit.bookstore.repository;
 
-public class ResourcePermissionProjection {
+public interface ResourcePermissionProjection {
+    String getResourceCode();
+    Integer getPermission();
 }

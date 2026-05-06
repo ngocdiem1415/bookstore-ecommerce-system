@@ -9,6 +9,7 @@ import vn.edu.hcmuaf.fit.bookstore.dto.request.SignupRequestDTO;
 import vn.edu.hcmuaf.fit.bookstore.dto.request.UpdateProfileRequestDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.*;
 import vn.edu.hcmuaf.fit.bookstore.exception.*;
+import vn.edu.hcmuaf.fit.bookstore.integration.cloudinary.ImageUploadService;
 import vn.edu.hcmuaf.fit.bookstore.repository.RoleRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.UserRepository;
 import vn.edu.hcmuaf.fit.bookstore.util.RandomCode;
@@ -28,7 +29,7 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final VerifyEmailService verifyEmailService;
     private final PasswordEncoder passwordEncoder;
-
+    private final ImageUploadService cloudinary;
     /**
      * Tìm user theo username và xác thực mật khẩu bằng BCrypt.
      * BCrypt dùng matches()
@@ -132,7 +133,7 @@ public class UserService {
         String imageUrl = user.getAvatar();
         if (imageFile != null && !imageFile.isEmpty()) {
             try {
-                imageUrl = vn.edu.hcmuaf.fit.bookstore.integration.cloudinary.CloudinaryConfig.getUrl(imageFile);
+                imageUrl = cloudinary.uploadImage(imageFile);
             } catch (Exception e) {
                 logService.insert(new Log(userId, sessionId, ip, LogLevel.WARNING, "profile", "UPLOAD_IMAGE_FAIL",
                         false, gson.toJson(dataBefore), "{}"));
@@ -173,5 +174,41 @@ public class UserService {
                     false, gson.toJson(dataBefore), "{}"));
             throw (e instanceof RuntimeException) ? (RuntimeException) e : new RuntimeException("Lỗi khi cập nhật thông tin: " + e.getMessage());
         }
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.List<User> findAll() {
+        return userRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public User findById(Integer id) {
+        return userRepository.findById(id).orElse(null);
+    }
+
+    @Transactional
+    public void deleteById(Integer id) {
+        userRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void updateStatus(Integer id, Integer status) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found: " + id));
+        user.setStatus(status);
+        userRepository.save(user);
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.List<User> findAllAdmins() {
+        // User.roles là Set<Role> (ManyToMany), lọc user có role tên "ADMIN"
+        return userRepository.findAll().stream()
+                .filter(u -> u.getRoles() != null &&
+                        u.getRoles().stream().anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getRoleName())))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public int getTotalUserInDay() {
+        return userRepository.totalUserByDay();
     }
 }

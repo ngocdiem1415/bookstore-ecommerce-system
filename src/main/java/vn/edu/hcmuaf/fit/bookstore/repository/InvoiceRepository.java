@@ -24,13 +24,20 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
             " AND i.uid = :id", nativeQuery = true)
     List<Invoice> findByBookTitle(@Param("id") int id, @Param("title") String title);
 
-//    //Tìm đơn hàng theo date
-//    @Query(value = "select * from invoices WHERE DATE(order_date) = CURDATE()", nativeQuery = true)
-//    List<Invoice> findByDate();
-//
-//    @Query(value="SELECT * FROM invoices WHERE YEAR(order_date) = :year ", nativeQuery = true)
-//    List<Invoice> findInvoicesInMonth(@Param("year") int year);
-//
-//    @Query(value = "select distinct YEAR(order_date) from invoices", nativeQuery = true)
-//    List<Integer> getListYear();
+    @Query(value="select distinct YEAR(order_date) from invoices",nativeQuery = true)
+    List<Integer> getListYear();
+
+    /**
+     * Admin: lấy toàn bộ đơn hàng, mới nhất trước.
+     * Dùng ở: AdminOrderService.findAll() → GET /admin/orders
+     */
+    @Query(value = "SELECT * FROM invoices ORDER BY order_date DESC", nativeQuery = true)
+    List<Invoice> findAllByOrderByOrderDateDesc();
+
+    /**
+     * Admin Dashboard: lấy 10 đơn hàng mới nhất.
+     * Dùng ở: AdminOrderService.findRecentOrders() → GET /admin/dashboard
+     */
+    @Query(value = "SELECT * FROM invoices ORDER BY order_date DESC LIMIT 10", nativeQuery = true)
+    List<Invoice> findTop10ByOrderByOrderDateDesc();
 }
