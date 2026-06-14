@@ -92,7 +92,7 @@
             </div>
         </div>
 
-        <div th:if="${session.permissions != null && session.permissions.contains(1)}" class="stardust-dropdown">
+        <div th:if="${session.permissions != null && !session.permissions.isEmpty()}" class="stardust-dropdown">
             <div class="stardust-dropdown__item-header">
                 <a th:href="@{/admin/dashboard}" class="stardust-dropdown__item-header-menu">
                     <div class="stardust-dropdown__item-header-account-img">

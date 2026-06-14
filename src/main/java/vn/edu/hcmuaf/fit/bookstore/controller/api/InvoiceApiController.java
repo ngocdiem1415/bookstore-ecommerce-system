@@ -27,24 +27,26 @@ public class InvoiceApiController {
     }
 
     @GetMapping("/{id}")
-    public Invoice getDetail(@PathVariable int id) {
-        return invoiceService.findById(id);
+    public InvoiceResponseDTO getDetail(@PathVariable int id, HttpSession session) {
+        User user = (User) session.getAttribute("userSession");
+        if (user == null) {
+            throw new RuntimeException("Unauthorized");
+        }
+        return invoiceService.getInvoiceDetail(user.getUid(), id);
     }
 
     @GetMapping("/status")
-    public List<Invoice> filterByStatus(
+    public List<InvoiceResponseDTO> filterByStatus(
             @RequestParam int userId,
-            @RequestParam String status
-    ) {
+            @RequestParam String status) {
         return invoiceService.findByStatus(userId, status);
     }
 
     @GetMapping("/search")
-    public List<Invoice> search(
+    public List<InvoiceResponseDTO> search(
             @RequestParam int userId,
-            @RequestParam String keyword
-    ) {
-        return invoiceService.findByBookTitle(userId, keyword);
+            @RequestParam String keyword) {
+        return invoiceService.searchInvoices(userId, keyword);
     }
 
     @PostMapping("/{id}/cancel")

@@ -32,14 +32,14 @@
             <div class="col-1 text-center">Thao tác</div>
         </section>
 
-        <section class="cart-items bg-white border-top border rounded-2">
+        <section class="cart-items bg-white border-top border rounded-2" >
             <p th:if="${#lists.isEmpty(cartItems)}" class="d-flex justify-content-center pt-3"
                data-testid="cart-empty-msg">
                 Chưa có sản phẩm nào trong giỏ hàng
             </p>
 
             <th:block th:each="item : ${cartItems}">
-                <div class="product row m-2 py-3 border-bottom" th:data-product-id="${item.book?.bId}">
+                <div class="product row m-2 py-3 border-bottom" th:data-product-id="${item.book?.bId}" data-testid="cart-item-row">
                     <div class="col-5 d-flex align-items-center">
                         <label class="me-4">
                             <input type="checkbox" name="item" class="item-checkbox" th:value="${item.book?.bId}"
@@ -101,7 +101,7 @@
 
                     <div class="col-2 d-flex align-items-center justify-content-center text-center text-danger">
                             <span class="total-price">
-                                <span
+                                <span data-testid="cart-total-price"
                                         th:text="${#numbers.formatInteger((item.book?.salePrice ?: 0) * item.quantity, 0, 'POINT')} + đ"></span>
                             </span>
                     </div>
