@@ -39,11 +39,11 @@
     <form method="post" action="verify/validate">
         <div class="mb-3">
             <label for="code" class="form-label">Mã xác nhận</label>
-            <input type="text" name="code" id="code" class="form-control text-center"
+            <input type="text" name="code" id="code" class="form-control text-center" data-testid="verify-code-input"
                    placeholder="Nhập mã 6 chữ số" required autofocus>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100">Xác Nhận</button>
+        <button type="submit" class="btn btn-primary w-100" data-testid="verify-submit-btn">Xác Nhận</button>
 
         <div th:if="${baoloi}" class="alert alert-danger mt-3" role="alert">
             <i class="fas fa-exclamation-circle"></i>
