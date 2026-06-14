@@ -55,7 +55,7 @@ public class VNPayUtil {
         }
     }
 
-    public static String hashAllFields(Map<String, String> fields) {
+    public static String hashAllFields(Map<String, String> fields, String hashSecret) {
         List<String> fieldNames = new ArrayList<>(fields.keySet());
         Collections.sort(fieldNames);
         StringBuilder hashData = new StringBuilder();
@@ -70,10 +70,7 @@ public class VNPayUtil {
                         .append(fieldValue);
             }
         }
-        return hmacSHA512(
-                VNPayConfig.getHashSecret(),
-                hashData.toString()
-        );
+        return hmacSHA512(hashSecret, hashData.toString());
     }
 
     public static String getIpAddress(HttpServletRequest request) {
