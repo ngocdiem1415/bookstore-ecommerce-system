@@ -23,9 +23,6 @@ public class CartController {
         if (user == null) return "redirect:/login";
 
         Cart cart = cartService.getCartByUser(user);
-
-        // Chuyển List<CartItem> thành Map để khớp với entry.key/value trong HTML
-        // key ở đây mình dùng bId (ID của sách)
         model.addAttribute("cart", cart);
         model.addAttribute("cartItems", cart.getItems());
         return "cart";

@@ -33,8 +33,6 @@ public class BookApiController {
 
         try {
             Map<String, Object> result = bookService.getFilteredBooks(filter, page, maxItems, findWord);
-
-            // Xử lý ghi log (tốt nhất sau này nên dùng AOP để tách hoàn toàn khỏi đây)
             if (findWord != null && !findWord.trim().isEmpty()) {
                 saveLog(session, request, filter.toString(), "Returned: " + result.get("totalItemsOnPage") + " / " + result.get("totalItems") + " books");
             }

@@ -40,36 +40,53 @@
                     <span class="ps-3 text-danger h5 mb-0">Địa Chỉ Nhận Hàng</span>
                 </div>
                 <div class="col-1">
-                    <button id="save" class="btn btn-success w-100" style="background: #4B908E;">Lưu</button>
+                    <button id="save" class="btn btn-success w-100" style="background: #4B908E;"
+                            data-testid="checkout-save-btn">Lưu
+                    </button>
                 </div>
             </div>
 
             <div class="row d-flex align-items-center my-3">
                 <div class="col-6 d-flex align-items-center">
                     <input type="text" name="shipping_full_name" class="form-control" id="customer_name"
-                           placeholder="Họ và tên" required th:value="${session.userSession.username}">
+                           placeholder="Họ và tên" required th:value="${session.userSession.username}"
+                           data-testid="checkout-name">
                 </div>
                 <div class="col-6 d-flex align-items-center">
                     <input type="text" name="shipping_phone" class="form-control" id="customer_phone"
-                           placeholder="Số điện thoại" required th:value="${session.userSession.phone}">
+                           placeholder="Số điện thoại" required th:value="${session.userSession.phone}"
+                           data-testid="checkout-phone">
                 </div>
             </div>
 
-            <select name="shipping_city" class="form-select form-select-sm mb-3" id="city" required>
+            <select name="shipping_city" class="form-select form-select-sm mb-3" id="city" required
+                    data-testid="checkout-city">
                 <option value="" selected>Chọn tỉnh thành</option>
             </select>
 
-            <select name="shipping_district" class="form-select form-select-sm mb-3" id="district" required>
+            <select name="shipping_district" class="form-select form-select-sm mb-3" id="district" required
+                    data-testid="checkout-district">
                 <option value="" selected>Chọn quận huyện</option>
             </select>
 
-            <select name="shipping_ward" class="form-select form-select-sm" id="ward" required>
+            <select name="shipping_ward" class="form-select form-select-sm" id="ward" required
+                    data-testid="checkout-ward">
                 <option value="" selected>Chọn phường xã</option>
             </select>
 
             <div class="d-flex align-items-center mt-3">
-                <input type="text" name="specific_address" class="form-control" id="specific_address"
-                       placeholder="Địa chỉ cụ thể" required>
+                <input type="text"
+                       name="specific_address"
+                       class="form-control"
+                       id="specific_address"
+                       placeholder="Địa chỉ cụ thể"
+                       maxlength="255"
+                       required
+                       data-testid="checkout-address">
+
+                <div class="invalid-feedback">
+                    Địa chỉ không hợp lệ
+                </div>
             </div>
         </div>
     </div>
@@ -148,7 +165,7 @@
     <div class="row d-flex align-items-center my-2 mx-0 p-3">
         <div class="col-4 h5">Phương thức thanh toán</div>
         <div class="col-8 d-flex justify-content-center">
-            <select class="form-select w-50" id="payment-method-select">
+            <select class="form-select w-50" id="payment-method-select" data-testid="checkout-payment-method">
                 <option value="1">Thanh toán khi nhận hàng (COD)</option>
                 <option value="2">Chuyển khoản ngân hàng (VNPay)</option>
             </select>
@@ -170,7 +187,7 @@
             <div class="d-flex justify-content-between p-2">
                 <span>Tổng tiền phí vận chuyển</span>
                 <div class="text-end d-flex align-items-center">
-                    <span class="ship-price">0 đ</span>
+                    <span class="ship-price" data-testid="checkout-shipping-fee">0 đ</span>
                 </div>
             </div>
 
@@ -186,7 +203,9 @@
     </div>
 
     <div class="buy-now mx-5 my-3">
-        <button id="buy-now" class="btn btn-success w-100" style="background: #4B908E">Đặt hàng</button>
+        <button disabled id="buy-now" class="btn btn-success w-100" style="background: #4B908E"
+                data-testid="checkout-buy-btn">Đặt hàng
+        </button>
     </div>
 </div>
 
@@ -217,6 +236,7 @@
     const wardSelect = document.getElementById("ward");
     const specificAddressInput = document.getElementById("specific_address");
     let isShippingSaved = false;
+    let currentShippingFee = 0;
 
     const ghnData = {
         cities: [],
@@ -276,6 +296,7 @@
 
     //Tính phí vận chuyển khi bấm vào nút lưu
     document.getElementById("save").addEventListener("click", function () {
+        const checkout = document.querySelector("[data-testid='checkout-buy-btn']");
         const recipientName = document.querySelector("input[name='shipping_full_name']").value;
         const recipientPhone = document.querySelector("input[name='shipping_phone']").value;
         const specificAddress = specificAddressInput.value;
@@ -287,6 +308,16 @@
             alert("Vui lòng điền đầy đủ thông tin giao hàng.");
             return;
         }
+
+        // Check XSS
+        if (containsXSS(specificAddress)) {
+            specificAddressInput.classList.add("is-invalid");
+            alert("Địa chỉ không được chứa mã độc hoặc script!");
+            // focus lại input
+            specificAddressInput.focus();
+            return;
+        }
+
         const requestData = {
             toDistrictId: parseInt(shippingDistrict),
             toWardCode: shippingWard
@@ -300,9 +331,11 @@
             success: function (response) {
                 isShippingSaved = true; //Đánh dấu là đã lưu địa chỉ và tính phí
                 const fee = response.fee;
+                currentShippingFee = fee;
                 const totalWithShipping = [[${checkoutView.totalPrice}]] + fee;
-                $(".ship-price").text(fee.toLocaleString());
-                $(".total-with-shipping").text(totalWithShipping.toLocaleString());
+                $(".ship-price").text(fee.toLocaleString() + " đ");
+                $(".total-with-shipping").text(totalWithShipping.toLocaleString() + " đ");
+                checkout.disabled = false;
                 alert("Cập nhật địa chỉ và phí giao hàng thành công!");
             },
             error: function (xhr, status, error) {
@@ -311,6 +344,11 @@
             }
         });
     });
+
+    function containsXSS(value) {
+        const xssPattern = /<[^>]*>|javascript:|onerror\s*=|onload\s*=|alert\s*\(|<script.*?>.*?<\/script>/gi;
+        return xssPattern.test(value);
+    }
 
     // Tạo địa chỉ đầy đủ
     function getFullAddress_GHN(provinceId, districtId, wardCode, specificAddress) {
@@ -394,8 +432,7 @@
         const paymentMethod = (paymentMethodValue === "2") ? "BANK_TRANSFER" : "COD";
 
         const fullAddress = getFullAddress_GHN(shippingCity, shippingDistrict, shippingWard, specificAddress);
-        const shippingFeeText = $(".ship-price").text().replace(/[^\d]/g, '');
-        const shippingFee = shippingFeeText ? parseInt(shippingFeeText) : 30000;
+        const shippingFee = currentShippingFee;
 
         const orderData = {
             recipientName: recipientName,
@@ -413,12 +450,12 @@
             success: function (response) {
                 const invoiceId = response.invoiceId;
                 if (paymentMethod === 'COD') {
-                    window.location.href = '/invoice?action=list';
+                    window.location.href = '/invoice';
                 } else {
                     $.ajax({
                         url: '/api/payment/vnpay/create-url',
                         type: 'GET',
-                        data: { invoiceId: invoiceId },
+                        data: {invoiceId: invoiceId},
                         success: function (vnpRes) {
                             if (vnpRes && vnpRes.url) {
                                 window.location.href = vnpRes.url;
@@ -443,6 +480,7 @@
             }
         });
     });
+
 </script>
 </body>
 </html>

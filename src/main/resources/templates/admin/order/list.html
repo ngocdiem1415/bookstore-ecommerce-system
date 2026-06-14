@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Quản lí đơn hàng - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css"/>
+
+    <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
+</head>
+
+<body>
+<div th:replace="~{admin/layout/sidebar :: sidebar('orders')}"></div>
+<div th:replace="~{admin/layout/header :: header('Quản lí đơn hàng')}"></div>
+<section class="section">
+    <div class="container-fluid mb-5">
+        <div class="title-wrapper pt-3">
+            <ol class="breadcrumb mx-4">
+                <li class="breadcrumb-item">
+                    <a th:href="@{/admin/dashboard}" class="text-dec" style="color:gray">Dashboard</a>
+                    <span style="color:gray"> / </span>
+                    <a class="text-dec" style="color:#f07c29">Quản lí đơn hàng</a>
+                </li>
+            </ol>
+        </div>
+        <div th:if="${successMsg}" class="alert alert-success mx-4" th:text="${successMsg}"></div>
+        <div class="container-fluid">
+            <div class="card-stats">
+                <div class="card-title mt-5 mb-4">
+                    <h3 data-testid="admin-order-title">Tất cả danh sách đặt hàng</h3>
+                </div>
+            </div>
+            <div class="card-body mx-2">
+                <table class="table" id="ordersTable" data-testid="admin-order-table">
+                    <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Ngày đặt</th>
+                        <th>Khách hàng</th>
+                        <th>SĐT</th>
+                        <th>Tổng tiền</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody style="font-weight:lighter">
+                    <tr th:each="inv : ${orders}" th:data-testid="|admin-order-row-${inv.invoiceId}|">
+                        <td th:text="${inv.invoiceId}" data-testid="admin-order-id">001</td>
+                        <td th:text="${#temporals.format(inv.orderDate,'dd/MM/yyyy')}" data-testid="admin-order-date">
+                            01/01/2024
+                        </td>
+                        <td th:text="${inv.username}" data-testid="admin-order-customer">Khách hàng</td>
+                        <td th:text="${inv.recipientPhone}" data-testid="admin-order-phone">0xxxxxxxxx</td>
+                        <td th:text="${#numbers.formatInteger(inv.totalAmount,3,'COMMA') + ' đ'}"
+                            data-testid="admin-order-total">0 đ
+                        </td>
+                        <td data-testid="admin-order-payment">
+                            <span th:if="${inv.paymentStatus != null && (#strings.toLowerCase(inv.paymentStatus) == 'completed' || #strings.toLowerCase(inv.paymentStatus) == 'success')}"
+                                  class="badge-done">Đã thanh toán</span>
+                            <span th:if="${inv.paymentStatus == null || (#strings.toLowerCase(inv.paymentStatus) != 'completed' && #strings.toLowerCase(inv.paymentStatus) != 'success')}"
+                                  class="badge-pending">Chưa thanh toán</span>
+                        </td>
+                        <td data-testid="admin-order-status">
+                                    <span th:text="${inv.status}" th:classappend="${inv.status == 'Completed'} ? 'badge-done' :
+                                                  (${inv.status == 'Cancelled'} ? 'badge-cancelled' :
+                                                  (${inv.status == 'Shipping'} ? 'badge-shipping' : 'badge-pending'))">
+                                        Đang xử lý
+                                    </span>
+                        </td>
+                        <td>
+                            <!-- MVC: edit page -->
+                            <a th:href="@{/admin/orders/{id}/edit(id=${inv.invoiceId})}" class="text-dec"
+                               th:data-testid="|admin-edit-order-${inv.invoiceId}-btn|">
+                                <i class="fa-regular fa-pen-to-square fa-lg" style="color:#236844"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${orders == null or #lists.isEmpty(orders)}">
+                        <td colspan="8" class="text-center text-muted">Chưa có đơn hàng nào</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#ordersTable').DataTable({
+            order: [
+                [0, 'desc']
+            ],
+            language: {
+                search: "Tìm kiếm",
+                lengthMenu: "Hiển thị _MENU_ dòng",
+                info: "_START_-_END_ / _TOTAL_ đơn hàng",
+                zeroRecords: "Không tìm thấy",
+                emptyTable: "Không có dữ liệu",
+                infoFiltered: ""
+            },
+            columnDefs: [{
+                className: "text-center",
+                targets: "_all"
+            }]
+        });
+
+        // Gắn data-testid cho ô tìm kiếm
+        $('div.dt-search input')
+            .attr('data-testid', 'admin-order-search-input');
+    });
+</script>
+</body>
+
+</html>

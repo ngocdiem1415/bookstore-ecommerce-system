@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.hcmuaf.fit.bookstore.service.PaymentService;
 
 import java.util.Enumeration;
@@ -17,7 +18,7 @@ public class VnpayReturnController {
     private final PaymentService paymentService;
 
     @GetMapping("/vnpay_return")
-    public String vnpayReturn(HttpServletRequest request) {
+    public String vnpayReturn(HttpServletRequest request, RedirectAttributes redirectAttributes) {
         Map<String, String> fields = new HashMap<>();
         for (Enumeration<String> params = request.getParameterNames(); params.hasMoreElements();) {
             String fieldName = params.nextElement();
@@ -26,8 +27,12 @@ public class VnpayReturnController {
                 fields.put(fieldName, fieldValue);
             }
         }
-
-        paymentService.processVnpayReturn(fields);
-        return "redirect:/invoice?action=list";
+        boolean success = paymentService.processVnpayReturn(fields);
+        if (success) {
+            redirectAttributes.addAttribute("paymentStatus", "success");
+        } else {
+            redirectAttributes.addAttribute("paymentStatus", "failed");
+        }
+        return "redirect:/invoice";
     }
 }

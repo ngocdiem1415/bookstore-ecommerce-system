@@ -33,10 +33,10 @@
                             <option value="0">Hàng mới nhất</option>
                             <option value="1">Hàng cũ nhất</option>
                             <option value="2">Giá tăng dần</option>
-                            <option value="3">Giá giảm dần</option>
+                            <option value="3">Giá giảm giá</option>
                             <option value="4">Hàng giảm giá</option>
                         </select>
-<!--                        <label class="form-label select-label" id="apply">Sắp xếp</label>-->
+                        <!--                        <label class="form-label select-label" id="apply">Sắp xếp</label>-->
                     </div>
                 </div>
                 <!--Section: Sorting-->
@@ -48,7 +48,7 @@
         <div class="grid__row-left">
             <div class="col-md-2">
                 <nav class="category">
-                    <div class="category-form">
+                    <div class="category-form" data-testid="publisher-section">
                         <h4 class="category__heading">Nhà xuất bản</h4>
                         <div class="category-scroll">
                             <div class="category-inform">
@@ -63,16 +63,22 @@
                             </div>
                         </div>
                     </div>
-                    <div class="category-form">
+                    <div class="category-form" data-testid="category-filter-section">
                         <h4 class="category__heading">Loại sách</h4>
                         <div class="category-inform">
                             <th:block th:each="category : ${categories}">
                                 <div class="categories-item">
-                                    <input type="radio" th:id="${category.getCategoryId()}" name="category"
-                                           th:value="${category.getCategoryId()}" data-testid="filter-category">
+                                    <input type="radio"
+                                           th:id="${category.getCategoryId()}"
+                                           name="category"
+                                           th:value="${category.getCategoryId()}"
+                                           data-testid="filter-category">
+
                                     <label class="checkbox-label"
+                                           data-testid="category-label"
                                            th:for="${category.getCategoryId()}"
-                                           th:text="${category.getCategoryName()}"></label>
+                                           th:text="${category.getCategoryName()}">
+                                    </label>
                                 </div>
                             </th:block>
                         </div>
@@ -101,7 +107,8 @@
                         </div>
 
                         <div class="category-inform">
-                            <input type="radio" id="1000" name="priceRange" value="500k-1000k" data-testid="filter-price">
+                            <input type="radio" id="1000" name="priceRange" value="500k-1000k"
+                                   data-testid="filter-price">
                             <label class="checkbox-label" for="1000">500.000đ - 1.000.000đ</label>
                         </div>
 
@@ -115,8 +122,10 @@
                         <div class="category-inform">
                             <label><input type="radio" name="rating" value="4" data-testid="filter-rating"> ⭐⭐⭐⭐ trở lên</label><br>
                             <label><input type="radio" name="rating" value="3" data-testid="filter-rating"> ⭐⭐⭐ trở lên</label><br>
-                            <label><input type="radio" name="rating" value="2" data-testid="filter-rating"> ⭐⭐ trở lên</label><br>
-                            <label><input type="radio" name="rating" value="1" data-testid="filter-rating"> ⭐ trở lên</label>
+                            <label><input type="radio" name="rating" value="2" data-testid="filter-rating"> ⭐⭐ trở
+                                lên</label><br>
+                            <label><input type="radio" name="rating" value="1" data-testid="filter-rating"> ⭐ trở
+                                lên</label>
                         </div>
                     </div>
                 </nav>
@@ -125,12 +134,12 @@
         <div class="grid__row--content">
             <div class="col-md-10">
                 <div class="home-product">
-                    <div id="product-container" class="grid__row listBook"></div>
+                    <div id="product-container" data-testid="product-container" class="grid__row listBook"></div>
                 </div>
 
                 <!-- Phân trang -->
                 <div class="p-4 d-flex justify-content-end">
-                    <ul class="pagination" id="pagination"></ul>
+                    <ul class="pagination" id="pagination" data-testid="pagination"></ul>
                     <input type="hidden" value="" id="page" name="page">
                     <input type="hidden" value="" id="maxPageItem" name="maxPageItem">
                 </div>
@@ -226,26 +235,29 @@
                 // Duyệt qua danh sách DTO
                 obj.forEach(function (val) {
                     data += '<div class="grid-md-2-4" data-testid="book-item">' +
-                        '<a href="/books/' + val.bId + '">' +
+                        '<a data-testid="book-link" href="/books/' + val.bId + '">' +
                         '<div class="home-product-item">' +
-                        '<div class="home-product-item__img" ';
-                    const imageUrl = val.thumbnail || '/img/logo/default_image.png';
+                        '<div data-testid="book-image" class="home-product-item__img" ';
+                    const imageUrl = val.thumbnail || '/img/product_imgs/default_image.png';
                     data += 'style="background-image: url(' + imageUrl + ' )"></div>';
 
                     data +=
-                        '<h4 class="home-product-item__name">' + val.title + '</h4>' +
+                        '<h4 data-testid="book-name" class="home-product-item__name">' + val.title + '</h4>' +
                         '<div class="home-product-item__price">';
 
                     // Hiển thị giá dựa trên promotionId
                     if (val.promotionId == 0) {
                         let priceCurrent = formatCurrencyVN(val.originalPrice);
-                        data += '<span class="home-product-item__price-current original-price">' + priceCurrent +' đ</span>' +
+                        data += '<span data-testid="book-price" class="home-product-item__price-current original-price">'
+                            + priceCurrent + ' đ</span>' +
                             '</div>';
                     } else {
                         let salePrice = formatCurrencyVN(val.salePrice);
                         let oldPrice = formatCurrencyVN(val.originalPrice);
-                        data += '<span class="home-product-item__price-current unit-price">' + salePrice + ' đ</span>' +
-                            '<span class="home-product-item__price-old original-price">' + oldPrice + ' đ</span>' + '</div>';
+                        data += '<span data-testid="book-price" class="home-product-item__price-current unit-price">'
+                            + salePrice + ' đ</span>' +
+                            '<span data-testid="book-original-price" class="home-product-item__price-old original-price">'
+                            + oldPrice + ' đ</span>' + '</div>';
                     }
 
                     data +=

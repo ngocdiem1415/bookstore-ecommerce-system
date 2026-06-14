@@ -18,7 +18,6 @@ import java.util.Map;
 @RequestMapping("/api/payment")
 @RequiredArgsConstructor
 public class PaymentApiController {
-
     private final PaymentService paymentService;
 
     @GetMapping("/vnpay/create-url")

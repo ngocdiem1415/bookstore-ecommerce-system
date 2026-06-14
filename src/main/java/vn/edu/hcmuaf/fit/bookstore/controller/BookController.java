@@ -30,7 +30,7 @@ public class BookController {
     @GetMapping
     public String listBook(Model model) {
         List<Category> categories = categoryService.listCategory();
-        List<Publisher> publishers = publisherService.listPublisher();
+        List<Publisher> publishers = publisherService.findAll();
 
         model.addAttribute("categories", categories);
         model.addAttribute("publishers", publishers);
@@ -43,7 +43,7 @@ public class BookController {
         Book book = bookDetailService.getBookDetail(productId);
 
         // Lấy review và xử lý mô tả (chia đoạn)
-        Review review = reviewService.getReviewsForBookCurrent(productId);
+        List<Review> review = reviewService.getReviewsForBookCurrent(productId);
         List<String> paragraphs = Arrays.asList(book.getDescription().split("\n"));
 
         // Lấy sách liên quan

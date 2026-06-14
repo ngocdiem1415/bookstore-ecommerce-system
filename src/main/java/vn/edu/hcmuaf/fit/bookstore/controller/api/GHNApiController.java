@@ -3,10 +3,10 @@ package vn.edu.hcmuaf.fit.bookstore.controller.api;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.http.MediaType;
-import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.hcmuaf.fit.bookstore.apighn.APIGHNConfig;
-import vn.edu.hcmuaf.fit.bookstore.apighn.GHNUtils;
+import lombok.RequiredArgsConstructor;
+import vn.edu.hcmuaf.fit.bookstore.integration.ghn.GHNConfig;
+import vn.edu.hcmuaf.fit.bookstore.integration.ghn.GHNUtils;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -17,12 +17,15 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ghn")
+@RequiredArgsConstructor
 public class GHNApiController {
+    private final GHNConfig ghnConfig;
+    private final GHNUtils ghnUtils;
 
     @GetMapping(value = "/provinces", produces = MediaType.APPLICATION_JSON_VALUE + ";charset=UTF-8")
     public String getProvinces() {
         try {
-            JSONArray provinces = GHNUtils.getJSONArrayFromGHN("https://online-gateway.ghn.vn/shiip/public-api/master-data/province");
+            JSONArray provinces = ghnUtils.getJSONArrayFromGHN("https://online-gateway.ghn.vn/shiip/public-api/master-data/province");
             JSONObject response = new JSONObject();
             response.put("data", provinces);
             return response.toString();
@@ -35,7 +38,7 @@ public class GHNApiController {
     public String getDistricts(@RequestParam("province_id") int provinceId) {
         try {
             JSONObject body = new JSONObject().put("province_id", provinceId);
-            JSONArray districts = GHNUtils.getJSONArrayFromGHNWithBody("https://online-gateway.ghn.vn/shiip/public-api/master-data/district", body);
+            JSONArray districts = ghnUtils.getJSONArrayFromGHNWithBody("https://online-gateway.ghn.vn/shiip/public-api/master-data/district", body);
             JSONObject response = new JSONObject();
             response.put("data", districts);
             return response.toString();
@@ -48,7 +51,7 @@ public class GHNApiController {
     public String getWards(@RequestParam("district_id") int districtId) {
         try {
             JSONObject body = new JSONObject().put("district_id", districtId);
-            JSONArray wards = GHNUtils.getJSONArrayFromGHNWithBody("https://online-gateway.ghn.vn/shiip/public-api/master-data/ward", body);
+            JSONArray wards = ghnUtils.getJSONArrayFromGHNWithBody("https://online-gateway.ghn.vn/shiip/public-api/master-data/ward", body);
             JSONObject response = new JSONObject();
             response.put("data", wards);
             return response.toString();
@@ -67,8 +70,8 @@ public class GHNApiController {
             body.put("service_type_id", 2);
             body.put("insurance_value", 0);
             body.put("coupon", JSONObject.NULL);
-            body.put("from_district_id", APIGHNConfig.getShopDistrictId());
-            body.put("from_ward_code", APIGHNConfig.getShopWardCode());
+            body.put("from_district_id", ghnConfig.getShopDistrictId());
+            body.put("from_ward_code", ghnConfig.getShopWardCode());
             body.put("to_district_id", toDistrictId);
             body.put("to_ward_code", toWardCode);
             body.put("weight", 500);
@@ -80,8 +83,8 @@ public class GHNApiController {
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
-            conn.setRequestProperty("Token", APIGHNConfig.getToken());
-            conn.setRequestProperty("ShopId", String.valueOf(APIGHNConfig.getShopId()));
+            conn.setRequestProperty("Token", ghnConfig.getToken());
+            conn.setRequestProperty("ShopId", String.valueOf(ghnConfig.getShopId()));
             conn.setRequestProperty("Content-Type", "application/json");
 
             try (OutputStream os = conn.getOutputStream()) {

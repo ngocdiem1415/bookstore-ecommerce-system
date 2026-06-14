@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wishlist</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/like.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+<div th:replace="~{layout/header :: header}"></div>
+
+<div class="content-profile container-profile">
+    <div class="container-profile-content">
+        <div class="container-profile container-profile-content-inner">
+
+            <!-- content left -->
+            <div th:replace="~{fragments/content-left-profile :: contentLeft}"></div>
+
+            <!-- content right -->
+            <div class="container-profile-content-inner__right">
+                <div style="display: contents">
+                    <div class="container-product-content-inner__right-inner">
+
+                        <section>
+
+                            <!-- loop books -->
+                            <a th:each="book : ${books}"
+                               th:href="@{/book-detail(id=${book.id})}"
+                               class="container-product-content-inner__right-inner-link">
+
+                                <div class="container-product-content-inner">
+
+                                    <!-- image -->
+                                    <div class="container-product-content-inner-infor">
+                                        <img th:src="@{${book.image}}"
+                                             class="container-product-content-inner-infor-img"/>
+
+                                        <div class="container-product-content-inner-infor__text">
+                                            <div>
+                                                <span class="content-inner__right-inner-infor__text-content-name"
+                                                      th:text="${book.name}">
+                                                </span>
+
+                                                <div class="container-product-content-inner-infor__price">
+                                                    <span class="container-product-content-inner-infor__price-text"
+                                                          th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- quantity -->
+                                    <div class="container-product-content-inner-infor__text">
+                                        <span th:text="'Số lượng: ' + ${book.quantity}"></span>
+                                        <span th:text="'Đã bán: ' + ${book.sold}"></span>
+                                    </div>
+
+                                    <!-- rating -->
+                                    <div class="container-product-content-inner-infor__vote">
+                                        <i class="fa-solid fa-star"></i>
+                                        <span th:text="${book.rating}"></span>
+                                        <span th:text="${book.reviewCount} + ' lượt đánh giá'"></span>
+                                    </div>
+
+                                </div>
+                            </a>
+
+                        </section>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -25,6 +25,9 @@ public class Review {
     @JoinColumn(name = "b_id")
     private Book book;
 
+    @Column(name = "invoice_id")
+    private Integer invoiceId;
+
     @ManyToOne @JoinColumn(name = "uid")
     private User user;
 

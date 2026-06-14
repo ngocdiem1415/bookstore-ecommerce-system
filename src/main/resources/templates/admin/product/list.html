@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Quản lí sản phẩm - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css"/>
+
+    <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
+</head>
+<body>
+
+<div th:replace="~{admin/layout/sidebar :: sidebar('products')}"></div>
+<div th:replace="~{admin/layout/header :: header('Quản lí sản phẩm')}"></div>
+
+<section class="section">
+    <div class="container-fluid mb-5">
+
+        <!-- Breadcrumb -->
+        <div class="title-wrapper pt-3">
+            <ol class="breadcrumb mx-4">
+                <li class="breadcrumb-item">
+                    <a th:href="@{/admin/dashboard}" class="text-dec" style="color:gray">Dashboard</a>
+                    <span style="color:gray"> / </span>
+                    <a th:href="@{/admin/products}" class="text-dec" style="color:#f07c29">Quản lí sản phẩm</a>
+                </li>
+            </ol>
+        </div>
+
+        <!-- Flash messages -->
+        <div th:if="${successMsg}" class="alert alert-success mx-4" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}"   class="alert alert-danger  mx-4" th:text="${errorMsg}"></div>
+
+        <!-- Table card -->
+        <div class="container-fluid">
+            <div class="content-main d-flex justify-content-center">
+                <table class="main-listUser-table table table-bordered w-100">
+                    <thead>
+                    <tr>
+                        <th>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="main-card-title my-3"><h3 data-testid="admin-product-title">Quản lí sản phẩm</h3></div>
+                                <!-- MVC: chuyển đến trang add -->
+                                <a th:href="@{/admin/products/add}"
+                                   class="btn btn-green my-4 border rounded" data-testid="admin-add-product-btn">
+                                    <i class="fa-solid fa-plus"></i> Thêm sản phẩm
+                                </a>
+                            </div>
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>
+                            <table class="table" id="productsTable" data-testid="admin-product-table">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Thể loại</th>
+                                    <th>Tác giả</th>
+                                    <th>Năm XB</th>
+                                    <th>Số lượng</th>
+                                    <th>Giá</th>
+                                    <th>Khuyến mãi</th>
+                                    <th>Ngày cập nhật</th>
+                                    <th>Hoạt động</th>
+                                </tr>
+                                </thead>
+                                <tbody style="font-weight:lighter">
+                                <tr th:each="book : ${books}" th:data-testid="|admin-product-row-${book.bId}|">
+                                    <td th:text="${book.bId}" data-testid="admin-product-id">1</td>
+                                    <td th:text="${book.title}" data-testid="admin-product-name">Tên sách</td>
+                                    <td th:text="${book.categoryName}" data-testid="admin-product-category">Thể loại</td>
+                                    <td th:text="${book.author}" data-testid="admin-product-author">Tác giả</td>
+                                    <td th:text="${book.publishYear}" data-testid="admin-product-year">2024</td>
+                                    <td th:text="${book.stockQuantity}" data-testid="admin-product-qty">0</td>
+                                    <td th:text="${#numbers.formatInteger(book.originalPrice, 3, 'COMMA') + ' đ'}" data-testid="admin-product-price">0 đ</td>
+                                    <td th:text="${book.promotionName}" data-testid="admin-product-promo"></td>
+                                    <td th:text="${book.updatedAt != null ? #temporals.format(book.updatedAt, 'dd/MM/yyyy') : ''}" data-testid="admin-product-updated">01/01/2024</td>
+                                    <td>
+                                        <div class="row px-3">
+                                            <!-- MVC: edit page -->
+                                            <a th:href="@{/admin/products/{id}/edit(id=${book.bId})}"
+                                               class="col-6 btn px-0" style="color:#236844" title="Chỉnh sửa" th:data-testid="|admin-edit-product-${book.bId}-btn|">
+                                                <i class="fa-regular fa-pen-to-square fa-lg"></i>
+                                            </a>
+                                            <!-- REST API: xóa qua fetch DELETE -->
+                                            <button class="col-6 btn px-0 btn-delete-product"
+                                                    th:data-id="${book.bId}"
+                                                    style="color:#ef5f5f" title="Xóa" th:data-testid="|admin-delete-product-${book.bId}-btn|">
+                                                <i class="fa-regular fa-trash-can fa-lg"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${books == null or #lists.isEmpty(books)}">
+                                    <td colspan="10" class="text-center text-muted">Chưa có sản phẩm nào</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm delete modal -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-content">
+            <p id="modal-message">Bạn có chắc chắn muốn xóa sản phẩm này?</p>
+            <div class="modal-buttons">
+                <button id="confirm-delete" class="btn btn-danger">Xóa</button>
+                <button id="cancel-delete"  class="btn btn-secondary">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification toast -->
+    <div id="notification"
+         class="alert alert-success text-center position-fixed top-50 start-50 translate-middle hidden"
+         role="alert">Thao tác thành công!</div>
+</section>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#productsTable').DataTable({
+            order: [
+                [0, 'desc']
+            ],
+            language: {
+                search: "Tìm kiếm",
+                lengthMenu: "Hiển thị _MENU_ dòng",
+                info: "Từ _START_ đến _END_ trong _TOTAL_ sản phẩm",
+                zeroRecords: "Không tìm thấy",
+                emptyTable: "Không có dữ liệu",
+                infoFiltered: ""
+            },
+            columnDefs: [{"className": "text-center", "targets": "_all"}]
+        });
+    });
+
+    // Xóa sản phẩm qua REST API DELETE /api/admin/products/{id}
+    let deleteTargetId = null;
+    document.querySelectorAll('.btn-delete-product').forEach(btn => {
+        btn.addEventListener('click', function () {
+            deleteTargetId = this.dataset.id;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+        });
+    });
+
+    document.getElementById('confirm-delete').addEventListener('click', function () {
+        if (!deleteTargetId) return;
+        fetch(`/api/admin/products/${deleteTargetId}`, { method: 'DELETE' })
+            .then(res => {
+                if (res.ok) {
+                    showNotification('Đã xóa sản phẩm!', 'success');
+                    setTimeout(() => location.reload(), 1200);
+                } else {
+                    showNotification('Xóa thất bại!', 'danger');
+                }
+            })
+            .catch(() => showNotification('Lỗi kết nối!', 'danger'))
+            .finally(() => closeModal());
+    });
+    document.getElementById('cancel-delete').addEventListener('click', closeModal);
+
+    function closeModal() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        deleteTargetId = null;
+    }
+
+    function showNotification(msg, type) {
+        const el = document.getElementById('notification');
+        el.textContent = msg;
+        el.className = `alert alert-${type} text-center position-fixed top-50 start-50 translate-middle show`;
+        setTimeout(() => { el.className += ' hidden'; }, 2500);
+    }
+</script>
+</body>
+</html>
