@@ -91,7 +91,8 @@ jobs:
             docker compose ps
 
             i=1
-            until curl -fsS http://localhost/actuator/health; do
+            echo "Waiting for app health endpoint..."
+            until curl -fsS http://localhost/health; do
               if [ "$i" -ge 30 ]; then
                 docker logs --tail=200 bookstore_app
                 exit 1
@@ -99,4 +100,5 @@ jobs:
               i=$((i + 1))
               sleep 5
             done
+            echo "Checking packaged fallback image..."
             curl -fsS http://localhost/img/product_imgs/default_image.png -o /dev/null

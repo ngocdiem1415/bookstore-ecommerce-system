@@ -58,7 +58,7 @@ Rows in `images.source_img` can be either a Cloudinary HTTPS URL or a packaged s
 
 The deploy workflow waits for:
 
-- `GET /actuator/health`
+- `GET /health`
 - `GET /img/product_imgs/default_image.png`
 
 Manual checks after deploy:
