@@ -16,33 +16,42 @@ public class AuthService {
     private final LogRepository logRepository;
     private final LoginAttemptTracker attemptService;
 
-    /**
-     * Xác thực người dùng và trả về User nếu thành công.
-     * Ném RuntimeException với message lỗi cụ thể nếu thất bại.
-     */
     @Transactional
     public User authenticate(String username, String password, String sessionId, String ip) {
-        User user = userService.findByUsernameAndPassword(username, password);
+        User user = userService.findByUsername(username);
 
         if (user == null) {
-            if (attemptService.shouldLogLoginFail(sessionId)) {
-                saveLog(null, sessionId, ip, LogLevel.WARNING, "LOGIN_FAIL", username);
-            }
-            attemptService.getAttempts(sessionId); // Tăng số lần thử
-            throw new RuntimeException("Sai tên đăng nhập hoặc mật khẩu");
+            handleLoginFail(sessionId, ip, username, LogLevel.WARNING, "LOGIN_FAIL");
+            throw new RuntimeException("Tên đăng nhập hoặc mật khẩu không đúng");
         }
+
         if (user.getStatus() == 0) {
-            if (attemptService.shouldLogLoginFail(sessionId)) {
-                saveLog(null, sessionId, ip, LogLevel.ALERT, "LOGIN_INACTIVE", username);
-            }
-            attemptService.getAttempts(sessionId);
+            handleLoginFail(sessionId, ip, username, LogLevel.ALERT, "LOGIN_INACTIVE");
             throw new RuntimeException("Tài khoản chưa được kích hoạt");
         }
+
+        if (user.getStatus() == 2) {
+            handleLoginFail(sessionId, ip, username, LogLevel.ALERT, "BLOCK");
+            throw new RuntimeException("Tài khoản đã bị khóa");
+        }
+
+        if (!userService.correctPwd(username, password)) {
+            handleLoginFail(sessionId, ip, username, LogLevel.WARNING, "LOGIN_FAIL");
+            throw new RuntimeException("Tên đăng nhập hoặc mật khẩu không đúng");
+        }
+
         saveLog(user.getUid(), sessionId, ip, LogLevel.INFO, "LOGIN_SUCCESS", username);
         attemptService.reset(sessionId);
-
         return user;
     }
+
+    private void handleLoginFail(String sessionId, String ip, String username, LogLevel level, String action) {
+        if (attemptService.shouldLogLoginFail(sessionId)) {
+            saveLog(null, sessionId, ip, level, action, username);
+        }
+        attemptService.getAttempts(sessionId);
+    }
+
     private void saveLog(Integer uid, String sid, String ip, LogLevel level, String action, String username) {
         Log log = new Log();
         log.setUserId(uid);

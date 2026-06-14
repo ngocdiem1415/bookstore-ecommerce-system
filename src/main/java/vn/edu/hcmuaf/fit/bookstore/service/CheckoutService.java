@@ -11,6 +11,8 @@ import vn.edu.hcmuaf.fit.bookstore.entity.cart.Cart;
 import vn.edu.hcmuaf.fit.bookstore.entity.cart.CartItem;
 import vn.edu.hcmuaf.fit.bookstore.mapper.CheckoutMapper;
 import vn.edu.hcmuaf.fit.bookstore.repository.BookRepository;
+import vn.edu.hcmuaf.fit.bookstore.repository.CartItemRepository;
+import vn.edu.hcmuaf.fit.bookstore.repository.CartRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceDetailRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.PaymentRepository;
@@ -29,6 +31,8 @@ public class CheckoutService {
     private final PaymentRepository paymentRepository;
     private final BookRepository bookRepository;
     private final CheckoutMapper checkoutMapper;
+    private final CartRepository cartRepository;
+    private final CartItemRepository cartItemRepository;
 
 
     public CheckoutViewDTO getCheckoutView(User user, List<Integer> selectedVariants) {
@@ -95,15 +99,18 @@ public class CheckoutService {
             detail.setUnitPrice(price);
             invoiceDetailRepository.save(detail);
 
-            cartService.removeFromCart(user, item.getBook().getBId());
+            cart.getItems().remove(item);
+            cartItemRepository.delete(item);
         }
+        cartRepository.save(cart);
 
+        PaymentStatus status = ("COD".equals(request.getPaymentMethod() ) ? PaymentStatus.Pending : PaymentStatus.Completed)  ;
         Payment payment = new Payment();
         payment.setInvoice(invoice);
         payment.setAmount(totalAmount.add(shippingFee));
         payment.setPaymentDate(LocalDateTime.now());
         payment.setPaymentMethod("COD".equals(request.getPaymentMethod()) ? 1 : 2);
-        payment.setPaymentStatus(PaymentStatus.Pending);
+        payment.setPaymentStatus(status);
         paymentRepository.save(payment);
 
         return invoice.getInvoiceId();

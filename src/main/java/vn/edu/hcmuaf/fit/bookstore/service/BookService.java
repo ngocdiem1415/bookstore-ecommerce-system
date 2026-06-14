@@ -87,6 +87,9 @@ public class BookService {
         if (book.getSoldQuantity() == null) book.setSoldQuantity(0);
         if (book.getStockQuantity() == null) book.setStockQuantity(0);
 
+        double rating = reviewRepository.getRatingOfBook(book.getBId());
+        book.setRating(rating);
+
         return book;
     }
 
@@ -126,7 +129,7 @@ public class BookService {
                             , minPrice, maxPrice, totalRating, findWord);
                     break;
                 case "4":
-                    log.info("Sorting: Hàng gỉam giá");
+                    log.info("Sorting: Hàng giảm giá");
                     books = bookRepository.listProductDiscount(maxItems, offset, publisherId, categoryId
                             , minPrice, maxPrice, totalRating, findWord);
                     break;
@@ -212,6 +215,19 @@ public class BookService {
         return bookRepository.findById(id).orElse(null);
     }
 
+    @Transactional(readOnly = true)
+    public Book findByIdForAdmin(Integer id) {
+        Book book = bookRepository.findById(id).orElse(null);
+        if (book == null) return null;
+
+        Hibernate.initialize(book.getCategory());
+        Hibernate.initialize(book.getPublisher());
+        Hibernate.initialize(book.getPromotion());
+        Hibernate.initialize(book.getImages());
+        book.setThumbnail(imageRepository.findThumbnailByBookId(book.getBId()));
+        return book;
+    }
+
     /**
      * Admin thêm sách mới + upload ảnh lên Cloudinary.
      *
@@ -249,7 +265,6 @@ public class BookService {
                             MultipartFile thumbnail, List<MultipartFile> extraImages) {
         Book existing = bookRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Book not found: " + id));
-
         // Cập nhật các trường cơ bản
         existing.setTitle(updated.getTitle());
         existing.setAuthor(updated.getAuthor());
@@ -261,6 +276,7 @@ public class BookService {
         existing.setOriginalPrice(updated.getOriginalPrice());
         existing.setDescription(updated.getDescription());
         existing.setStatus(updated.getStatus());
+        existing.setStockQuantity(updated.getStockQuantity());
 
         // Gán lại quan hệ
         if (categoryId  != null) categoryRepository.findById(categoryId).ifPresent(existing::setCategory);
@@ -288,9 +304,7 @@ public class BookService {
         return saved;
     }
 
-    /**
-     * Admin xóa sách (xóa ảnh trước, sau đó xóa sách).
-     */
+
     @Transactional
     public void adminDelete(Integer id) {
         if (!bookRepository.existsById(id))
@@ -315,7 +329,7 @@ public class BookService {
     private void saveOneImage(Book book, MultipartFile file, int isThumbnail) {
         if (!isValidImage(file)) {
             log.warn("Invalid image file: {}", file.getOriginalFilename());
-            return;
+            throw new IllegalArgumentException("Invalid image file: " + file.getOriginalFilename());
         }
         try {
             String url = cloudinaryUploader.upload(file);
@@ -326,6 +340,7 @@ public class BookService {
             imageRepository.save(img);
         } catch (Exception e) {
             log.error("Failed to upload image for book {}: {}", book.getBId(), e.getMessage());
+            throw new RuntimeException("Failed to upload product image", e);
         }
     }
 

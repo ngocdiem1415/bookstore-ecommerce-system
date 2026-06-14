@@ -1,5 +1,6 @@
 package vn.edu.hcmuaf.fit.bookstore.repository;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,20 +25,12 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
             " AND i.uid = :id", nativeQuery = true)
     List<Invoice> findByBookTitle(@Param("id") int id, @Param("title") String title);
 
-    @Query(value="select distinct YEAR(order_date) from invoices",nativeQuery = true)
+    @Query(value = "select distinct YEAR(order_date) from invoices", nativeQuery = true)
     List<Integer> getListYear();
 
-    /**
-     * Admin: lấy toàn bộ đơn hàng, mới nhất trước.
-     * Dùng ở: AdminOrderService.findAll() → GET /admin/orders
-     */
-    @Query(value = "SELECT * FROM invoices ORDER BY order_date DESC", nativeQuery = true)
+    @Query("SELECT i FROM Invoice i LEFT JOIN FETCH i.payment ORDER BY i.orderDate DESC")
     List<Invoice> findAllByOrderByOrderDateDesc();
 
-    /**
-     * Admin Dashboard: lấy 10 đơn hàng mới nhất.
-     * Dùng ở: AdminOrderService.findRecentOrders() → GET /admin/dashboard
-     */
-    @Query(value = "SELECT * FROM invoices ORDER BY order_date DESC LIMIT 10", nativeQuery = true)
-    List<Invoice> findTop10ByOrderByOrderDateDesc();
+    @Query(value = "SELECT * FROM invoices ORDER BY order_date DESC", nativeQuery = true)
+    List<Invoice> findRecentInvoices(Pageable pageable);
 }

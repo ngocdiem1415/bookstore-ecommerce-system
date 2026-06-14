@@ -85,19 +85,42 @@ public class QUERIES {
         //        public static final String SELECT_ALL_BOOK_LIMIT_TEST =
 //                "SELECT * FROM books WHERE title LIKE CONCAT('%', :title, '%') LIMIT :limit OFFSET :offset";
         public static final String SELECT_ALL_BOOK_FILTER =
-                "SELECT b.* ,COALESCE(AVG(rating), 0.0) as avg_rating" +
-                        " FROM books b" +
-                        " LEFT JOIN reviews r on  r.b_id = b.b_id" +
-                        " WHERE (:find IS NULL OR b.title LIKE CONCAT('%', :find, '%'))" +
-                        " AND (:p_id IS NULL OR b.p_id = :p_id)" +
-                        " AND (:category_id IS NULL OR b.category_id = :category_id)" +
-                        " AND (:firstPrice IS NULL OR b.original_price >= :firstPrice)" +
-                        " AND (:secondPrice IS NULL OR b.original_price <= :secondPrice)" +
-                        " GROUP BY b.b_id" +
-                        " HAVING (:rating IS NULL OR avg_rating >= :rating)" +
-                        " LIMIT :limit OFFSET :offset";
+                "SELECT b.*, " +
+                        "       COALESCE(AVG(r.rating),0.0) AS avg_rating, " +
+                        "       CASE " +
+                        "           WHEN p.promotion_id IS NOT NULL " +
+                        "                AND p.is_active = 1 " +
+                        "                AND CURRENT_DATE BETWEEN p.start_date AND p.end_date " +
+                        "           THEN ROUND(b.original_price * (1 - p.discount)) " +
+                        "           ELSE b.original_price " +
+                        "       END AS sale_price " +
+                        "FROM books b " +
+                        "LEFT JOIN reviews r ON r.b_id = b.b_id " +
+                        "LEFT JOIN promotions p ON b.promotion_id = p.promotion_id " +
+                        "WHERE (:find IS NULL OR b.title LIKE CONCAT('%', :find, '%')) " +
+                        "AND (:p_id IS NULL OR b.p_id = :p_id) " +
+                        "AND (:category_id IS NULL OR b.category_id = :category_id) " +
+                        "AND (:firstPrice IS NULL OR " +
+                        "     CASE " +
+                        "         WHEN p.promotion_id IS NOT NULL " +
+                        "              AND p.is_active = 1 " +
+                        "              AND CURRENT_DATE BETWEEN p.start_date AND p.end_date " +
+                        "         THEN ROUND(b.original_price * (1 - p.discount)) " +
+                        "         ELSE b.original_price " +
+                        "     END >= :firstPrice) " +
+                        "AND (:secondPrice IS NULL OR " +
+                        "     CASE " +
+                        "         WHEN p.promotion_id IS NOT NULL " +
+                        "              AND p.is_active = 1 " +
+                        "              AND CURRENT_DATE BETWEEN p.start_date AND p.end_date " +
+                        "         THEN ROUND(b.original_price * (1 - p.discount)) " +
+                        "         ELSE b.original_price " +
+                        "     END <= :secondPrice) " +
+                        "GROUP BY b.b_id " +
+                        "HAVING (:rating IS NULL OR avg_rating >= :rating) " +
+                        "LIMIT :limit OFFSET :offset";
 
-        public static final String SELECT_LIST_NEW_BOOK = "select * from books where update_at < NOW()- INTERVAL 1 MONTH limit :limit ";
+        public static final String SELECT_LIST_NEW_BOOK = "select * from books where update_at < NOW() limit :limit ";
         public static final String FIND_BY_BID = "select * from books where b_id = :id";
         public static final String FIND_BY_TITLE = "select * from books where title LIKE CONCAT('%', :title, '%')";
         public static final String UPDATE =
@@ -134,32 +157,74 @@ public class QUERIES {
                 " LIMIT :limit OFFSET :offset";
 
         public static final String SELECT_BOOK_PRICE_DESC =
-                "SELECT b.* ,COALESCE(AVG(rating), 0.0) as avg_rating" +
-                        " FROM books b" +
-                        " LEFT JOIN reviews r on  r.b_id = b.b_id" +
-                        " WHERE (:find IS NULL OR b.title LIKE CONCAT('%', :find, '%'))" +
-                        " AND (:p_id IS NULL OR b.p_id = :p_id)" +
-                        " AND (:category_id IS NULL OR b.category_id = :category_id)" +
-                        " AND (:firstPrice IS NULL OR b.original_price >= :firstPrice)" +
-                        " AND (:secondPrice IS NULL OR b.original_price <= :secondPrice)" +
-                        " GROUP BY b.b_id" +
-                        " HAVING (:rating IS NULL OR avg_rating >= :rating)" +
-                        " ORDER BY original_price DESC " +
-                        " LIMIT :limit OFFSET :offset";
+                "SELECT b.*, COALESCE(AVG(r.rating), 0.0) AS avg_rating " +
+                        "FROM books b " +
+                        "LEFT JOIN reviews r ON r.b_id = b.b_id " +
+                        "LEFT JOIN promotions p ON b.promotion_id = p.promotion_id " +
+                        "WHERE (:find IS NULL OR b.title LIKE CONCAT('%', :find, '%')) " +
+                        "AND (:p_id IS NULL OR b.p_id = :p_id) " +
+                        "AND (:category_id IS NULL OR b.category_id = :category_id) " +
+                        "AND (:firstPrice IS NULL OR " +
+                        "   CASE " +
+                        "       WHEN p.promotion_id IS NOT NULL " +
+                        "            AND p.is_active = 1 " +
+                        "            AND CURRENT_DATE BETWEEN p.start_date AND p.end_date " +
+                        "       THEN ROUND(b.original_price * (1 - p.discount)) " +
+                        "       ELSE b.original_price " +
+                        "   END >= :firstPrice) " +
+                        "AND (:secondPrice IS NULL OR " +
+                        "   CASE " +
+                        "       WHEN p.promotion_id IS NOT NULL " +
+                        "            AND p.is_active = 1 " +
+                        "            AND CURRENT_DATE BETWEEN p.start_date AND p.end_date " +
+                        "       THEN ROUND(b.original_price * (1 - p.discount)) " +
+                        "       ELSE b.original_price " +
+                        "   END <= :secondPrice) " +
+                        "GROUP BY b.b_id, p.promotion_id " +
+                        "HAVING (:rating IS NULL OR avg_rating >= :rating) " +
+                        "ORDER BY CASE " +
+                        "       WHEN p.promotion_id IS NOT NULL " +
+                        "            AND p.is_active = 1 " +
+                        "            AND CURRENT_DATE BETWEEN p.start_date AND p.end_date " +
+                        "       THEN ROUND(b.original_price * (1 - p.discount)) " +
+                        "       ELSE b.original_price " +
+                        "   END DESC " +
+                        "LIMIT :limit OFFSET :offset";
 
         public static final String SELECT_BOOK_PRICE_ASC =
-                "SELECT b.* ,COALESCE(AVG(rating), 0.0) as avg_rating" +
-                        " FROM books b" +
-                        " LEFT JOIN reviews r on  r.b_id = b.b_id" +
-                        " WHERE (:find IS NULL OR b.title LIKE CONCAT('%', :find, '%'))" +
-                        " AND (:p_id IS NULL OR b.p_id = :p_id)" +
-                        " AND (:category_id IS NULL OR b.category_id = :category_id)" +
-                        " AND (:firstPrice IS NULL OR b.original_price >= :firstPrice)" +
-                        " AND (:secondPrice IS NULL OR b.original_price <= :secondPrice)" +
-                        " GROUP BY b.b_id" +
-                        " HAVING (:rating IS NULL OR avg_rating >= :rating)" +
-                        " ORDER BY original_price ASC " +
-                        " LIMIT :limit OFFSET :offset";
+                "SELECT b.*, COALESCE(AVG(r.rating), 0.0) AS avg_rating " +
+                        "FROM books b " +
+                        "LEFT JOIN reviews r ON r.b_id = b.b_id " +
+                        "LEFT JOIN promotions p ON b.promotion_id = p.promotion_id " +
+                        "WHERE (:find IS NULL OR b.title LIKE CONCAT('%', :find, '%')) " +
+                        "AND (:p_id IS NULL OR b.p_id = :p_id) " +
+                        "AND (:category_id IS NULL OR b.category_id = :category_id) " +
+                        "AND (:firstPrice IS NULL OR " +
+                        "   CASE " +
+                        "       WHEN p.promotion_id IS NOT NULL " +
+                        "            AND p.is_active = 1 " +
+                        "            AND CURRENT_DATE BETWEEN p.start_date AND p.end_date " +
+                        "       THEN ROUND(b.original_price * (1 - p.discount)) " +
+                        "       ELSE b.original_price " +
+                        "   END >= :firstPrice) " +
+                        "AND (:secondPrice IS NULL OR " +
+                        "   CASE " +
+                        "       WHEN p.promotion_id IS NOT NULL " +
+                        "            AND p.is_active = 1 " +
+                        "            AND CURRENT_DATE BETWEEN p.start_date AND p.end_date " +
+                        "       THEN ROUND(b.original_price * (1 - p.discount)) " +
+                        "       ELSE b.original_price " +
+                        "   END <= :secondPrice) " +
+                        "GROUP BY b.b_id, p.promotion_id " +
+                        "HAVING (:rating IS NULL OR avg_rating >= :rating) " +
+                        "ORDER BY CASE " +
+                        "       WHEN p.promotion_id IS NOT NULL " +
+                        "            AND p.is_active = 1 " +
+                        "            AND CURRENT_DATE BETWEEN p.start_date AND p.end_date " +
+                        "       THEN ROUND(b.original_price * (1 - p.discount)) " +
+                        "       ELSE b.original_price " +
+                        "   END ASC " +
+                        "LIMIT :limit OFFSET :offset";
 
         public static final String SELECT_ALL_BOOK_DISCOUNT =
                 "SELECT b.* ,COALESCE(AVG(rating), 0.0) as avg_rating" +

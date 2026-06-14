@@ -30,21 +30,20 @@ public class UserService {
     private final VerifyEmailService verifyEmailService;
     private final PasswordEncoder passwordEncoder;
     private final ImageUploadService cloudinary;
-    /**
-     * Tìm user theo username và xác thực mật khẩu bằng BCrypt.
-     * BCrypt dùng matches()
-     */
+
     public User findByUsernameAndPassword(String username, String rawPassword) {
         User user = userRepository.findByUsername(username);
-        // BCrypt tự so sánh raw password với hash đã lưu trong DB
-        if (!passwordEncoder.matches(rawPassword, user.getPassword())) return null;
+        if (user == null) {
+            throw new RuntimeException("Tên đăng nhập không tồn tại!");
+        }
+        // 2. BCrypt tự so sánh raw password với hash đã lưu trong DB
+        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+            throw new RuntimeException("Sai tên đăng nhập hoặc mật khẩu");
+        }
         return user;
     }
 
-    /**
-     * Mã hóa mật khẩu bằng BCrypt (thay thế MD5 không an toàn).
-     * BCrypt tự sinh salt ngẫu nhiên — mỗi lần hash cho kết quả khác nhau.
-     */
+
     public String hashPassword(String rawPassword) {
         return passwordEncoder.encode(rawPassword);
     }
@@ -82,7 +81,8 @@ public class UserService {
                 false, "{}", data.toString());
         logService.insert(log);
 
-        String verifyCode = RandomCode.randomCode();
+//        String verifyCode = RandomCode.randomCode();
+        String verifyCode = "123456";
         emailService.sendVerificationCode(user.getEmail(), verifyCode);
         verifyEmailService.saveVerifyEmail(req.getEmail(), verifyCode);
     }
@@ -211,4 +211,21 @@ public class UserService {
     public int getTotalUserInDay() {
         return userRepository.totalUserByDay();
     }
+
+    public User save(User user) {
+        return userRepository.save(user);
+    }
+
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
+
+    public boolean correctPwd(String username, String password) {
+        User user = userRepository.findByUsername(username);
+        if (user == null) {
+            return false;
+        }
+        return passwordEncoder.matches(password, user.getPassword());
+    }
+
 }

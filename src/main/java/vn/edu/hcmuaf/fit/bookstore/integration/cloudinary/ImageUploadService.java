@@ -29,11 +29,6 @@ public class ImageUploadService {
         return url;
     }
 
-    /**
-     * Xóa ảnh trên Cloudinary theo public_id.
-     * (Dùng khi muốn dọn dẹp ảnh cũ — hiện tại optional)
-     * @param publicId ID ảnh trên Cloudinary (lấy từ URL)
-     */
     public void delete(String publicId) {
         try {
             cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
