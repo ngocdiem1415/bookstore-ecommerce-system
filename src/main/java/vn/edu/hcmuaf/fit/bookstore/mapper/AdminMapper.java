@@ -26,16 +26,6 @@ import java.util.stream.Collectors;
 @Component
 public class AdminMapper {
 
-    // =========================================================
-    // BOOK
-    // =========================================================
-
-    /**
-     * AdminBookRequestDTO → Book entity (để save/update).
-     *
-     * Chú ý: KHÔNG set category/publisher/promotion ở đây
-     * vì cần query DB để lấy entity con. Service sẽ tự gán.
-     */
     public Book toBookEntity(AdminBookRequestDTO dto) {
         Book b = new Book();
         b.setTitle(dto.getTitle());
@@ -48,6 +38,7 @@ public class AdminMapper {
         b.setOriginalPrice(dto.getOriginalPrice());
         b.setDescription(dto.getDescription());
         b.setStatus(dto.getStatus() != null ? dto.getStatus() : 1);
+        b.setStockQuantity(dto.getQuantity() != null ? dto.getQuantity() : 0);
         return b;
     }
 
@@ -68,22 +59,41 @@ public class AdminMapper {
         dto.setSoldQuantity(book.getSoldQuantity());
 
         // Lấy tên danh mục (nếu đã load)
-        if (book.getCategory() != null)
+        if (book.getCategory() != null) {
+            dto.setCategoryId(book.getCategory().getCategoryId());
             dto.setCategoryName(book.getCategory().getCategoryName());
+        }
 
         // Lấy tên NXB (pName theo entity Publisher.java)
-        if (book.getPublisher() != null)
+        if (book.getPublisher() != null) {
+            dto.setPublisherId(book.getPublisher().getPId());
             dto.setPublisherName(book.getPublisher().getPName());
+        }
 
         // Lấy CTKM
         if (book.getPromotion() != null) {
+            dto.setPromotionId(book.getPromotion().getPromotionId());
             dto.setPromotionName(book.getPromotion().getPromotionName());
             dto.setDiscountPercent(book.getPromotion().getDiscount() * 100); // 0.30 → 30.0
         }
 
-        // Lấy URL thumbnail (@Transient — đã được set bởi BookService.findAllForAdmin)
-        if (book.getThumbnail() != null)
-            dto.setThumbnail(book.getThumbnail().getSourceImg());
+        dto.setPublishYear(book.getPublishYear());
+        dto.setDimensions(book.getDimensions());
+        dto.setWeight(book.getWeight());
+        dto.setPageCount(book.getPageCount());
+        dto.setFormat(book.getFormat());
+        dto.setDescription(book.getDescription());
+        dto.setUpdatedAt(book.getUpdateAt());
+
+        // Lấy URL thumbnail bằng cách duyệt qua transient thumbnail hoặc danh sách images
+        dto.setThumbnail(getBookThumbnailUrl(book));
+
+        if (book.getImages() != null) {
+            dto.setImages(book.getImages().stream()
+                    .filter(img -> img.getIsThumbnail() == null || img.getIsThumbnail() == 0)
+                    .map(Image::getSourceImg)
+                    .collect(Collectors.toList()));
+        }
 
         return dto;
     }
@@ -93,10 +103,6 @@ public class AdminMapper {
         if (books == null) return Collections.emptyList();
         return books.stream().map(this::toBookResponseDTO).collect(Collectors.toList());
     }
-
-    // =========================================================
-    // ORDER
-    // =========================================================
 
     /**
      * Invoice entity → AdminOrderResponseDTO.
@@ -133,6 +139,34 @@ public class AdminMapper {
             dto.setUsername(invoice.getUser().getUsername());
         }
 
+        // Lấy thông tin thanh toán từ OneToOne payment mới thêm
+        if (invoice.getPayment() != null) {
+            Integer method = invoice.getPayment().getPaymentMethod();
+            dto.setPaymentMethod(method != null && method == 2 ? "VNPAY" : "COD");
+            if (invoice.getPayment().getPaymentStatus() != null) {
+                dto.setPaymentStatus(invoice.getPayment().getPaymentStatus());
+            }
+        } else {
+            dto.setPaymentMethod("COD");
+            dto.setPaymentStatus(PaymentStatus.Pending);
+        }
+
+        // Lấy danh sách sản phẩm
+        if (invoice.getInvoiceDetails() != null) {
+            java.util.List<AdminOrderItemResponeDTO> items = invoice.getInvoiceDetails().stream().map(detail -> {
+                AdminOrderItemResponeDTO itemDto = new AdminOrderItemResponeDTO();
+                if (detail.getBook() != null) {
+                    itemDto.setBId(detail.getBook().getBId());
+                    itemDto.setTitle(detail.getBook().getTitle());
+                    itemDto.setThumbnail(getBookThumbnailUrl(detail.getBook()));
+                }
+                itemDto.setOriginalPrice(detail.getUnitPrice());
+                itemDto.setQuantity(detail.getQuantity());
+                return itemDto;
+            }).collect(java.util.stream.Collectors.toList());
+            dto.setItems(items);
+        }
+
         return dto;
     }
 
@@ -142,10 +176,6 @@ public class AdminMapper {
     }
 
 
-    /**
-     * User entity → AdminUserResponseDTO.
-     * TUYỆT ĐỐI không expose: password, verificationCode
-     */
     public AdminUserResponseDTO toUserResponseDTO(User user) {
         if (user == null) return null;
         AdminUserResponseDTO dto = new AdminUserResponseDTO();
@@ -185,5 +215,21 @@ public class AdminMapper {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private String getBookThumbnailUrl(Book book) {
+        if (book == null) return null;
+        if (book.getThumbnail() != null) {
+            return book.getThumbnail().getSourceImg();
+        }
+        if (book.getImages() != null && !book.getImages().isEmpty()) {
+            for (Image img : book.getImages()) {
+                if (img.getIsThumbnail() != null && img.getIsThumbnail() == 1) {
+                    return img.getSourceImg();
+                }
+            }
+            return book.getImages().get(0).getSourceImg();
+        }
+        return null;
     }
 }

@@ -2,6 +2,7 @@ package vn.edu.hcmuaf.fit.bookstore.dto.response.admin;
 
 import lombok.Getter;
 import lombok.Setter;
+import vn.edu.hcmuaf.fit.bookstore.entity.PaymentStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -21,7 +22,9 @@ public class AdminOrderResponseDTO {
     private BigDecimal shippingFee;
     private BigDecimal totalAmount;
     private String paymentMethod;   // "COD" hoặc "VNPAY"
-    private String paymentStatus;
+    private PaymentStatus paymentStatus;
     private Integer userId;
     private String username;
+    private String note;
+    private java.util.List<AdminOrderItemResponeDTO> items;
 }

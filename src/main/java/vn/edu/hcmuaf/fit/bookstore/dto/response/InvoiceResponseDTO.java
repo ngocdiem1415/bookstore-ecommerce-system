@@ -14,12 +14,35 @@ import java.util.List;
 @AllArgsConstructor
 public class InvoiceResponseDTO {
     private Integer invoiceId;
+
     private String recipientName;
+    private String recipientPhone;
+    private String address;
+
     private String status;
+
     private boolean hasReviews;
+
     private BigDecimal paymentAmount;
+    private BigDecimal shippingFee;
+
     private LocalDateTime orderDate;
-    private Date reviewDeadline;
+    private LocalDateTime completionDate;
+    private LocalDateTime reviewDeadline;
+
+    private PaymentDTO payment;
+
     private List<InvoiceDetailDTO> listInvoiceDetails;
+
+    public BigDecimal getTotalItemAmount() {
+        if (listInvoiceDetails == null) return BigDecimal.ZERO;
+        return listInvoiceDetails.stream()
+                .map(d -> {
+                    BigDecimal price = d.getUnitPrice() != null ? d.getUnitPrice() : BigDecimal.ZERO;
+                    int qty = d.getQuantity() != null ? d.getQuantity() : 0;
+                    return price.multiply(BigDecimal.valueOf(qty));
+                })
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 }
 

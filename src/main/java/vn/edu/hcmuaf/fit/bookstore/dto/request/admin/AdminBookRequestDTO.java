@@ -11,7 +11,7 @@ import java.util.List;
  * AdminBookRequestDTO — bọc toàn bộ input từ form thêm/sửa sản phẩm.
  * Dùng ở:
  *  POST /api/admin/products  (multipart/form-data)
- *  PUT  /api/admin/products/{id}  (multipart/form-data)
+ *  POST /api/admin/products/{id}  (multipart/form-data)
  */
 @Getter
 @Setter
@@ -29,6 +29,7 @@ public class AdminBookRequestDTO {
     private Integer categoryId;
     private Integer publisherId;
     private Integer promotionId; // null = không áp dụng CTKM
+    private Integer quantity;
     private MultipartFile thumbnail;
     private List<MultipartFile> images;
 }

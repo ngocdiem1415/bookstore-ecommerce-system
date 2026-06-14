@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import vn.edu.hcmuaf.fit.bookstore.dto.response.InvoiceDetailDTO;
 import vn.edu.hcmuaf.fit.bookstore.dto.response.InvoiceResponseDTO;
+import vn.edu.hcmuaf.fit.bookstore.dto.response.PaymentDTO;
 import vn.edu.hcmuaf.fit.bookstore.entity.Invoice;
 import vn.edu.hcmuaf.fit.bookstore.entity.InvoiceDetail;
 import vn.edu.hcmuaf.fit.bookstore.entity.Payment;
@@ -23,35 +24,58 @@ import java.util.stream.Collectors;
 public class InvoiceMapper {
     private final PaymentRepository paymentRepository;
 
-    public InvoiceResponseDTO toResponseDTO(Invoice invoice, boolean hasReviews) {
+    public InvoiceResponseDTO toResponseDTO(
+            Invoice invoice,
+            boolean hasReviews ) {
         if (invoice == null) return null;
-
+        Payment payment =
+                paymentRepository.findByInvoice_InvoiceId(
+                        invoice.getInvoiceId()
+                );
         BigDecimal paymentAmount = BigDecimal.ZERO;
-        Payment payment = paymentRepository.findByInvoice_InvoiceId(invoice.getInvoiceId());
+        PaymentDTO paymentDTO = null;
         if (payment != null) {
             paymentAmount = payment.getAmount();
+            paymentDTO = PaymentDTO.builder()
+                    .amount(payment.getAmount())
+                    .paymentDate(payment.getPaymentDate())
+                    .paymentMethod(payment.getPaymentMethod())
+                    .paymentStatus(
+                            payment.getPaymentStatus() != null
+                                    ? payment.getPaymentStatus().name()
+                                    : null
+                    )
+                    .build();
         }
-
         List<InvoiceDetailDTO> detailDTOs = new ArrayList<>();
         if (invoice.getInvoiceDetails() != null) {
-            detailDTOs = invoice.getInvoiceDetails().stream().map(this::toDetailDTO).collect(Collectors.toList());
+            detailDTOs = invoice.getInvoiceDetails()
+                    .stream()
+                    .map(this::toDetailDTO)
+                    .collect(Collectors.toList());
         }
-
-        // Tính reviewDeadline: orderDate + 15 ngày
-        Date reviewDeadline = null;
+        LocalDateTime reviewDeadline = null;
         if (invoice.getOrderDate() != null) {
-            LocalDateTime deadlineLdt = invoice.getOrderDate().plusDays(15);
-            reviewDeadline = Date.from(deadlineLdt.atZone(ZoneId.systemDefault()).toInstant());
+            reviewDeadline =
+                    invoice.getOrderDate().plusDays(15);
         }
-
         return InvoiceResponseDTO.builder()
                 .invoiceId(invoice.getInvoiceId())
                 .recipientName(invoice.getRecipientName())
-                .status(invoice.getStatus() != null ? invoice.getStatus().name() : null)
+                .recipientPhone(invoice.getRecipientPhone())
+                .address(invoice.getAddress())
+                .status(
+                        invoice.getStatus() != null
+                                ? invoice.getStatus().name()
+                                : null
+                )
                 .hasReviews(hasReviews)
                 .paymentAmount(paymentAmount)
+                .shippingFee(invoice.getShippingFee())
                 .orderDate(invoice.getOrderDate())
+                .completionDate(invoice.getCompletionDate())
                 .reviewDeadline(reviewDeadline)
+                .payment(paymentDTO)
                 .listInvoiceDetails(detailDTOs)
                 .build();
     }
@@ -79,6 +103,7 @@ public class InvoiceMapper {
                 .quantity(detail.getQuantity())
                 .unitPrice(detail.getUnitPrice())
                 .thumbnail(thumbnail)
+                .sourceImg(thumbnail)
                 .build();
     }
 }
