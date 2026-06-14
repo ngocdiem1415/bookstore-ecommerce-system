@@ -44,7 +44,7 @@
                             <tbody style="font-weight:lighter">
                             <tr th:each="adm : ${admins}" th:data-testid="|admin-admin-row-${adm.uid}|">
                                 <td th:text="${adm.uid}" data-testid="admin-admin-id">1</td>
-                                <td><img th:src="@{/img/Sample_User_Icon.png}" height="50" width="50" style="border-radius:50%" alt=""/></td>
+                                <td><img th:src="@{/img/profile/Sample_User_Icon.png}" height="50" width="50" style="border-radius:50%" alt=""/></td>
                                 <td th:text="${adm.username}" data-testid="admin-admin-name">Username</td>
                                 <td th:text="${adm.phone}" data-testid="admin-admin-phone">0xxxxxxxxx</td>
                                 <td th:text="${adm.email}" data-testid="admin-admin-email">email@example.com</td>
