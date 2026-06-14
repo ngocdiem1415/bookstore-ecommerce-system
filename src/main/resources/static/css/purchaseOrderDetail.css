@@ -71,8 +71,8 @@
     margin: auto;
     position: relative;
     transition: background-color .3s cubic-bezier(.4, 0, .2, 1) .7s,
-    border-color .3s cubic-bezier(.4, 0, .2, 1) .7s,
-    color .3s cubic-bezier(.4, 0, .2, 1) .7s;
+        border-color .3s cubic-bezier(.4, 0, .2, 1) .7s,
+        color .3s cubic-bezier(.4, 0, .2, 1) .7s;
     width: 60px;
 }
 
@@ -182,7 +182,8 @@
 }
 
 /*San pham*/
-.container-product-content-inner__right-inner-detail-link, .right-inner-detail-link-content {
+.container-product-content-inner__right-inner-detail-link,
+.right-inner-detail-link-content {
     display: flex;
     word-wrap: break-word;
 }
@@ -292,9 +293,16 @@
     vertical-align: middle;
 }
 
+.right-inner-container--process__step-finish.step-pending .right-inner-container--process__step-finish-icon {
+    border-color: #e0e0e0;
+    color: #e0e0e0;
+}
 
+.right-inner-container--process__step-finish.step-cancelled .right-inner-container--process__step-finish-icon {
+    border-color: #ee4d2d;
+    color: #ee4d2d;
+}
 
-
-
-
-
+.right-inner-container--process__step-finish.step-cancelled .right-inner-container--process__step-finish-text {
+    color: #ee4d2d;
+}

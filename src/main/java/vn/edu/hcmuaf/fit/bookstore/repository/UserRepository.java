@@ -21,7 +21,9 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     User findByUsername(String username);
 
     @Modifying
-    @Transactional
     @Query(value= QUERIES.USER.UPDATE_EMAIL_VERIFIED_BY_EMAIL, nativeQuery = true)
     void updateEmailVerifiedByEmail(String email);
+
+    @Query(value= QUERIES.USER.TOTAL_USER_BY_DAY, nativeQuery = true)
+    int totalUserByDay();
 }

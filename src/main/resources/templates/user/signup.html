@@ -23,17 +23,17 @@
         </div>
       </div>
       <div class="form-body">
-        <form id="register-form" th:action="@{/signup}" method="post">
+        <form id="register-form">
           <div class="form-group">
             <label for="username">Tên đăng nhập <span class="required">*</span></label>
             <input type="text" name="username" id="username" class="form-control" data-testid="register-username" required>
-            <p class="error text-danger" th:if="${baoloi}" data-testid="register-error-message" th:text="${baoloi}"></p>
+            <p class="error text-danger" id="register-error-msg" data-testid="register-error-message"></p>
           </div>
 
           <div class="form-group">
             <label for="password">Mật khẩu<span class="required">*</span></label>
             <input type="password" name="password" id="password" class="form-control" data-testid="register-password" onkeyup="checkPass()"
-                   required>
+                   required >
             <p id="password-msg" class="text-danger" data-testid="register-pass-warning"></p>
           </div>
 
@@ -63,16 +63,9 @@
             <input type="tel" name="phone" id="tel" class="form-control" data-testid="register-phone" required>
           </div>
           <div class="form-group-button-login" style="text-align: center">
-            <button type="submit" class="form-submit-sign-in" data-testid="register-submit-btn">Đăng ký</button>
+            <button disabled type="submit" class="form-submit-sign-in" data-testid="register-submit-btn" >Đăng ký</button>
           </div>
         </form>
-      </div>
-    </div>
-  </div>
-  <div class="footer-login">
-    <div class="footer-login-panel">
-      <div class="footer-copyright">
-        <p>&copy; 2024 BookStore | Designed by <span>Team TDD</span></p>
       </div>
     </div>
   </div>
@@ -80,9 +73,13 @@
 
 <script>
   document.getElementById("register-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+
     let birthdateInput = document.getElementById("birthdate").value;
     let birthdate = new Date(birthdateInput);
     let today = new Date();
+    let phone = document.getElementById("tel").value;
+    let email = document.getElementById("email").value;
 
     // Tính tuổi
     let age = today.getFullYear() - birthdate.getFullYear();
@@ -93,14 +90,70 @@
 
     if (birthdate >= today) {
       alert("Ngày sinh không được là ngày trong tương lai!");
-      event.preventDefault(); // Ngăn form gửi đi
       return;
     }
 
     if (age < 18) {
       alert("Bạn phải ít nhất 18 tuổi để đăng ký!");
-      event.preventDefault();
+      return;
     }
+
+    if ( phone.length < 10 || phone.length > 15 || !/^\d+$/.test(phone)) {
+      alert("Số điện thoại không hợp lệ! Vui lòng nhập số điện thoại từ 10 đến 15 chữ số.");
+      return;
+    }
+
+    if ( email.length > 50 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      alert("Email không hợp lệ! Vui lòng nhập email đúng định dạng và không quá 50 ký tự.");
+      return;
+    }
+
+    // Clear old errors
+    const errorMsgEl = document.getElementById("register-error-msg");
+    if (errorMsgEl) errorMsgEl.textContent = "";
+
+    const payload = {
+      username: document.getElementById("username").value,
+      password: document.getElementById("password").value,
+      email: email,
+      gender: document.getElementById("gender").value,
+      birthdate: birthdateInput,
+      phone: phone
+    };
+
+    fetch("/api/auth/signup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    })
+    .then(response => {
+      return response.json().then(data => ({ status: response.status, body: data }));
+    })
+    .then(res => {
+      if (res.status === 200 || res.status === 201) {
+        alert(res.body.message);
+        window.location.href = res.body.redirectUrl || "/login";
+      } else {
+        if (errorMsgEl) {
+          errorMsgEl.textContent = res.body.message || "Đăng ký thất bại!";
+        } else {
+          alert(res.body.message || "Đăng ký thất bại!");
+        }
+        if (res.body.errorField) {
+          const field = document.getElementById(res.body.errorField);
+          if (field) {
+            field.focus();
+            field.classList.add("is-invalid");
+          }
+        }
+      }
+    })
+    .catch(error => {
+      console.error("Error during signup:", error);
+      alert("Lỗi kết nối máy chủ!");
+    });
   });
 </script>
 
@@ -109,13 +162,16 @@
     const password = document.getElementById("password").value;
     const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
     const message = document.getElementById("password-msg");
+    const submitBtn = document.querySelector("[data-testid='register-submit-btn']");
 
     if (!passwordRegex.test(password)) {
       message.textContent = "Mật khẩu phải có ít nhất 6 ký tự, bao gồm cả chữ cái và số!";
       message.style.color = "red";
+      submitBtn.disabled = true;
     } else {
       message.textContent = "Mật khẩu hợp lệ!";
       message.style.color = "green";
+      submitBtn.disabled = false;
     }
   }
 </script>

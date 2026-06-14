@@ -41,8 +41,8 @@
                                 </div>
                             </div>
 
-                            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-                            <div th:if="${baoloi}" class="alert alert-danger" th:text="${baoloi}"></div>
+                            <div th:if="${successMessage}" class="alert alert-success" data-testid="profile-success-message" th:text="${successMessage}"></div>
+                            <div th:if="${baoloi}" class="alert alert-danger" data-testid="profile-error-message" th:text="${baoloi}"></div>
 
                             <form th:action="@{/profile}" method="post" enctype="multipart/form-data">
 
@@ -59,9 +59,10 @@
                                                 </td>
                                                 <td class="table__row-input">
                                                     <div class="table__row-input__text">
-                                                        <input class="table__row-input__text-name"
+                                                        <input readonly class="table__row-input__text-name"
                                                                name="username"
-                                                               th:value="${session.userSession.username}">
+                                                               th:value="${session.userSession.username}"
+                                                               data-testid="profile-username">
                                                     </div>
                                                 </td>
                                             </tr>
@@ -75,7 +76,8 @@
                                                     <div class="table__row-input__text">
                                                         <input class="table__row-input__text-name"
                                                                name="email"
-                                                               th:value="${session.userSession.email}">
+                                                               th:value="${session.userSession.email}"
+                                                               data-testid="profile-email">
                                                     </div>
                                                 </td>
                                             </tr>
@@ -89,7 +91,8 @@
                                                     <div class="table__row-input__text">
                                                         <input class="table__row-input__text-name"
                                                                name="phone"
-                                                               th:value="${session.userSession.phone}">
+                                                               th:value="${session.userSession.phone}"
+                                                               data-testid="profile-phone">
                                                     </div>
                                                 </td>
                                             </tr>
@@ -105,6 +108,7 @@
                                                             <select class="form-select"
                                                                     id="gender"
                                                                     name="gender"
+                                                                    data-testid="profile-gender"
                                                                     required>
 
                                                                 <option value="male"
@@ -137,7 +141,8 @@
                                                     <div class="table__row-input__text">
                                                         <input class="table__row-input__text-name"
                                                                name="birthdate"
-                                                               th:value="${session.userSession.dob}">
+                                                               th:value="${session.userSession.dob}"
+                                                               data-testid="profile-birthdate">
                                                     </div>
                                                 </td>
                                             </tr>
@@ -148,7 +153,8 @@
                                                 <td class="table__row-input" id="upload-image">
                                                     <button id="save--btn"
                                                             type="submit"
-                                                            class="btn btn-solid-primary btn--m btn--inline">
+                                                            class="btn btn-solid-primary btn--m btn--inline"
+                                                            data-testid="profile-save-btn">
                                                         Lưu
                                                     </button>
                                                 </td>
@@ -174,7 +180,8 @@
                                                    name="imageFile"
                                                    accept=".jpg,.jpeg,.png"
                                                    class="right-main-content-upload-header-focus-input"
-                                                   id="fileInput">
+                                                   id="fileInput"
+                                                   data-testid="profile-avatar-upload">
 
                                             <label for="fileInput"
                                                    class="btn btn-light btn--m btn--inline">
@@ -238,113 +245,56 @@
 <script>
     document.getElementById("fileInput").addEventListener("change", function (event) {
         const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
+        if (!file) return;
+        const MAX_SIZE = 3 * 1024 * 1024;
 
-            // Đọc file và gán vào phần hiển thị
-            reader.onload = function (e) {
-                const previewImage = document.getElementById("previewImage");
-                previewImage.src = e.target.result;
-            };
-
-            reader.readAsDataURL(file);
+        // kiểm tra dung lượng
+        if (file.size > MAX_SIZE) {
+            alert("Ảnh phải nhỏ hơn 3MB");
+            event.target.value = "";
+            document.getElementById("previewImage").src = "";
+            return;
         }
+        const allowedTypes = ["image/jpeg", "image/png"];
+        if (!allowedTypes.includes(file.type)) {
+            alert("Chỉ chấp nhận file JPG hoặc PNG");
+            event.target.value = "";
+            return;
+        }
+
+        // preview ảnh
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            document.getElementById("previewImage").src = e.target.result;
+        };
+        reader.readAsDataURL(file);
     });
 </script>
 
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const editButtons = document.querySelectorAll('.table__row-input__text-button');
-        const saveButton = document.getElementById('save--btn');
+    document.querySelector('form').addEventListener('submit', function (e) {
+        e.preventDefault();
 
-        // Xử lý khi nhấn nút "Thay Đổi"
-        editButtons.forEach(button => {
-            button.addEventListener('click', function () {
-                const parent = this.closest('.table__row-input__text');
-                const textName = parent.querySelector('.table__row-input__text-name');
+        const formData = new FormData(this);
 
-                if (textName) {
-                    const currentValue = textName.textContent.trim();
-                    const inputField = document.createElement('input');
-                    inputField.className = 'table__row-input__field-text';
+        fetch('/upload-image', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.text())
+            .then(imageUrl => {
+                alert('Cập nhật thành công');
 
-                    // Đặt loại input dựa vào ID của nút
-                    if (this.id === 'edit-email') {
-                        inputField.type = 'email';
-                        inputField.placeholder = 'Nhập email mới';
-                    } else if (this.id === 'edit-phone') {
-                        inputField.type = 'tel';
-                        inputField.placeholder = 'Nhập số điện thoại mới';
-                        inputField.pattern = '[0-9]{10,12}';
-                    } else if (this.id === 'edit-birthday') {
-                        inputField.type = 'date';
-                        inputField.placeholder = 'Chọn ngày sinh';
-                    } else {
-                        inputField.type = 'text'; // Mặc định cho các trường khác
-                        inputField.placeholder = 'Nhập thông tin mới';
-                    }
+                // cập nhật avatar preview
+                document.getElementById('previewImage').src = imageUrl;
 
-                    inputField.value = currentValue;
-                    parent.replaceChild(inputField, textName);
-
-                    // Đổi nút từ "Thay Đổi" thành "Lưu"
-                    this.textContent = 'Lưu';
-                    this.classList.add('save-mode'); // Thêm class để phân biệt
-                    this.addEventListener('click', saveEdit, {once: true});
-                }
+                // reload nếu muốn
+                location.reload();
+            })
+            .catch(error => {
+                console.error(error);
+                alert('Upload thất bại');
             });
-        });
-
-        // Hàm xử lý lưu thông tin
-        function saveEdit(event) {
-            const button = event.target;
-            const parent = button.closest('.table__row-input__text');
-            const inputField = parent.querySelector('.table__row-input__field-text');
-
-            if (inputField) {
-                // Kiểm tra tính hợp lệ
-                if (!inputField.checkValidity()) {
-                    alert(`Vui lòng nhập thông tin hợp lệ cho trường: ${inputField.placeholder}`);
-                    return; // Ngừng lưu nếu không hợp lệ
-                }
-
-                const newValue = inputField.value.trim();
-                const textName = document.createElement('div');
-                textName.textContent = newValue || 'Chưa nhập'; // Giá trị mặc định nếu bỏ trống
-                textName.className = 'table__row-input__text-name';
-                parent.replaceChild(textName, inputField);
-
-                // Đổi nút về "Thay Đổi"
-                button.textContent = 'Thay Đổi';
-                button.classList.remove('save-mode');
-            }
-        }
-
-        // Xử lý khi nhấn nút "Lưu" tổng thể
-        saveButton.addEventListener('click', function () {
-            const inputFields = document.querySelectorAll('.table__row-input__field-text');
-            let isValid = true;
-
-            inputFields.forEach(input => {
-                if (!input.checkValidity()) {
-                    alert(`Vui lòng nhập thông tin hợp lệ cho trường: ${input.placeholder}`);
-                    isValid = false;
-                }
-            });
-
-            if (!isValid) return; // Ngừng lưu nếu có lỗi
-
-            inputFields.forEach(input => {
-                const newValue = input.value.trim();
-                const textName = document.createElement('div');
-                textName.textContent = newValue || 'Chưa nhập';
-                textName.className = 'table__row-input__text-name';
-                const parent = input.closest('.table__row-input__text');
-                parent.replaceChild(textName, input);
-            });
-
-            alert("Thông tin đã được lưu!");
-        });
     });
 </script>
 

@@ -1,27 +1,101 @@
 package vn.edu.hcmuaf.fit.bookstore.integration.vnpay;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Properties;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.*;
 
 public class VNPayUtil {
-    private static final Properties properties = new Properties();
+    private VNPayUtil() {
+    }
 
-    static {
-        try (InputStream input = VNPayConfig.class.getClassLoader().getResourceAsStream("db.properties")) {
-            if (input == null) {
-                System.out.println("Sorry, unable to find db.config");
+    public static String md5(String message) {
+        return hash(message, "MD5");
+    }
 
+    public static String sha256(String message) {
+        return hash(message, "SHA-256");
+    }
 
+    private static String hash(String message, String algorithm) {
+        try {
+            MessageDigest md = MessageDigest.getInstance(algorithm);
+            byte[] digest =
+                    md.digest(message.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b));
             }
-            // Load các thuộc tính từ file config.properties
-            properties.load(input);
-        } catch (IOException ex) {
-            ex.printStackTrace();
+            return sb.toString();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 
-    public static final String TMNCODE = properties.getProperty("vnp_TmnCode");
-    public static final String HASH_SECRET = properties.getProperty("vnp_HashSecret");
-    public static final String VNP_URL = properties.getProperty("vnp_Url");
-    public static final String RETURN_URL = properties.getProperty("vnp_ReturnUrl");}
+    public static String hmacSHA512(
+            final String key,
+            final String data) {
+        try {
+            Mac hmac512 = Mac.getInstance("HmacSHA512");
+            SecretKeySpec secretKey =
+                    new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
+            hmac512.init(secretKey);
+            byte[] hash = hmac512.doFinal(data.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : hash) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static String hashAllFields(Map<String, String> fields) {
+        List<String> fieldNames = new ArrayList<>(fields.keySet());
+        Collections.sort(fieldNames);
+        StringBuilder hashData = new StringBuilder();
+        for (String fieldName : fieldNames) {
+            String fieldValue = fields.get(fieldName);
+            if (fieldValue != null && !fieldValue.isEmpty()) {
+                if (hashData.length() > 0) {
+                    hashData.append("&");
+                }
+                hashData.append(fieldName)
+                        .append("=")
+                        .append(fieldValue);
+            }
+        }
+        return hmacSHA512(
+                VNPayConfig.getHashSecret(),
+                hashData.toString()
+        );
+    }
+
+    public static String getIpAddress(HttpServletRequest request) {
+        String ipAddress =request.getHeader("X-FORWARDED-FOR");
+        if (ipAddress == null || ipAddress.isBlank()) {
+            ipAddress = request.getRemoteAddr();
+        }
+        return ipAddress;
+    }
+
+    public static String getRandomNumber(int len) {
+        Random random = new Random();
+        String digits = "0123456789";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < len; i++) {
+            sb.append(
+                    digits.charAt(
+                            random.nextInt(digits.length())
+                    )
+            );
+        }
+        return sb.toString();
+    }
+}
+

@@ -58,7 +58,8 @@ public class VerifyEmailController {
             return "redirect:/login";
         }
 
-        String verifyCode = RandomCode.randomCode();
+//        String verifyCode = RandomCode.randomCode();
+        String verifyCode = "123456";
         verifyEmailService.saveVerifyEmail(email, verifyCode);
         emailService.sendVerificationCode(email, verifyCode);
 

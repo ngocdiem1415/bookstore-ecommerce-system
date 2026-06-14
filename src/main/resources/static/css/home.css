@@ -96,7 +96,7 @@ body {
     text-align: center;
 }
 
-.sale2 .old-price {
+.sale .old-price {
     display: block;
     font-size: 1rem;
     color: #999;
@@ -104,7 +104,7 @@ body {
     margin-bottom: 5px;
 }
 
-.sale2 .new-price {
+.sale .new-price {
     display: block; /* Đặt giá mới dưới */
     font-size: 1.2rem; /* Kích thước chữ lớn hơn một chút */
     color: #f07c29; /* Màu sắc nổi bật cho giá mới */
@@ -114,6 +114,11 @@ body {
 
 .new-sale {
     color: #f07c29;
+}
+
+.old-sale {
+    color: #999;
+    text-decoration: line-through;
 }
 
 /*----------------------------------------*/
@@ -279,16 +284,6 @@ body {
     font-family: "Open Sans", sans-serif;
     text-decoration: none;
     max-width: 200px;
-}
-
-
-.product-price ul li {
-    display: inline-block;
-    color: #f07c29;
-    font-size: 20px;
-    font-weight: 600;
-    font-family: "Open Sans", sans-serif;
-    font-style: italic;
 }
 
 .product-link {

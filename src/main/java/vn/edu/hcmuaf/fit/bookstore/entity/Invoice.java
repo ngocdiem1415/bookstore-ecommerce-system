@@ -27,8 +27,21 @@ public class Invoice {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
     private BigDecimal shippingFee;
+    private LocalDateTime completionDate;
 
     @OneToMany(mappedBy = "invoice", fetch = FetchType.LAZY)
     private List<InvoiceDetail> invoiceDetails;
+
+    @OneToOne(mappedBy = "invoice", fetch = FetchType.LAZY)
+    private Payment payment;
+
+//    @Transient
+//    public BigDecimal getTotalAmount() {
+//        if (invoiceDetails == null) return BigDecimal.ZERO;
+//        return invoiceDetails.stream()
+//                .map(d -> d.getUnitPrice().multiply(BigDecimal.valueOf(d.getQuantity())))
+//                .reduce(BigDecimal.ZERO, BigDecimal::add)
+//                .add(shippingFee != null ? shippingFee : BigDecimal.ZERO);
+//    }
 
 }

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Quản lí khuyến mãi - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css"/>
+
+    <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
+</head>
+<body>
+<div th:replace="~{admin/layout/sidebar :: sidebar('discounts')}"></div>
+<div th:replace="~{admin/layout/header :: header('Quản lí khuyến mãi')}"></div>
+<section class="section">
+    <div class="container-fluid mb-5">
+        <div class="title-wrapper pt-3">
+            <ol class="breadcrumb mx-4">
+                <li class="breadcrumb-item">
+                    <a th:href="@{/admin/dashboard}" class="text-dec" style="color:gray">Dashboard</a>
+                    <span style="color:gray"> / </span>
+                    <a class="text-dec" style="color:#f07c29">Quản lí khuyến mãi</a>
+                </li>
+            </ol>
+        </div>
+        <div th:if="${successMsg}" class="alert alert-success mx-4" th:text="${successMsg}"></div>
+        <div class="container-fluid">
+            <div class="content-main d-flex justify-content-center">
+                <table class="main-listUser-table table table-bordered w-100">
+                    <thead><tr><th>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="my-3"><h3 data-testid="admin-discount-title">Quản lí khuyến mãi</h3></div>
+                            <button class="btn btn-green my-4 border rounded" data-bs-toggle="modal" data-bs-target="#discountModal" data-testid="admin-add-discount-btn">
+                                <i class="fa-solid fa-plus"></i> Thêm khuyến mãi
+                            </button>
+                        </div>
+                    </th></tr></thead>
+                    <tbody><tr><td>
+                        <table class="table" id="discountTable" data-testid="admin-discount-table">
+                            <thead><tr>
+                                <th>ID</th><th>Tên CTKM</th><th>Giảm giá</th>
+                                <th>Ngày bắt đầu</th><th>Ngày kết thúc</th><th>Trạng thái</th><th>Hoạt động</th>
+                            </tr></thead>
+                            <tbody style="font-weight:lighter">
+                            <tr th:each="promo : ${discounts}" th:data-testid="|admin-discount-row-${promo.promotionId}|">
+                                <td th:text="${promo.promotionId}" data-testid="admin-discount-id">1</td>
+                                <td th:text="${promo.promotionName}" data-testid="admin-discount-name">Tên CTKM</td>
+                                <td th:text="${promo.discountValue != null ? promo.discountValue + '%' : ''}" data-testid="admin-discount-value">0%</td>
+                                <td th:text="${promo.startDate != null ? #temporals.format(promo.startDate,'dd/MM/yyyy') : ''}" data-testid="admin-discount-start">-</td>
+                                <td th:text="${promo.endDate   != null ? #temporals.format(promo.endDate,  'dd/MM/yyyy') : ''}" data-testid="admin-discount-end">-</td>
+                                <td data-testid="admin-discount-status">
+                                    <span th:if="${promo.active}" class="badge-active">Hoạt động</span>
+                                    <span th:unless="${promo.active}" class="badge-inactive">Hết hạn</span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-edit m-0 p-0 me-1 btn-edit-discount"
+                                            th:data-id="${promo.promotionId}"
+                                            th:data-name="${promo.promotionName}"
+                                            th:data-value="${promo.discountValue}"
+                                            th:data-testid="|admin-edit-discount-${promo.promotionId}-btn|">
+                                        <i class="fa-regular fa-pen-to-square fa-lg mx-2" style="color:#236844"></i>
+                                    </button>
+                                    <button class="btn m-0 p-0 btn-delete-discount"
+                                            th:data-id="${promo.promotionId}" th:data-name="${promo.promotionName}"
+                                            th:data-testid="|admin-delete-discount-${promo.promotionId}-btn|">
+                                        <i class="fa-regular fa-trash-can fa-lg mx-2" style="color:#ef5f5f"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${discounts == null or #lists.isEmpty(discounts)}">
+                                <td colspan="7" class="text-center text-muted">Chưa có khuyến mãi nào</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Thêm/Sửa -->
+    <div class="modal fade" id="discountModal" tabindex="-1" aria-hidden="true" data-testid="admin-discount-modal">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="discModalTitle">Thêm CTKM</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="disId" data-testid="admin-discount-modal-id"/>
+                <div class="mb-3"><label class="form-label fw-bold">Tên khuyến mãi</label>
+                    <input type="text" id="disName" class="form-control" data-testid="admin-discount-name-input"/></div>
+                <div class="mb-3"><label class="form-label fw-bold">Giá trị giảm (%)</label>
+                    <input type="number" id="disValue" class="form-control" min="0" max="100" data-testid="admin-discount-value-input"/></div>
+                <div class="mb-3"><label class="form-label fw-bold">Ngày bắt đầu</label>
+                    <input type="date" id="disFrom" class="form-control" data-testid="admin-discount-start-input"/></div>
+                <div class="mb-3"><label class="form-label fw-bold">Ngày kết thúc</label>
+                    <input type="date" id="disTo" class="form-control" data-testid="admin-discount-end-input"/></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-green" id="saveDiscountBtn" data-testid="admin-save-discount-btn">Lưu</button>
+            </div>
+        </div></div>
+    </div>
+    <!-- Modal xóa -->
+    <div class="modal fade" id="deleteDiscountModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Xóa khuyến mãi</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">Xóa <strong id="deleteDiscountName"></strong>? Không thể hoàn tác.</div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-danger" id="confirmDeleteDiscountBtn">Xóa</button>
+            </div>
+        </div></div>
+    </div>
+    <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden" role="alert"></div>
+</section>
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+<script>
+    $('#discountTable').DataTable({ language:{search:"Tìm kiếm",lengthMenu:"Hiển thị _MENU_ dòng",info:"_START_-_END_ / _TOTAL_",zeroRecords:"Không tìm thấy",emptyTable:"Không có dữ liệu",infoFiltered:""}, columnDefs:[{"className":"text-center","targets":"_all"}] });
+    const discModal=new bootstrap.Modal(document.getElementById('discountModal'));
+    const delModal =new bootstrap.Modal(document.getElementById('deleteDiscountModal'));
+    let editDisId=null, delDisId=null;
+    document.getElementById('discountModal').addEventListener('hidden.bs.modal',()=>{ editDisId=null; document.getElementById('discModalTitle').textContent='Thêm CTKM'; ['disId','disName','disValue','disFrom','disTo'].forEach(id=>document.getElementById(id).value=''); });
+    document.querySelectorAll('.btn-edit').forEach(btn=>btn.addEventListener('click',function(){
+        editDisId=this.dataset.id;
+        document.getElementById('discModalTitle').textContent='Sửa CTKM';
+        document.getElementById('disId').value=this.dataset.id;
+        document.getElementById('disName').value=this.dataset.name;
+        document.getElementById('disValue').value=this.dataset.value;
+        discModal.show();
+    }));
+    document.getElementById('saveDiscountBtn').addEventListener('click',function(){
+        const name=document.getElementById('disName').value.trim();
+        if(!name){alert('Nhập tên CTKM!');return;}
+        const url=editDisId?`/api/admin/discounts/${editDisId}`:'/api/admin/discounts';
+        const method=editDisId?'PUT':'POST';
+        fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({promotionName:name,discountValue:document.getElementById('disValue').value,startDate:document.getElementById('disFrom').value,endDate:document.getElementById('disTo').value})})
+        .then(res=>{discModal.hide();if(res.ok){showNoti(editDisId?'Đã cập nhật!':'Đã thêm!','success');setTimeout(()=>location.reload(),1200);}else showNoti('Thất bại!','danger');});
+    });
+    document.querySelectorAll('.btn-delete-discount').forEach(btn=>btn.addEventListener('click',function(){delDisId=this.dataset.id;document.getElementById('deleteDiscountName').textContent=this.dataset.name;delModal.show();}));
+    document.getElementById('confirmDeleteDiscountBtn').addEventListener('click',function(){
+        fetch(`/api/admin/discounts/${delDisId}`,{method:'DELETE'}).then(res=>{delModal.hide();if(res.ok){showNoti('Đã xóa!','success');setTimeout(()=>location.reload(),1200);}else showNoti('Xóa thất bại!','danger');});
+    });
+    function showNoti(msg,type){const el=document.getElementById('notification');el.textContent=msg;el.className=`alert alert-${type} text-center position-fixed top-50 start-50 translate-middle show`;setTimeout(()=>el.classList.add('hidden'),2500);}
+</script>
+</body>
+</html>

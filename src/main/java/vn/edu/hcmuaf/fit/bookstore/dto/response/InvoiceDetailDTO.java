@@ -19,4 +19,5 @@ public class InvoiceDetailDTO {
     private Integer quantity;
     private BigDecimal unitPrice;
     private String thumbnail;
+    private String sourceImg;
 }

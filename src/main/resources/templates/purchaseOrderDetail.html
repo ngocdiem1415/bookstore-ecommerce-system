@@ -1,119 +1,153 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Order Detail</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
-
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
     <link rel="stylesheet" th:href="@{/css/purchaseOrderDetail.css}">
     <link rel="stylesheet" th:href="@{/css/purchaseOrder.css}">
     <link rel="stylesheet" th:href="@{/css/header.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 </head>
+
 <body>
 <div th:replace="~{layout/header :: header}"></div>
-
 <div class="content-profile" xmlns:th="http://www.thymeleaf.org">
     <div class="container-profile-content">
         <div class="container-profile container-profile-content-inner">
             <div th:replace="~{fragments/content-left-profile :: profile-bar}"></div>
-
             <div class="container-profile-content-inner__right">
                 <div style="display: contents">
                     <div class="container-product-content-inner__right-inner">
                         <main class="container-product-content-inner__right-inner-container">
                             <section>
-                                <div class="container-product-content-inner__right-inner-container__header">
-                                    <a th:href="@{/invoice}" class="right-inner-container__header__back">
-                                        <i class="fa-solid fa-chevron-left"></i>
-                                        <span>Trở lại</span>
-                                    </a>
-                                    <div class="right-inner-container__header__title">
-                                        <span class="right-inner-container__header__title-complete" th:text="${invoice.status}">Trạng thái</span>
-                                    </div>
+                                <div class="container-product-content-inner__right-inner-container__header"><a
+                                        th:href="@{/invoice}" class="right-inner-container__header__back"> <i
+                                        class="fa-solid fa-chevron-left"></i> <span
+                                        data-testid="order-detail-back-btn">Trở lại</span>
+                                </a>
+                                    <div class="right-inner-container__header__title"><span
+                                            class="right-inner-container__header__title-complete"
+                                            th:text="${invoice.status}" data-testid="order-detail-status">Trạng
+                                                thái</span></div>
                                 </div>
                             </section>
-
                             <section>
                                 <div class="container-product-content-inner__right-inner-container--process">
                                     <div class="right-inner-container--process__step">
-                                        <div class="right-inner-container--process__step-finish" aria-label="Đơn hàng đã đặt" tabindex="0">
-                                            <div class="right-inner-container--process__step-finish-icon">
-                                                <i class="fa-solid fa-list"></i>
+                                        <div th:classappend="${invoice.status == 'Cancelled'} ? 'step-cancelled' : ''"
+                                             class="right-inner-container--process__step-finish"
+                                             aria-label="Đơn hàng đã đặt" tabindex="0">
+                                            <div class="right-inner-container--process__step-finish-icon"><i
+                                                    class="fa-solid fa-list"></i></div>
+                                            <div class="right-inner-container--process__step-finish-text">Đơn hàng
+                                                đã
+                                                đặt
                                             </div>
-                                            <div class="right-inner-container--process__step-finish-text">Đơn hàng đã đặt</div>
-                                            <div class="right-inner-container--process__step-finish-date" th:text="${#temporals.format(invoice.orderDate, 'dd-MM-yyyy HH:mm')}">
+                                            <div class="right-inner-container--process__step-finish-date"
+                                                 th:text="${#temporals.format(invoice.orderDate, 'dd-MM-yyyy HH:mm')}">
                                                 01-01-2026
                                             </div>
                                         </div>
-
-                                        <div class="right-inner-container--process__step-finish" aria-label="Thanh toán đơn hàng" tabindex="0">
-                                            <div class="right-inner-container--process__step-finish-icon">
-                                                <i class="fa-regular fa-money-bill-1"></i>
-                                            </div>
+                                        <div class="right-inner-container--process__step-finish"
+                                             th:classappend="${invoice.status == 'Completed'? '': (invoice.status == 'Cancelled' ? 'step-cancelled' : 'step-pending')}"
+                                             aria-label="Thanh toán đơn hàng" tabindex="0">
+                                            <div class="right-inner-container--process__step-finish-icon"><i
+                                                    class="fa-regular fa-money-bill-1"></i></div>
                                             <div class="right-inner-container--process__step-finish-text">
-                                                <th:block th:switch="${invoice.payment.paymentStatus}">
-                                                    <span th:case="'Pending'">Đơn hàng chưa thanh toán</span>
-                                                    <span th:case="'Completed'">Đơn hàng đã thanh toán</span>
-                                                    <span th:case="'Failed'">Thanh toán thất bại</span>
-                                                    <span th:case="'Refunded'">Đã hoàn tiền</span>
-                                                    <span th:case="*">Trạng thái khác</span>
+                                                <th:block
+                                                        th:switch="${invoice.payment != null ? invoice.payment.paymentStatus : 'Pending'}">
+                                                    <span th:case="'Pending'">Đơn hàng chưa thanh toán</span> <span
+                                                        th:case="'Completed'">Đơn hàng đã thanh toán</span> <span
+                                                        th:case="'Failed'">Thanh toán thất bại</span> <span
+                                                        th:case="'Refunded'">Đã hoàn tiền</span> <span
+                                                        th:case="*">Trạng thái khác</span>
                                                 </th:block>
-                                                <span th:text="${#numbers.formatDecimal(invoice.payment.amount, 0, 'COMMA', 0, 'POINT')}">0</span>
+                                                <span
+                                                        th:text="${#numbers.formatDecimal(invoice.paymentAmount, 0, 'COMMA', 0, 'POINT')}">0</span>
                                             </div>
-                                            <div class="right-inner-container--process__step-finish-date">
-                                                <span th:if="${invoice.payment.paymentStatus != 'Pending'}"
-                                                      th:text="${#temporals.format(invoice.payment.paymentDate, 'dd-MM-yyyy HH:mm')}"></span>
-                                            </div>
-                                        </div>
-
-                                        <div class="right-inner-container--process__step-finish" aria-label="Đã giao cho ĐVVC" tabindex="0">
-                                            <div class="right-inner-container--process__step-finish-icon">
-                                                <i class="fa-solid fa-truck-fast"></i>
-                                            </div>
-                                            <div class="right-inner-container--process__step-finish-text">
-                                                <span th:if="${invoice.status == 'Shipping'}">Đơn hàng đang được vận chuyển</span>
-                                                <span th:if="${invoice.status == 'Completed'}">Đã giao hàng thành công</span>
-                                                <span th:if="${invoice.status != 'Shipping' && invoice.status != 'Completed'}">Đơn hàng chưa được vận chuyển</span>
+                                            <div class="right-inner-container--process__step-finish-date"><span
+                                                    th:if="${invoice.payment != null && invoice.payment.paymentStatus != 'Pending'}"
+                                                    th:text="${#temporals.format(invoice.payment.paymentDate, 'dd-MM-yyyy HH:mm')}"></span>
                                             </div>
                                         </div>
-
-                                        <div class="right-inner-container--process__step-finish" aria-label="Đã nhận được hàng" tabindex="0">
-                                            <div class="right-inner-container--process__step-finish-icon">
-                                                <i class="fa-solid fa-list-check"></i>
-                                            </div>
-                                            <div class="right-inner-container--process__step-finish-text">
-                                                <span th:if="${invoice.status == 'Completed'}">Đơn hàng đã hoàn thành</span>
-                                                <span th:if="${invoice.status == 'Cancelled'}">Đơn hàng đã hủy</span>
-                                                <span th:unless="${invoice.status == 'Completed' || invoice.status == 'Cancelled'}">Đơn hàng chưa hoàn thành</span>
-                                            </div>
-                                            <div class="right-inner-container--process__step-finish-date">
-                                                <span th:if="${invoice.status == 'Completed'}"
-                                                      th:text="${#temporals.format(invoice.completionDate, 'dd-MM-yyyy HH:mm')}"></span>
+                                        <div class="right-inner-container--process__step-finish"
+                                             th:classappend="${invoice.payment != null && invoice.payment.paymentStatus == 'Completed'? '' : 'step-pending'}"
+                                             aria-label="Đã giao cho ĐVVC" tabindex="0">
+                                            <div class="right-inner-container--process__step-finish-icon"><i
+                                                    class="fa-solid fa-truck-fast"></i></div>
+                                            <div class="right-inner-container--process__step-finish-text"><span
+                                                    th:if="${invoice.status == 'Shipping'}">Đơn hàng đang được vận
+                                                        chuyển</span>
+                                                <span th:if="${invoice.status == 'Completed'}">Đã giao hàng thành
+                                                        công</span>
+                                                <span
+                                                        th:if="${invoice.status != 'Shipping' && invoice.status != 'Completed'}">Đơn
+                                                        hàng chưa được vận chuyển</span>
                                             </div>
                                         </div>
-
+                                        <div th:classappend="${invoice.status == 'Completed'} ? '' : (${invoice.status == 'Cancelled'} ? 'step-cancelled' : 'step-pending')"
+                                             class="right-inner-container--process__step-finish"
+                                             aria-label="Đã nhận được hàng" tabindex="0">
+                                            <div class="right-inner-container--process__step-finish-icon"><i
+                                                    class="fa-solid fa-list-check"></i></div>
+                                            <div class="right-inner-container--process__step-finish-text"><span
+                                                    th:if="${invoice.status == 'Completed'}">Đơn hàng đã hoàn
+                                                        thành</span>
+                                                <span th:if="${invoice.status == 'Cancelled'}">Đơn hàng đã
+                                                        hủy</span>
+                                                <span
+                                                        th:unless="${invoice.status == 'Completed' || invoice.status == 'Cancelled'}">Đơn
+                                                        hàng chưa hoàn thành</span>
+                                            </div>
+                                            <div class="right-inner-container--process__step-finish-date"><span
+                                                    th:if="${invoice.status == 'Completed'}"
+                                                    th:text="${#temporals.format(invoice.completionDate, 'dd-MM-yyyy HH:mm')}"></span>
+                                            </div>
+                                        </div>
                                         <div class="right-inner-container--process__step-line">
-                                            <div class="right-inner-container--process__step-line-background" style="background: rgb(224,224,224)"></div>
-                                            <div class="right-inner-container--process__step-line-foreground" style="width: calc(100% - 140px); background: rgb(45, 194, 88)"></div>
+                                            <div class="right-inner-container--process__step-line-background"
+                                                 style="background: rgb(224,224,224)"></div>
+                                            <div class="right-inner-container--process__step-line-foreground"
+                                                 th:style="${invoice.status == 'Completed'} ? 'width: calc(100% - 140px); background: rgb(45, 194, 88)' : (${invoice.status == 'Shipping'} ? 'width: calc(66.6% - 93px); background: rgb(45, 194, 88)' : (${invoice.payment != null && invoice.payment.paymentStatus == 'Completed'} ? 'width: calc(33.3% - 46px); background: rgb(45, 194, 88)' : 'width: 0px; background: rgb(45, 194, 88)'))">
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </section>
-
                             <section>
                                 <div>
                                     <div class="right-inner-container--content">
                                         <div class="right-inner-container--content-address" tabindex="0">
-                                            <div class="right-inner-container--content-address__title">Địa chỉ nhận hàng</div>
-                                            <div class="right-inner-container--content-address__name" th:text="${invoice.recipientName}">Tên người nhận</div>
-                                            <div class="right-inner-container--content-address__address">
-                                                <span th:text="${invoice.recipientPhone}">SĐT</span>
-                                                <br>
-                                                <span th:text="${invoice.address}">Địa chỉ chi tiết</span>
+                                            <div class="right-inner-container--content-address__title">Địa chỉ nhận
+                                                hàng
                                             </div>
+                                            <div class="right-inner-container--content-address__name"
+                                                 th:text="${invoice.recipientName}"
+                                                 data-testid="order-detail-recipient-name">Tên người nhận
+                                            </div>
+                                            <div class="right-inner-container--content-address__address"><span
+                                                    th:text="${invoice.recipientPhone}"
+                                                    data-testid="order-detail-recipient-phone">SĐT</span> <br> <span
+                                                    th:text="${invoice.address}"
+                                                    data-testid="order-detail-recipient-address">Địa chỉ chi
+                                                        tiết</span>
+                                            </div>
+                                        </div>
+                                        <div th:if="${invoice.status == 'Completed' && !invoice.hasReviews && invoice.reviewDeadline.isAfter(#temporals.createNow())}"
+                                             class="right-inner-container--content-vote"
+                                             style="align-self: center; margin-left: auto;">
+                                            <button class="stardust-button stardust-button--primary"
+                                                    style="background: #4B908E"
+                                                    th:attr="data-invoice-id=${invoice.invoiceId}"
+                                                    data-testid="order-review-btn">
+                                                Đánh giá
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -123,67 +157,98 @@
                                     </div>
                                 </div>
                             </section>
-
                             <section>
                                 <div>
                                     <div class="container-product-content-inner__right-inner-detail">
                                         <div>
-                                            <div th:if="${#lists.isEmpty(invoice.listInvoiceDetails)}">
-                                                <p>Không có sản phẩm nào trong đơn hàng này.</p>
+                                            <div th:if="${#lists.isEmpty(invoice.listInvoiceDetails)}"
+                                                 data-testid="order-detail-item-row">
+                                                <p>Không có sản phẩm nào trong đơn
+                                                    hàng này.</p>
                                             </div>
-                                            <div th:each="detail : ${invoice.listInvoiceDetails}" class="container-product-content-inner__right-inner-center-product__header__link">
-                                                <div class="content-inner__right-inner-infor">
-                                                    <img th:src="${detail.book.image.sourceImg}" th:alt="${detail.book.title}" class="content-inner__right-inner-infor-img">
+                                            <div th:each="detail : ${invoice.listInvoiceDetails}"
+                                                 data-testid="order-detail-item-row"
+                                                 class="container-product-content-inner__right-inner-center-product__header__link">
+                                                <div class="content-inner__right-inner-infor"><img
+                                                        th:src="${detail.sourceImg}" th:alt="${detail.bookTitle}"
+                                                        class="content-inner__right-inner-infor-img">
                                                     <div class="content-inner__right-inner-infor__text">
                                                         <div>
-                                                            <div class="content-inner__right-inner-infor__text-content">
-                                                                <span class="content-inner__right-inner-infor__text-content-name" th:text="${detail.book.title}">Tên sách</span>
+                                                            <div
+                                                                    class="content-inner__right-inner-infor__text-content">
+                                                                <a    th:href="@{/books/{id}(id=${detail.bookId})}" style="text-decoration: none; color: black"
+                                                                      data-testid="order-detail-item-title-link">
+                                                                    <span
+                                                                            class="content-inner__right-inner-infor__text-content-name"
+                                                                            th:text="${detail.bookTitle}"
+                                                                            data-testid="order-detail-item-title">Tên sách</span>
+                                                                </a>
                                                             </div>
                                                         </div>
                                                         <div>
-                                                            <div class="content-inner__right-inner-infor__text-content">
-                                                                <div class="content-inner__right-inner-infor__text-content-quanlity" th:text="'Số lượng: ' + ${detail.quantity}">
-                                                                    Số lượng: 0
+                                                            <div
+                                                                    class="content-inner__right-inner-infor__text-content">
+                                                                <div class="content-inner__right-inner-infor__text-content-quanlity"
+                                                                     th:text="'Số lượng: ' + ${detail.quantity}"
+                                                                     data-testid="order-detail-item-quantity"> Số
+                                                                    lượng:
+                                                                    0
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="content-inner__right-inner-infor__price">
-                                                    <span class="content-inner__right-inner-infor__price-text">
-                                                        [[${#numbers.formatDecimal(detail.unitPrice, 0, 'COMMA', 0, 'POINT')}]]
-                                                        <i class="fa-solid fa-dong-sign fa-xs"></i>
-                                                    </span>
-                                                </div>
+                                                <div class="content-inner__right-inner-infor__price"><span
+                                                        class="content-inner__right-inner-infor__price-text"
+                                                        data-testid="order-detail-item-price">
+                                                            [[${#numbers.formatDecimal(detail.unitPrice, 0, 'COMMA', 0,
+                                                            'POINT')}]] <i class="fa-solid fa-dong-sign fa-xs"></i>
+                                                        </span></div>
                                             </div>
                                         </div>
                                     </div>
-
                                     <div class="container-profile-content-inner__right-inner-total">
                                         <div class="container-profile-content-inner__right-inner-cost">
-                                            <div class="container-profile-content-inner__right-inner-cost__title"><span>Tổng tiền hàng</span></div>
+                                            <div class="container-profile-content-inner__right-inner-cost__title">
+                                                <span>Tổng tiền hàng</span>
+                                            </div>
                                             <div class="container-profile-content-inner__right-inner-cost__price">
-                                                <div th:text="${#numbers.formatDecimal(invoice.payment.amount - invoice.shippingFee, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                                                <div
+                                                        th:text="${#numbers.formatDecimal(invoice.getTotalItemAmount(), 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="container-profile-content-inner__right-inner-cost">
-                                            <div class="container-profile-content-inner__right-inner-cost__title"><span>Phí vận chuyển</span></div>
+                                            <div class="container-profile-content-inner__right-inner-cost__title">
+                                                <span>Phí vận chuyển</span>
+                                            </div>
                                             <div class="container-profile-content-inner__right-inner-cost__price">
-                                                <div th:text="${#numbers.formatDecimal(invoice.shippingFee, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                                                <div
+                                                        th:text="${#numbers.formatDecimal(invoice.shippingFee, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="container-profile-content-inner__right-inner-cost">
-                                            <div class="container-profile-content-inner__right-inner-cost__title"><span>Thành tiền</span></div>
-                                            <div class="container-profile-content-inner__right-inner-cost__price">
-                                                <div th:text="${#numbers.formatDecimal(invoice.payment.amount, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                                            <div class="container-profile-content-inner__right-inner-cost__title">
+                                                <span>Thành tiền</span>
+                                            </div>
+                                            <div class="container-profile-content-inner__right-inner-cost__price"
+                                                 data-testid="order-detail-summary-total-price">
+                                                <div
+                                                        th:text="${#numbers.formatDecimal(invoice.getTotalItemAmount() + invoice.shippingFee, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="container-profile-content-inner__right-inner-cost">
-                                            <div class="container-profile-content-inner__right-inner-cost__title"><span>Hình thức thanh toán</span></div>
-                                            <div class="container-profile-content-inner__right-inner-cost__price">
-                                                <th:block th:switch="${invoice.payment.paymentMethod}">
-                                                    <span th:case="1">Thanh toán khi nhận hàng</span>
-                                                    <span th:case="2">Chuyển khoản (VNPay/MoMo)</span>
+                                            <div class="container-profile-content-inner__right-inner-cost__title">
+                                                <span>Hình thức thanh toán</span>
+                                            </div>
+                                            <div class="container-profile-content-inner__right-inner-cost__price"
+                                                 data-testid="order-detail-summary-payment-method">
+                                                <th:block
+                                                        th:switch="${invoice.payment != null ? invoice.payment.paymentMethod : 1}">
+                                                    <span th:case="1">Thanh toán khi nhận hàng</span> <span
+                                                        th:case="2">Chuyển khoản (VNPay/MoMo)</span>
                                                     <span th:case="*">Khác</span>
                                                 </th:block>
                                             </div>
@@ -199,18 +264,17 @@
     </div>
 </div>
 <div th:replace="~{layout/footer :: footer}"></div>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const accountDropdownHeader = document.querySelector('.stardust-dropdown__item-header-menu');
-        const dropdownBody = document.querySelector('.stardust-dropdown__item-body');
-        const icon = document.querySelector('.stardust-dropdown__item-header-account-name i');
-
-        accountDropdownHeader.addEventListener('click', function (event) {
-            event.preventDefault(); // Ngăn chặn load lại trang
-            dropdownBody.classList.toggle('stardust-dropdown__item-body--open');
-            icon.classList.toggle('rotate-icon');
-        });
+<script> document.addEventListener('DOMContentLoaded', function () {
+    const accountDropdownHeader = document.querySelector('.stardust-dropdown__item-header-menu');
+    const dropdownBody = document.querySelector('.stardust-dropdown__item-body');
+    const icon = document.querySelector('.stardust-dropdown__item-header-account-name i');
+    accountDropdownHeader.addEventListener('click', function (event) {
+        event.preventDefault(); // Ngăn chặn load lại trang
+        dropdownBody.classList.toggle('stardust-dropdown__item-body&#45;&#45;open');
+        icon.classList.toggle('rotate-icon');
     });
+});
 </script>
 </body>
+
 </html>

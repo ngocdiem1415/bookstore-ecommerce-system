@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Quản lí nhà xuất bản - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css"/>
+
+    <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
+</head>
+<body>
+<div th:replace="~{admin/layout/sidebar :: sidebar('suppliers')}"></div>
+<div th:replace="~{admin/layout/header :: header('Quản lí nhà xuất bản')}"></div>
+<section class="section">
+    <div class="container-fluid mb-5">
+        <div class="title-wrapper pt-3">
+            <ol class="breadcrumb mx-4">
+                <li class="breadcrumb-item">
+                    <a th:href="@{/admin/dashboard}" class="text-dec" style="color:gray">Dashboard</a>
+                    <span style="color:gray"> / </span>
+                    <a class="text-dec" style="color:#f07c29">Quản lí nhà xuất bản</a>
+                </li>
+            </ol>
+        </div>
+        <div th:if="${successMsg}" class="alert alert-success mx-4" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}"   class="alert alert-danger  mx-4" th:text="${errorMsg}"></div>
+        <div class="container-fluid">
+            <div class="content-main d-flex justify-content-center">
+                <table class="main-listUser-table table table-bordered w-100">
+                    <thead><tr><th>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="my-3"><h3 data-testid="admin-supplier-title">Quản lí nhà xuất bản</h3></div>
+                            <button type="button" class="btn btn-green my-4 border rounded"
+                                    data-bs-toggle="modal" data-bs-target="#supplierModal" data-testid="admin-add-supplier-btn">
+                                <i class="fa-solid fa-plus"></i> Thêm nhà xuất bản
+                            </button>
+                        </div>
+                    </th></tr></thead>
+                    <tbody><tr><td>
+                        <table class="table" id="supplierTable" data-testid="admin-supplier-table">
+                            <thead><tr>
+                                <th>ID</th><th>Tên NXB</th><th>Địa chỉ</th><th>SĐT</th><th>Hoạt động</th>
+                            </tr></thead>
+                            <tbody style="font-weight:lighter">
+                            <tr th:each="sup : ${suppliers}" th:data-testid="|admin-supplier-row-${sup.getPId()}|">
+                                <td th:text="${sup. getPId()}" data-testid="admin-supplier-id">1</td>
+                                <td th:text="${sup.getPName()}" data-testid="admin-supplier-name">Tên NXB</td>
+                                <td th:text="${sup.getPAddress()}" data-testid="admin-supplier-address">Địa chỉ</td>
+                                <td th:text="${sup.getPPhone()}" data-testid="admin-supplier-phone">SĐT</td>
+                                <td>
+                                    <button class="btn btn-edit m-0 p-0 me-1 btn-edit-supplier"
+                                            th:data-id="${sup.getPId()}"
+                                            th:data-name="${sup.getPName()}"
+                                            th:data-phone="${sup.getPPhone()}"
+                                            th:data-address="${sup.getPAddress()}"
+                                            th:data-testid="|admin-edit-supplier-${sup.getPId()}-btn|">
+                                        <i class="fa-regular fa-pen-to-square fa-lg mx-2" style="color:#236844"></i>
+                                    </button>
+                                    <button class="btn m-0 p-0 btn-delete-supplier"
+                                            th:data-id="${sup.getPId()}"
+                                            th:data-name="${sup.getPName()}"
+                                            th:data-testid="|admin-delete-supplier-${sup.getPId()}-btn|">
+                                        <i class="fa-regular fa-trash-can fa-lg mx-2" style="color:#ef5f5f"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${suppliers == null or #lists.isEmpty(suppliers)}">
+                                <td colspan="5" class="text-center text-muted">Chưa có nhà xuất bản nào</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thêm/Sửa NXB -->
+    <div class="modal fade" id="supplierModal" tabindex="-1" aria-hidden="true" data-testid="admin-supplier-modal">
+        <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="supplierModalTitle">Thêm nhà xuất bản</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="suppId" data-testid="admin-supplier-modal-id"/>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tên nhà xuất bản <span class="text-danger">*</span></label>
+                    <input type="text" id="suppName" class="form-control" placeholder="Nhập tên nhà xuất bản"
+                           data-testid="admin-supplier-name-input"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Số điện thoại <span class="text-danger">*</span></label>
+                    <input type="text" id="suppPhone" class="form-control" placeholder="Nhập SĐT"
+                           data-testid="admin-supplier-phone-input"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Địa chỉ <span class="text-danger">*</span></label>
+                    <input type="text" id="suppAddress" class="form-control" placeholder="Nhập địa chỉ"
+                           data-testid="admin-supplier-address-input"/>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-green" id="saveSupplierBtn" data-testid="admin-save-supplier-btn">Lưu</button>
+            </div>
+        </div></div>
+    </div>
+
+    <!-- Modal xác nhận xóa -->
+    <div class="modal fade" id="deleteSupplierModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xóa nhà xuất bản</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">Xóa <strong id="deleteSupplierName"></strong>? Thao tác không thể hoàn tác.</div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-danger" id="confirmDeleteSupplierBtn">Xóa</button>
+            </div>
+        </div></div>
+    </div>
+
+    <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden" role="alert"></div>
+</section>
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+<script>
+    var table = $('#supplierTable').DataTable({
+        language: { search:"Tìm kiếm", lengthMenu:"Hiển thị _MENU_ dòng", info:"_START_-_END_ / _TOTAL_ NXB", zeroRecords:"Không tìm thấy", emptyTable:"Không có dữ liệu", infoFiltered:"" },
+        columnDefs: [{"className":"text-center","targets":"_all"}]
+    });
+
+    const suppModal   = new bootstrap.Modal(document.getElementById('supplierModal'));
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteSupplierModal'));
+    let editSuppId = null, deleteId = null;
+
+    // Reset modal khi đóng
+    document.getElementById('supplierModal').addEventListener('hidden.bs.modal', () => {
+        editSuppId = null;
+        document.getElementById('supplierModalTitle').textContent = 'Thêm nhà xuất bản';
+        document.getElementById('suppId').value = '';
+        document.getElementById('suppName').value = '';
+        document.getElementById('suppPhone').value = '';
+        document.getElementById('suppAddress').value = '';
+    });
+
+    // Mở modal sửa
+    document.querySelectorAll('.btn-edit').forEach(btn => {
+        btn.addEventListener('click', function () {
+            editSuppId = this.dataset.id;
+            document.getElementById('supplierModalTitle').textContent = 'Sửa nhà xuất bản';
+            document.getElementById('suppId').value   = this.dataset.id;
+            document.getElementById('suppName').value = this.dataset.name;
+            document.getElementById('suppPhone').value   = this.dataset.phone;
+            document.getElementById('suppAddress').value = this.dataset.address;
+            suppModal.show();
+        });
+    });
+
+    document.getElementById('saveSupplierBtn').addEventListener('click', function () {
+        const name    = document.getElementById('suppName').value.trim();
+        const phone   = document.getElementById('suppPhone').value.trim();
+        const address = document.getElementById('suppAddress').value.trim();
+        if (!name) { alert('Vui lòng nhập tên NXB!'); return; }
+
+        const url    = editSuppId ? `/api/admin/suppliers/${editSuppId}` : '/api/admin/suppliers';
+        const method = editSuppId ? 'PUT' : 'POST';
+        fetch(url, { method, headers:{'Content-Type':'application/json'}, body: JSON.stringify({publisherName:name, phone, address}) })
+            .then(res => {
+                suppModal.hide();
+                if (res.ok) { showNotification(editSuppId ? 'Đã cập nhật!' : 'Đã thêm mới!', 'success'); setTimeout(()=>location.reload(),1200); }
+                else showNotification('Thao tác thất bại!', 'danger');
+            });
+    });
+
+    // Xóa
+    document.querySelectorAll('.btn-delete-supplier').forEach(btn => {
+        btn.addEventListener('click', function () {
+            deleteId = this.dataset.id;
+            document.getElementById('deleteSupplierName').textContent = this.dataset.name;
+            deleteModal.show();
+        });
+    });
+    document.getElementById('confirmDeleteSupplierBtn').addEventListener('click', function () {
+        fetch(`/api/admin/suppliers/${deleteId}`, {method:'DELETE'}).then(res => {
+            deleteModal.hide();
+            if (res.ok) { showNotification('Đã xóa!','success'); setTimeout(()=>location.reload(),1200); }
+            else showNotification('Xóa thất bại!','danger');
+        });
+    });
+
+    function showNotification(msg, type) {
+        const el = document.getElementById('notification');
+        el.textContent = msg;
+        el.className = `alert alert-${type} text-center position-fixed top-50 start-50 translate-middle show`;
+        setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+</script>
+</body>
+</html>
