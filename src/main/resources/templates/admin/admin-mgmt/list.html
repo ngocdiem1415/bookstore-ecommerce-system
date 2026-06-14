@@ -29,35 +29,37 @@
                 <table class="main-listUser-table table table-bordered w-100">
                     <thead><tr><th>
                         <div class="d-flex justify-content-between align-items-center">
-                            <div class="my-3"><h3>Quản lí admin</h3></div>
-                            <a th:href="@{/admin/admins/add}" class="btn btn-green my-4 border rounded">
+                            <div class="my-3"><h3 data-testid="admin-admin-title">Quản lí admin</h3></div>
+                            <a th:href="@{/admin/admins/add}" class="btn btn-green my-4 border rounded" data-testid="admin-add-admin-btn">
                                 <i class="fa-solid fa-plus"></i> Thêm admin
                             </a>
                         </div>
                     </th></tr></thead>
                     <tbody><tr><td>
-                        <table class="table" id="adminTable">
+                        <table class="table" id="adminTable" data-testid="admin-admin-table">
                             <thead><tr>
                                 <th>ID</th><th>Avatar</th><th>Tên người dùng</th>
                                 <th>SĐT</th><th>Email</th><th>Trạng thái</th><th>Hành động</th>
                             </tr></thead>
                             <tbody style="font-weight:lighter">
-                            <tr th:each="adm : ${admins}">
-                                <td th:text="${adm.uid}">1</td>
+                            <tr th:each="adm : ${admins}" th:data-testid="|admin-admin-row-${adm.uid}|">
+                                <td th:text="${adm.uid}" data-testid="admin-admin-id">1</td>
                                 <td><img th:src="@{/img/Sample_User_Icon.png}" height="50" width="50" style="border-radius:50%" alt=""/></td>
-                                <td th:text="${adm.username}">Username</td>
-                                <td th:text="${adm.phone}">0xxxxxxxxx</td>
-                                <td th:text="${adm.email}">email@example.com</td>
-                                <td>
+                                <td th:text="${adm.username}" data-testid="admin-admin-name">Username</td>
+                                <td th:text="${adm.phone}" data-testid="admin-admin-phone">0xxxxxxxxx</td>
+                                <td th:text="${adm.email}" data-testid="admin-admin-email">email@example.com</td>
+                                <td data-testid="admin-admin-status">
                                     <span th:if="${adm.status == 1}" class="badge-active">Hoạt động</span>
                                     <span th:if="${adm.status == 0}" class="badge-inactive">Khóa</span>
                                 </td>
                                 <td>
-                                    <a th:href="@{/admin/admins/{id}/edit(id=${adm.uid})}" class="text-dec me-2">
+                                    <a th:href="@{/admin/admins/{id}/edit(id=${adm.uid})}" class="text-dec me-2"
+                                       th:data-testid="|admin-edit-admin-${adm.uid}-btn|">
                                         <i class="fa-regular fa-pen-to-square fa-lg" style="color:#236844"></i>
                                     </a>
                                     <button class="btn btn-sm p-0 btn-delete-admin"
-                                            th:data-id="${adm.uid}" th:data-name="${adm.username}">
+                                            th:data-id="${adm.uid}" th:data-name="${adm.username}"
+                                            th:data-testid="|admin-delete-admin-${adm.uid}-btn|">
                                         <i class="fa-regular fa-trash-can fa-lg" style="color:#ef5f5f"></i>
                                     </button>
                                 </td>

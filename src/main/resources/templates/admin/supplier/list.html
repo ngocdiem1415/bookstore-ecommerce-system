@@ -30,35 +30,37 @@
                 <table class="main-listUser-table table table-bordered w-100">
                     <thead><tr><th>
                         <div class="d-flex justify-content-between align-items-center">
-                            <div class="my-3"><h3>Quản lí nhà xuất bản</h3></div>
+                            <div class="my-3"><h3 data-testid="admin-supplier-title">Quản lí nhà xuất bản</h3></div>
                             <button type="button" class="btn btn-green my-4 border rounded"
-                                    data-bs-toggle="modal" data-bs-target="#supplierModal">
+                                    data-bs-toggle="modal" data-bs-target="#supplierModal" data-testid="admin-add-supplier-btn">
                                 <i class="fa-solid fa-plus"></i> Thêm nhà xuất bản
                             </button>
                         </div>
                     </th></tr></thead>
                     <tbody><tr><td>
-                        <table class="table" id="supplierTable">
+                        <table class="table" id="supplierTable" data-testid="admin-supplier-table">
                             <thead><tr>
                                 <th>ID</th><th>Tên NXB</th><th>Địa chỉ</th><th>SĐT</th><th>Hoạt động</th>
                             </tr></thead>
                             <tbody style="font-weight:lighter">
-                            <tr th:each="sup : ${suppliers}">
-                                <td th:text="${sup. getPId()}">1</td>
-                                <td th:text="${sup.getPName()}">Tên NXB</td>
-                                <td th:text="${sup.getPAddress()}">Địa chỉ</td>
-                                <td th:text="${sup.getPPhone()}">SĐT</td>
+                            <tr th:each="sup : ${suppliers}" th:data-testid="|admin-supplier-row-${sup.getPId()}|">
+                                <td th:text="${sup. getPId()}" data-testid="admin-supplier-id">1</td>
+                                <td th:text="${sup.getPName()}" data-testid="admin-supplier-name">Tên NXB</td>
+                                <td th:text="${sup.getPAddress()}" data-testid="admin-supplier-address">Địa chỉ</td>
+                                <td th:text="${sup.getPPhone()}" data-testid="admin-supplier-phone">SĐT</td>
                                 <td>
-                                    <button class="btn btn-edit m-0 p-0 me-1"
+                                    <button class="btn btn-edit m-0 p-0 me-1 btn-edit-supplier"
                                             th:data-id="${sup.getPId()}"
                                             th:data-name="${sup.getPName()}"
                                             th:data-phone="${sup.getPPhone()}"
-                                            th:data-address="${sup.getPAddress()}">
+                                            th:data-address="${sup.getPAddress()}"
+                                            th:data-testid="|admin-edit-supplier-${sup.getPId()}-btn|">
                                         <i class="fa-regular fa-pen-to-square fa-lg mx-2" style="color:#236844"></i>
                                     </button>
                                     <button class="btn m-0 p-0 btn-delete-supplier"
                                             th:data-id="${sup.getPId()}"
-                                            th:data-name="${sup.getPName()}">
+                                            th:data-name="${sup.getPName()}"
+                                            th:data-testid="|admin-delete-supplier-${sup.getPId()}-btn|">
                                         <i class="fa-regular fa-trash-can fa-lg mx-2" style="color:#ef5f5f"></i>
                                     </button>
                                 </td>
@@ -75,30 +77,33 @@
     </div>
 
     <!-- Modal Thêm/Sửa NXB -->
-    <div class="modal fade" id="supplierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="supplierModal" tabindex="-1" aria-hidden="true" data-testid="admin-supplier-modal">
         <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="supplierModalTitle">Thêm nhà xuất bản</h5>
                 <button class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <input type="hidden" id="suppId"/>
+                <input type="hidden" id="suppId" data-testid="admin-supplier-modal-id"/>
                 <div class="mb-3">
                     <label class="form-label fw-bold">Tên nhà xuất bản <span class="text-danger">*</span></label>
-                    <input type="text" id="suppName" class="form-control" placeholder="Nhập tên nhà xuất bản"/>
+                    <input type="text" id="suppName" class="form-control" placeholder="Nhập tên nhà xuất bản"
+                           data-testid="admin-supplier-name-input"/>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold">Số điện thoại <span class="text-danger">*</span></label>
-                    <input type="text" id="suppPhone" class="form-control" placeholder="Nhập SĐT"/>
+                    <input type="text" id="suppPhone" class="form-control" placeholder="Nhập SĐT"
+                           data-testid="admin-supplier-phone-input"/>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold">Địa chỉ <span class="text-danger">*</span></label>
-                    <input type="text" id="suppAddress" class="form-control" placeholder="Nhập địa chỉ"/>
+                    <input type="text" id="suppAddress" class="form-control" placeholder="Nhập địa chỉ"
+                           data-testid="admin-supplier-address-input"/>
                 </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                <button class="btn btn-green" id="saveSupplierBtn">Lưu</button>
+                <button class="btn btn-green" id="saveSupplierBtn" data-testid="admin-save-supplier-btn">Lưu</button>
             </div>
         </div></div>
     </div>

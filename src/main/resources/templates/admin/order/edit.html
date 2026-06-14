@@ -1,16 +1,36 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
-    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Chỉnh sửa đơn hàng - Admin</title>
-    <    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css"/>
 
     <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
     <style>
-        .order-info-card { background:#fff; border-radius:12px; box-shadow:0 2px 16px rgba(0,0,0,.08); padding:24px; margin-bottom:24px; }
-        .order-id-bar { background:linear-gradient(135deg,#4B908E,#85c1be); color:#fff; border-radius:8px; padding:12px 20px; margin-bottom:20px; }
+        .order-info-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, .08);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .order-id-bar {
+            background: linear-gradient(135deg, #4B908E, #85c1be);
+            color: #fff;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+        }
+
+        #orderItemsTable th, #orderItemsTable td {
+            text-align: center;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
@@ -21,17 +41,26 @@
         <div class="title-wrapper pt-3">
             <ol class="breadcrumb mx-4">
                 <li class="breadcrumb-item">
-                    <a th:href="@{/admin/dashboard}" class="text-dec" style="color:gray">Dashboard</a>
+                    <a th:href="@{/admin/dashboard}"
+                       class="text-dec"
+                       style="color:gray"
+                       data-testid="admin-dashboard-breadcrumb">
+                        Dashboard
+                    </a>
                     <span style="color:gray"> / </span>
-                    <a th:href="@{/admin/orders}" class="text-dec" style="color:gray">Quản lí đơn hàng</a>
-                    <span style="color:gray"> / </span>
+                    <a th:href="@{/admin/orders}"
+                       class="text-dec"
+                       style="color:gray"
+                       data-testid="admin-orders-breadcrumb">
+                        Quản lí đơn hàng
+                    </a> <span style="color:gray"> / </span>
                     <a class="text-dec" style="color:#f07c29">Chỉnh sửa</a>
                 </li>
             </ol>
         </div>
 
         <div th:if="${successMsg}" class="alert alert-success mx-4" th:text="${successMsg}"></div>
-        <div th:if="${errorMsg}"   class="alert alert-danger  mx-4" th:text="${errorMsg}"></div>
+        <div th:if="${errorMsg}" class="alert alert-danger  mx-4" th:text="${errorMsg}"></div>
 
         <div class="container-fluid">
             <!-- Order ID bar -->
@@ -53,26 +82,26 @@
                         <div class="mb-3">
                             <label class="form-label">ID khách hàng</label>
                             <input type="text" class="form-control" readonly
-                                   th:value="${order?.user?.uid}" placeholder="ID"/>
+                                   th:value="${order?.userId}" placeholder="ID"/>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Tên người mua</label>
-                            <input type="text" class="form-control"
-                                   th:value="${order?.user?.username}" placeholder="Tên người mua"/>
+                            <input type="text" class="form-control" readonly
+                                   th:value="${order?.username}" placeholder="Tên người mua"/>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Số điện thoại</label>
-                            <input type="text" class="form-control"
-                                   th:value="${order?.user?.phone}" placeholder="SĐT"/>
+                            <input type="text" class="form-control" readonly
+                                   th:value="${order?.recipientPhone}" placeholder="SĐT"/>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Địa chỉ giao hàng</label>
-                            <input type="text" class="form-control"
-                                   th:value="${order?.shippingAddress}" placeholder="Địa chỉ"/>
+                            <input type="text" class="form-control" readonly
+                                   th:value="${order?.address}" placeholder="Địa chỉ"/>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Ghi chú</label>
-                            <textarea class="form-control bg-light-subtle" rows="3"
+                            <textarea class="form-control bg-light-subtle" rows="3" readonly
                                       th:text="${order?.note}"></textarea>
                         </div>
                     </div>
@@ -84,27 +113,70 @@
                         <h6 class="fw-bold mb-3"><i class="fas fa-credit-card me-2"></i>Thanh toán & Trạng thái</h6>
                         <div class="mb-3">
                             <label class="form-label">Hình thức thanh toán</label>
-                            <select class="form-select" id="paymentMethod">
-                                <option value="VNPAY" th:selected="${order?.payment?.method == 'VNPAY'}">Chuyển khoản (VNPay)</option>
-                                <option value="COD"   th:selected="${order?.payment?.method == 'COD'}">Tiền mặt (COD)</option>
+                            <select class="form-select" id="paymentMethod"
+                                    data-testid="admin-order-payment-method-select" disabled>
+                                <option value="VNPAY" th:selected="${order?.paymentMethod == 'VNPAY'}">Chuyển khoản
+                                    (VNPay)
+                                </option>
+                                <option value="COD" th:selected="${order?.paymentMethod == 'COD'}">Tiền mặt (COD)
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Trạng thái thanh toán</label>
+                            <select class="form-select" id="paymentStatus"
+                                    data-testid="admin-order-payment-status-select" disabled>
+                                <option value="Pending"
+                                        th:selected="${order?.paymentStatus != null && #strings.toLowerCase(order.paymentStatus) == 'pending'}">
+                                    Chưa thanh toán
+                                </option>
+                                <option value="Completed"
+                                        th:selected="${order?.paymentStatus != null && (#strings.toLowerCase(order.paymentStatus) == 'completed' || #strings.toLowerCase(order.paymentStatus) == 'success')}">
+                                    Đã thanh toán
+                                </option>
+                                <option value="Refunded"
+                                        th:selected="${order?.paymentStatus != null && #strings.toLowerCase(order.paymentStatus) == 'refunded'}">
+                                    Hoàn tiền
+                                </option>
                             </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Trạng thái đơn hàng</label>
-                            <select class="form-select" id="orderStatus">
-                                <option value="PENDING"   th:selected="${order?.status == 'PENDING'}">Đang xử lý</option>
-                                <option value="SHIPPING"  th:selected="${order?.status == 'SHIPPING'}">Đang vận chuyển</option>
-                                <option value="COMPLETED" th:selected="${order?.status == 'COMPLETED'}">Đã nhận được hàng</option>
-                                <option value="CANCELLED" th:selected="${order?.status == 'CANCELLED'}">Hủy đơn hàng</option>
+
+                            <select class="form-select"
+                                    id="orderStatus"
+                                    data-testid="admin-order-status-select"
+                                    th:disabled="${#lists.size(availableStatuses) == 1}">
+
+                                <option th:each="status : ${availableStatuses}"
+                                        th:value="${status}"
+                                        th:text="${status}"
+                                        th:selected="${status == order.status}">
+                                </option>
                             </select>
                         </div>
                         <hr/>
-                        <div class="row pb-2"><div class="col-6 fw-bold">Tổng tiền hàng</div>
-                            <div class="col-6" th:text="${order != null ? #numbers.formatInteger(order.totalAmount,3,'COMMA') + ' đ' : '0 đ'}">0 đ</div></div>
-                        <div class="row pb-2"><div class="col-6 fw-bold">Phí vận chuyển</div>
-                            <div class="col-6" th:text="${order != null ? #numbers.formatInteger(order.shippingFee,3,'COMMA') + ' đ' : '0 đ'}">0 đ</div></div>
-                        <div class="row pb-2 fw-bold text-success"><div class="col-6">Thành tiền</div>
-                            <div class="col-6" th:text="${order != null ? #numbers.formatInteger(order.totalAmount + (order.shippingFee ?: 0),3,'COMMA') + ' đ' : '0 đ'}">0 đ</div></div>
+                        <div class="row pb-2">
+                            <div class="col-6 fw-bold">Tổng tiền hàng</div>
+                            <div class="col-6"
+                                 th:text="${order != null ? #numbers.formatInteger(order.totalAmount,3,'COMMA') + ' đ' : '0 đ'}">
+                                0 đ
+                            </div>
+                        </div>
+                        <div class="row pb-2">
+                            <div class="col-6 fw-bold">Phí vận chuyển</div>
+                            <div class="col-6"
+                                 th:text="${order != null ? #numbers.formatInteger(order.shippingFee,3,'COMMA') + ' đ' : '0 đ'}">
+                                0 đ
+                            </div>
+                        </div>
+                        <div class="row pb-2 fw-bold text-success">
+                            <div class="col-6">Thành tiền</div>
+                            <div class="col-6"
+                                 th:text="${order != null ? #numbers.formatInteger(order.totalAmount + (order.shippingFee ?: 0),3,'COMMA') + ' đ' : '0 đ'}">
+                                0 đ
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -113,19 +185,27 @@
             <div class="order-info-card">
                 <h6 class="fw-bold mb-3"><i class="fas fa-box me-2"></i>Chi tiết sản phẩm</h6>
                 <table class="table" id="orderItemsTable">
-                    <thead><tr>
-                        <th>ID</th><th>Ảnh</th><th>Tên sản phẩm</th><th>Giá</th><th>Số lượng</th>
-                    </tr></thead>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Giá</th>
+                        <th>Số lượng</th>
+                    </tr>
+                    </thead>
                     <tbody style="font-weight:lighter">
                     <tr th:each="item : ${order?.items}">
-                        <td th:text="${item.book?.bId}">1</td>
+                        <td th:text="${item.bId}">1</td>
                         <td>
-                            <img th:if="${item.book?.thumbnail != null}"
-                                 th:src="${item.book.thumbnail.sourceImg}"
+                            <img th:if="${item.thumbnail != null}"
+                                 th:src="${item.thumbnail}"
                                  height="80" width="70" style="object-fit:cover" alt=""/>
                         </td>
-                        <td th:text="${item.book?.title}">Tên sách</td>
-                        <td th:text="${item.book?.originalPrice != null ? #numbers.formatInteger(item.book.originalPrice,3,'COMMA') + ' đ' : ''}">0 đ</td>
+                        <td th:text="${item.title}">Tên sách</td>
+                        <td th:text="${item.originalPrice != null ? #numbers.formatInteger(item.originalPrice,3,'COMMA') + ' đ' : ''}">
+                            0 đ
+                        </td>
                         <td><input type="number" class="form-control" style="width:80px;display:inline-block"
                                    th:value="${item.quantity}" min="1"/></td>
                     </tr>
@@ -139,16 +219,22 @@
             <!-- Action buttons -->
             <div class="d-flex justify-content-center gap-3 mt-2">
                 <!-- REST PATCH /api/admin/orders/{id}/status -->
-                <button class="btn btn-success px-4" id="saveOrderBtn">
+                <button class="btn btn-success px-4" id="saveOrderBtn" data-testid="admin-save-order-btn">
                     <i class="fas fa-save me-1"></i> Lưu thay đổi
                 </button>
-                <a th:href="@{/admin/orders}" class="btn btn-danger px-4">
+                <a th:href="@{/admin/orders}"
+                   class="btn btn-danger px-4"
+                   data-testid="admin-order-cancel-btn">
                     <i class="fas fa-times me-1"></i> Hủy
                 </a>
             </div>
         </div>
     </div>
-    <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden" role="alert"></div>
+    <div id="notification"
+         class="alert text-center position-fixed top-50 start-50 translate-middle hidden"
+         role="alert"
+         data-testid="admin-order-notification">
+    </div>
 </section>
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
@@ -157,23 +243,44 @@
 <script th:inline="javascript">
     const orderId = /*[[${order?.invoiceId}]]*/ null;
 
-    $('#orderItemsTable').DataTable({ paging:false, searching:false, info:false, columnDefs:[{"className":"text-center","targets":"_all"}] });
-
     document.getElementById('saveOrderBtn').addEventListener('click', function () {
         const status = document.getElementById('orderStatus').value;
-        if (!orderId) { showNoti('Không tìm thấy đơn hàng!', 'danger'); return; }
-        // REST: PATCH /api/admin/orders/{id}/status
+        if (!orderId) {
+            showNoti('Không tìm thấy đơn hàng!', 'danger');
+            return;
+        }
+
         fetch(`/api/admin/orders/${orderId}/status`, {
-            method:'PATCH',
-            headers:{'Content-Type':'application/json'},
-            body: JSON.stringify({status})
-        }).then(res => {
-            if (res.ok) showNoti('Đã cập nhật trạng thái!', 'success');
-            else        showNoti('Cập nhật thất bại!', 'danger');
-        });
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                status: status
+            })
+        })
+            .then(async res => {
+                const data = await res.json();
+
+                if (res.ok) {
+                    showNoti('Đã cập nhật trạng thái đơn hàng thành công!', 'success');
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    showNoti(data.error || 'Cập nhật trạng thái đơn hàng thất bại!', 'danger');
+                }
+            })
+            .catch(err => {
+                showNoti(err.message || 'Có lỗi xảy ra!', 'danger');
+            });
+
     });
 
-    function showNoti(msg,type){const el=document.getElementById('notification');el.textContent=msg;el.className=`alert alert-${type} text-center position-fixed top-50 start-50 translate-middle show`;setTimeout(()=>el.classList.add('hidden'),2500);}
+    function showNoti(msg, type) {
+        const el = document.getElementById('notification');
+        el.textContent = msg;
+        el.className = `alert alert-${type} text-center position-fixed top-50 start-50 translate-middle show`;
+        setTimeout(() => el.classList.add('hidden'), 2500);
+    }
 </script>
 </body>
 </html>

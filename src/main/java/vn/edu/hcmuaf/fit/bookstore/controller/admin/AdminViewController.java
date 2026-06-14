@@ -49,8 +49,7 @@ public class AdminViewController {
         int totalPaymentInDay = paymentService.getTotalAmountInDay();
         List<Integer> listYear = invoiceService.getListYear();
 
-        Log log = new Log(admin.getUid(), session.getId(), ip, LogLevel.INFO, "dashboard", "VIEW_DASHBOARD",
-                false, "{}", "{\"admin\": \"" + admin.getUsername() + "\"}");
+        Log log = new Log(admin.getUid(), session.getId(), ip, LogLevel.INFO, "dashboard", "VIEW_DASHBOARD", false, "{}", "{\"admin\": \"" + admin.getUsername() + "\"}");
         logService.insert(log);
 
         model.addAttribute("perms", perms);
@@ -58,8 +57,7 @@ public class AdminViewController {
         model.addAttribute("totalU", totalUInDay);
         model.addAttribute("orders", orders);
         model.addAttribute("totalPayment", totalPaymentInDay);
-        model.addAttribute("recentOrders",
-                adminMapper.toOrderResponseDTOList(invoiceService.findRecentOrders()));
+        model.addAttribute("recentOrders", adminMapper.toOrderResponseDTOList(invoiceService.findRecentOrders()));
         request.setAttribute("listYear", listYear);
         return "admin/dashboard";
     }
@@ -99,7 +97,7 @@ public class AdminViewController {
             return "redirect:/admin/dashboard?error=forbidden";
 
         model.addAttribute("perms", perms);
-        model.addAttribute("book", adminMapper.toBookResponseDTO(bookService.findById(id)));
+        model.addAttribute("book", adminMapper.toBookResponseDTO(bookService.findByIdForAdmin(id)));
         model.addAttribute("categories", categoryService.findAll());
         model.addAttribute("publishers", publisherService.findAll());
         model.addAttribute("promotions", promotionService.findAll());
@@ -109,12 +107,27 @@ public class AdminViewController {
     @GetMapping("/users")
     public String listUsers(Model model, HttpSession session) {
         AdminPermissionResponseDTO perms = getPermissions(session);
-        if (!perms.isCanAccessAdmin()) return "redirect:/login";
+
+        if (!perms.isCanAccessAdmin())
+            return "redirect:/login";
+
         if (!perms.getReadableResources().contains(ResourceCode.USER_MGMT.value()))
             return "redirect:/admin/dashboard?error=forbidden";
 
+        User currentUser = (User) session.getAttribute("userSession");
+
+        List<User> users = userService.findAll();
+
+        if (currentUser != null) {
+            users = users.stream()
+                    .filter(u -> u.getUid() != currentUser.getUid())
+                    .toList();
+        }
+
         model.addAttribute("perms", perms);
-        model.addAttribute("users", adminMapper.toUserResponseDTOList(userService.findAll()));
+        model.addAttribute("users",
+                adminMapper.toUserResponseDTOList(users));
+
         return "admin/user/list";
     }
 
@@ -160,8 +173,33 @@ public class AdminViewController {
         if (!perms.getWritableResources().contains(ResourceCode.ORDER_MGMT.value()))
             return "redirect:/admin/dashboard?error=forbidden";
 
+        Invoice order = invoiceService.findById(id);
+
+        List<OrderStatus> availableStatuses;
+
+        if (order.getStatus() == OrderStatus.Pending) {
+            availableStatuses = List.of(
+                    OrderStatus.Pending,
+                    OrderStatus.Shipping,
+                    OrderStatus.Cancelled
+            );
+        } else if (order.getStatus() == OrderStatus.Cancelled) {
+            availableStatuses = List.of(
+                    OrderStatus.Cancelled
+            );
+        } else if (order.getStatus() == OrderStatus.Shipping) {
+            availableStatuses = List.of(
+                    OrderStatus.Shipping,
+                    OrderStatus.Completed
+            );
+        } else { // Completed
+            availableStatuses = List.of(
+                    OrderStatus.Completed
+            );
+        }
         model.addAttribute("perms", perms);
-        model.addAttribute("order", adminMapper.toOrderResponseDTO(invoiceService.findById(id)));
+        model.addAttribute("order", adminMapper.toOrderResponseDTO(order));
+        model.addAttribute("availableStatuses", availableStatuses);
         return "admin/order/edit";
     }
 
@@ -173,7 +211,7 @@ public class AdminViewController {
             return "redirect:/admin/dashboard?error=forbidden";
 
         model.addAttribute("perms", perms);
-        model.addAttribute("categories", categoryService.findAll());
+        model.addAttribute("categories", categoryService.listCategorySortByUpdateASC());
         return "admin/category/list";
     }
 

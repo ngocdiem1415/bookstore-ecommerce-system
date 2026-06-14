@@ -25,72 +25,94 @@
             </ol>
         </div>
         <div th:if="${successMsg}" class="alert alert-success mx-4" th:text="${successMsg}"></div>
-        <div th:if="${errorMsg}"   class="alert alert-danger  mx-4" th:text="${errorMsg}"></div>
+        <div th:if="${errorMsg}" class="alert alert-danger  mx-4" th:text="${errorMsg}"></div>
         <div class="container-fluid">
             <div class="content-main d-flex justify-content-center">
                 <table class="main-listUser-table table table-bordered w-100">
-                    <thead><tr><th>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div class="my-3"><h3>Quản lí tài khoản</h3></div>
-                            <a th:href="@{/admin/users/add}" class="btn btn-green my-4 border rounded">
-                                <i class="fa-solid fa-plus"></i> Thêm tài khoản
-                            </a>
-                        </div>
-                    </th></tr></thead>
-                    <tbody><tr><td>
-                        <table class="table" id="usersTable">
-                            <thead><tr>
-                                <th>ID</th><th>Avatar</th><th>Tên người dùng</th>
-                                <th>SĐT</th><th>Email</th><th>Trạng thái</th><th>Hành động</th>
-                            </tr></thead>
-                            <tbody style="font-weight:lighter">
-                            <tr th:each="user : ${users}">
-                                <td th:text="${user.uid}">1</td>
-                                <td><img th:src="@{/img/Sample_User_Icon.png}" height="50" width="50" style="border-radius:50%" alt=""/></td>
-                                <td th:text="${user.username}">Username</td>
-                                <td th:text="${user.phone}">0xxxxxxxxx</td>
-                                <td th:text="${user.email}">email@example.com</td>
-                                <td>
-                                    <span th:if="${user.status == 1}" class="badge-active">Hoạt động</span>
-                                    <span th:if="${user.status == 0}" class="badge-inactive">Khóa</span>
-                                </td>
-                                <td>
-                                    <a th:href="@{/admin/users/{id}/edit(id=${user.uid})}" class="text-dec me-2">
-                                        <i class="fa-regular fa-pen-to-square fa-lg" style="color:#236844"></i>
-                                    </a>
-                                    <button class="btn btn-sm p-0 btn-delete-user"
-                                            th:data-id="${user.uid}" th:data-name="${user.username}">
-                                        <i class="fa-regular fa-trash-can fa-lg" style="color:#ef5f5f"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr th:if="${users == null or #lists.isEmpty(users)}">
-                                <td colspan="7" class="text-center text-muted">Chưa có tài khoản nào</td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </td></tr></tbody>
+                    <thead>
+                    <tr>
+                        <th>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="my-3"><h3 data-testid="admin-user-title">Quản lí tài khoản</h3></div>
+                                <a th:href="@{/admin/users/add}" class="btn btn-green my-4 border rounded"
+                                   data-testid="admin-add-user-btn">
+                                    <i class="fa-solid fa-plus"></i> Thêm tài khoản
+                                </a>
+                            </div>
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>
+                            <table class="table" id="usersTable" data-testid="admin-user-table">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Avatar</th>
+                                    <th>Tên người dùng</th>
+                                    <th>SĐT</th>
+                                    <th>Email</th>
+                                    <th>Trạng thái</th>
+                                    <th>Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody style="font-weight:lighter">
+                                <tr th:each="user : ${users}" th:data-testid="|admin-user-row-${user.uid}|">
+                                    <td th:text="${user.uid}" data-testid="admin-user-id">1</td>
+                                    <td><img th:src="@{/img/Sample_User_Icon.png}" height="50" width="50"
+                                             style="border-radius:50%" alt=""/></td>
+                                    <td th:text="${user.username}" data-testid="admin-user-name">Username</td>
+                                    <td th:text="${user.phone}" data-testid="admin-user-phone">0xxxxxxxxx</td>
+                                    <td th:text="${user.email}" data-testid="admin-user-email">email@example.com</td>
+                                    <td data-testid="admin-user-status">
+                                        <span th:if="${user.status == 1}" class="badge-active">Hoạt động</span>
+                                        <span th:if="${user.status == 2}" class="badge-inactive">Khóa</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/admin/users/{id}/edit(id=${user.uid})}" class="text-dec me-2"
+                                           th:data-testid="|admin-edit-user-${user.uid}-btn|">
+                                            <i class="fa-regular fa-pen-to-square fa-lg" style="color:#236844"></i>
+                                        </a>
+                                        <button class="btn btn-sm p-0 btn-delete-user"
+                                                th:data-id="${user.uid}" th:data-name="${user.username}"
+                                                th:data-testid="|admin-delete-user-${user.uid}-btn|">
+                                            <i class="fa-regular fa-trash-can fa-lg" style="color:#ef5f5f"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr th:if="${users == null or #lists.isEmpty(users)}">
+                                    <td colspan="7" class="text-center text-muted">Chưa có tài khoản nào</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    </tbody>
                 </table>
             </div>
         </div>
     </div>
     <!-- Bootstrap Modal confirm xóa -->
     <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog"><div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Xóa tài khoản</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Xóa tài khoản</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Xóa tài khoản <strong id="deleteUserName"></strong>? Thao tác không thể hoàn tác.
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">Xóa</button>
+                </div>
             </div>
-            <div class="modal-body">
-                Xóa tài khoản <strong id="deleteUserName"></strong>? Thao tác không thể hoàn tác.
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                <button class="btn btn-danger" id="confirmDeleteBtn">Xóa</button>
-            </div>
-        </div></div>
+        </div>
     </div>
-    <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden" role="alert"></div>
+    <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden"
+         role="alert"></div>
 </section>
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
@@ -98,8 +120,18 @@
 <script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
 <script>
     $('#usersTable').DataTable({
-        language: { search:"Tìm kiếm", lengthMenu:"Hiển thị _MENU_ dòng", info:"_START_-_END_ / _TOTAL_", zeroRecords:"Không tìm thấy", emptyTable:"Không có dữ liệu", infoFiltered:"" },
-        columnDefs: [{"className":"text-center","targets":"_all"}]
+        order: [
+            [0, 'desc']
+        ],
+        language: {
+            search: "Tìm kiếm",
+            lengthMenu: "Hiển thị _MENU_ dòng",
+            info: "_START_-_END_ / _TOTAL_",
+            zeroRecords: "Không tìm thấy",
+            emptyTable: "Không có dữ liệu",
+            infoFiltered: ""
+        },
+        columnDefs: [{"className": "text-center", "targets": "_all"}]
     });
     let deleteUserId = null;
     const deleteModal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
@@ -111,12 +143,15 @@
         });
     });
     document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
-        fetch(`/api/admin/users/${deleteUserId}`, {method:'DELETE'}).then(res => {
+        fetch(`/api/admin/users/${deleteUserId}`, {method: 'DELETE'}).then(res => {
             deleteModal.hide();
-            if (res.ok) { showNotification('Đã xóa!','success'); setTimeout(()=>location.reload(),1200); }
-            else showNotification('Thất bại!','danger');
+            if (res.ok) {
+                showNotification('Đã xóa!', 'success');
+                setTimeout(() => location.reload(), 1200);
+            } else showNotification('Thất bại!', 'danger');
         });
     });
+
     function showNotification(msg, type) {
         const el = document.getElementById('notification');
         el.textContent = msg;

@@ -29,38 +29,40 @@
                 <table class="main-listUser-table table table-bordered w-100">
                     <thead><tr><th>
                         <div class="d-flex justify-content-between align-items-center">
-                            <div class="my-3"><h3>Quản lí khuyến mãi</h3></div>
-                            <button class="btn btn-green my-4 border rounded" data-bs-toggle="modal" data-bs-target="#discountModal">
+                            <div class="my-3"><h3 data-testid="admin-discount-title">Quản lí khuyến mãi</h3></div>
+                            <button class="btn btn-green my-4 border rounded" data-bs-toggle="modal" data-bs-target="#discountModal" data-testid="admin-add-discount-btn">
                                 <i class="fa-solid fa-plus"></i> Thêm khuyến mãi
                             </button>
                         </div>
                     </th></tr></thead>
                     <tbody><tr><td>
-                        <table class="table" id="discountTable">
+                        <table class="table" id="discountTable" data-testid="admin-discount-table">
                             <thead><tr>
                                 <th>ID</th><th>Tên CTKM</th><th>Giảm giá</th>
                                 <th>Ngày bắt đầu</th><th>Ngày kết thúc</th><th>Trạng thái</th><th>Hoạt động</th>
                             </tr></thead>
                             <tbody style="font-weight:lighter">
-                            <tr th:each="promo : ${discounts}">
-                                <td th:text="${promo.promotionId}">1</td>
-                                <td th:text="${promo.promotionName}">Tên CTKM</td>
-                                <td th:text="${promo.discountValue != null ? promo.discountValue + '%' : ''}">0%</td>
-                                <td th:text="${promo.startDate != null ? #temporals.format(promo.startDate,'dd/MM/yyyy') : ''}">-</td>
-                                <td th:text="${promo.endDate   != null ? #temporals.format(promo.endDate,  'dd/MM/yyyy') : ''}">-</td>
-                                <td>
+                            <tr th:each="promo : ${discounts}" th:data-testid="|admin-discount-row-${promo.promotionId}|">
+                                <td th:text="${promo.promotionId}" data-testid="admin-discount-id">1</td>
+                                <td th:text="${promo.promotionName}" data-testid="admin-discount-name">Tên CTKM</td>
+                                <td th:text="${promo.discountValue != null ? promo.discountValue + '%' : ''}" data-testid="admin-discount-value">0%</td>
+                                <td th:text="${promo.startDate != null ? #temporals.format(promo.startDate,'dd/MM/yyyy') : ''}" data-testid="admin-discount-start">-</td>
+                                <td th:text="${promo.endDate   != null ? #temporals.format(promo.endDate,  'dd/MM/yyyy') : ''}" data-testid="admin-discount-end">-</td>
+                                <td data-testid="admin-discount-status">
                                     <span th:if="${promo.active}" class="badge-active">Hoạt động</span>
                                     <span th:unless="${promo.active}" class="badge-inactive">Hết hạn</span>
                                 </td>
                                 <td>
-                                    <button class="btn btn-edit m-0 p-0 me-1"
+                                    <button class="btn btn-edit m-0 p-0 me-1 btn-edit-discount"
                                             th:data-id="${promo.promotionId}"
                                             th:data-name="${promo.promotionName}"
-                                            th:data-value="${promo.discountValue}">
+                                            th:data-value="${promo.discountValue}"
+                                            th:data-testid="|admin-edit-discount-${promo.promotionId}-btn|">
                                         <i class="fa-regular fa-pen-to-square fa-lg mx-2" style="color:#236844"></i>
                                     </button>
                                     <button class="btn m-0 p-0 btn-delete-discount"
-                                            th:data-id="${promo.promotionId}" th:data-name="${promo.promotionName}">
+                                            th:data-id="${promo.promotionId}" th:data-name="${promo.promotionName}"
+                                            th:data-testid="|admin-delete-discount-${promo.promotionId}-btn|">
                                         <i class="fa-regular fa-trash-can fa-lg mx-2" style="color:#ef5f5f"></i>
                                     </button>
                                 </td>
@@ -76,26 +78,26 @@
         </div>
     </div>
     <!-- Modal Thêm/Sửa -->
-    <div class="modal fade" id="discountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="discountModal" tabindex="-1" aria-hidden="true" data-testid="admin-discount-modal">
         <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="discModalTitle">Thêm CTKM</h5>
                 <button class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <input type="hidden" id="disId"/>
+                <input type="hidden" id="disId" data-testid="admin-discount-modal-id"/>
                 <div class="mb-3"><label class="form-label fw-bold">Tên khuyến mãi</label>
-                    <input type="text" id="disName" class="form-control"/></div>
+                    <input type="text" id="disName" class="form-control" data-testid="admin-discount-name-input"/></div>
                 <div class="mb-3"><label class="form-label fw-bold">Giá trị giảm (%)</label>
-                    <input type="number" id="disValue" class="form-control" min="0" max="100"/></div>
+                    <input type="number" id="disValue" class="form-control" min="0" max="100" data-testid="admin-discount-value-input"/></div>
                 <div class="mb-3"><label class="form-label fw-bold">Ngày bắt đầu</label>
-                    <input type="date" id="disFrom" class="form-control"/></div>
+                    <input type="date" id="disFrom" class="form-control" data-testid="admin-discount-start-input"/></div>
                 <div class="mb-3"><label class="form-label fw-bold">Ngày kết thúc</label>
-                    <input type="date" id="disTo" class="form-control"/></div>
+                    <input type="date" id="disTo" class="form-control" data-testid="admin-discount-end-input"/></div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                <button class="btn btn-green" id="saveDiscountBtn">Lưu</button>
+                <button class="btn btn-green" id="saveDiscountBtn" data-testid="admin-save-discount-btn">Lưu</button>
             </div>
         </div></div>
     </div>

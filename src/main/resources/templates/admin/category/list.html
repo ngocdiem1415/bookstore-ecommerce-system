@@ -33,9 +33,9 @@
                     <tr>
                         <th>
                             <div class="d-flex justify-content-between align-items-center">
-                                <div class="my-3"><h3>Quản lí danh mục</h3></div>
+                                <div class="my-3"><h3 data-testid="admin-category-title">Quản lí danh mục</h3></div>
                                 <button class="btn btn-green my-4 border rounded" data-bs-toggle="modal"
-                                        data-bs-target="#addCategoryModal">
+                                        data-bs-target="#addCategoryModal" data-testid="admin-add-btn">
                                     <i class="fa-solid fa-plus"></i> Thêm danh mục
                                 </button>
                             </div>
@@ -45,7 +45,7 @@
                     <tbody>
                     <tr>
                         <td>
-                            <table class="table" id="categoriesTable">
+                            <table class="table" id="categoriesTable" data-testid="admin-category-table">
                                 <thead>
                                 <tr>
                                     <th>ID</th>
@@ -61,12 +61,14 @@
                                         <button class="btn btn-sm p-0 btn-edit-category me-2"
                                                 th:data-id="${cat.getCategoryId()}"
                                                 th:data-name="${cat.getCategoryName()}"
+                                                th:data-testid="|admin-edit-category-${cat.getCategoryId()}-btn|"
                                                 title="Sửa">
                                             <i class="fa-regular fa-pen-to-square fa-lg" style="color:#236844"></i>
                                         </button>
                                         <button class="btn btn-sm p-0 btn-delete-category"
                                                 th:data-id="${cat.getCategoryId()}"
                                                 th:data-name="${cat.getCategoryName()}"
+                                                th:data-testid="|admin-delete-btn|"
                                                 title="Xóa">
                                             <i class="fa-regular fa-trash-can fa-lg" style="color:#ef5f5f"></i>
                                         </button>
@@ -86,7 +88,7 @@
     </div>
 
     <!-- Modal Thêm danh mục -->
-    <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true" data-testid="admin-add-category-modal">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -96,23 +98,20 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label fw-bold">Tên danh mục <span class="text-danger">*</span></label>
-                        <input type="text" id="newCateName" class="form-control" placeholder="Nhập tên danh mục"/>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Mô tả</label>
-                        <textarea id="newCateDesc" class="form-control" rows="3" placeholder="Nhập mô tả"></textarea>
+                        <input type="text" id="newCateName" class="form-control" placeholder="Nhập tên danh mục"
+                               data-testid="admin-category-search-input"/>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button class="btn btn-green" id="saveCategoryBtn">Lưu</button>
+                    <button class="btn btn-green" id="saveCategoryBtn" data-testid="admin-save-category-btn">Lưu</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Modal Sửa danh mục -->
-    <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true" data-testid="admin-edit-category-modal">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -120,25 +119,29 @@
                     <button class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <input type="hidden" id="editCateId"/>
+                    <input type="hidden" id="editCateId" data-testid="admin-edit-category-id"/>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Tên danh mục</label>
-                        <input type="text" id="editCateName" class="form-control"/>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Mô tả</label>
-                        <textarea id="editCateDesc" class="form-control" rows="3"></textarea>
+                        <input type="text"
+                               id="editCateName"
+                               class="form-control"
+                               maxlength="500"
+                               data-testid="admin-edit-cat-name"/>
+                        <div id="categoryError"
+                             data-testid="admin-cat-error"
+                             class="text-danger mt-2"></div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button class="btn btn-green" id="updateCategoryBtn">Cập nhật</button>
+                    <button class="btn btn-green" id="updateCategoryBtn" data-testid="admin-update-category-btn">Cập nhật</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="notification" class="alert text-center position-fixed top-50 start-50 translate-middle hidden"
+    <div id="notification" data-testid="admin-notification"
+         class="alert text-center position-fixed top-50 start-50 translate-middle hidden"
          role="alert"></div>
 </section>
 <!-- Scripts -->
@@ -147,6 +150,9 @@
 <script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
 <script>
     $('#categoriesTable').DataTable({
+        order: [
+            [0, 'desc']
+        ],
         language: {
             search: "Tìm kiếm",
             lengthMenu: "Hiển thị _MENU_ dòng",
@@ -164,21 +170,39 @@
     // REST POST /api/admin/categories
     document.getElementById('saveCategoryBtn').addEventListener('click', function () {
         const name = document.getElementById('newCateName').value.trim();
-        const desc = document.getElementById('newCateDesc').value.trim();
+        const errorEl = document.getElementById('categoryError');
         if (!name) {
-            alert('Vui lòng nhập tên danh mục!');
+            errorEl.innerText = 'Vui lòng nhập tên danh mục!';
             return;
         }
+        if (name.length > 255) {
+            errorEl.innerText = 'Tên danh mục không được vượt quá 500 ký tự';
+            return;
+        }
+
         fetch('/api/admin/categories', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({cateName: name, description: desc})
+            body: JSON.stringify({categoryName: name})
         }).then(res => {
             addModal.hide();
             if (res.ok) {
+                addModal.hide();
                 showNotification('Đã thêm danh mục!', 'success');
                 setTimeout(() => location.reload(), 1200);
-            } else showNotification('Thêm thất bại!', 'danger');
+                return;
+            }
+            if (res.status === 400) {
+                addModal.hide();
+                showNotification('Danh mục đã tồn tại!', 'fail');
+                setTimeout(() => location.reload(), 1200);
+                return;
+            } else {
+                addModal.hide();
+                showNotification('Lỗi hệ thống', 'fail');
+                setTimeout(() => location.reload(), 1200);
+                return;
+            }
         });
     });
 
@@ -187,7 +211,6 @@
         btn.addEventListener('click', function () {
             document.getElementById('editCateId').value = this.dataset.id;
             document.getElementById('editCateName').value = this.dataset.name;
-            document.getElementById('editCateDesc').value = this.dataset.desc;
             editModal.show();
         });
     });
@@ -195,11 +218,10 @@
     document.getElementById('updateCategoryBtn').addEventListener('click', function () {
         const id = document.getElementById('editCateId').value;
         const name = document.getElementById('editCateName').value.trim();
-        const desc = document.getElementById('editCateDesc').value.trim();
         fetch(`/api/admin/categories/${id}`, {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({cateName: name, description: desc})
+            body: JSON.stringify({categoryName: name})
         }).then(res => {
             editModal.hide();
             if (res.ok) {

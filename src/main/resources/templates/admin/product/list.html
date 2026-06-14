@@ -41,10 +41,10 @@
                     <tr>
                         <th>
                             <div class="d-flex justify-content-between align-items-center">
-                                <div class="main-card-title my-3"><h3>Quản lí sản phẩm</h3></div>
+                                <div class="main-card-title my-3"><h3 data-testid="admin-product-title">Quản lí sản phẩm</h3></div>
                                 <!-- MVC: chuyển đến trang add -->
                                 <a th:href="@{/admin/products/add}"
-                                   class="btn btn-green my-4 border rounded">
+                                   class="btn btn-green my-4 border rounded" data-testid="admin-add-product-btn">
                                     <i class="fa-solid fa-plus"></i> Thêm sản phẩm
                                 </a>
                             </div>
@@ -54,7 +54,7 @@
                     <tbody>
                     <tr>
                         <td>
-                            <table class="table" id="productsTable">
+                            <table class="table" id="productsTable" data-testid="admin-product-table">
                                 <thead>
                                 <tr>
                                     <th>ID</th>
@@ -70,27 +70,27 @@
                                 </tr>
                                 </thead>
                                 <tbody style="font-weight:lighter">
-                                <tr th:each="book : ${books}">
-                                    <td th:text="${book.bId}">1</td>
-                                    <td th:text="${book.title}">Tên sách</td>
-                                    <td th:text="${book.category != null ? book.category.cateName : ''}">Thể loại</td>
-                                    <td th:text="${book.author}">Tác giả</td>
-                                    <td th:text="${book.publishYear}">2024</td>
-                                    <td th:text="${book.quantity}">0</td>
-                                    <td th:text="${#numbers.formatInteger(book.originalPrice, 3, 'COMMA') + ' đ'}">0 đ</td>
-                                    <td th:text="${book.promotion != null ? book.promotion.promotionId : ''}"></td>
-                                    <td th:text="${#temporals.format(book.updatedAt, 'dd/MM/yyyy')}">01/01/2024</td>
+                                <tr th:each="book : ${books}" th:data-testid="|admin-product-row-${book.bId}|">
+                                    <td th:text="${book.bId}" data-testid="admin-product-id">1</td>
+                                    <td th:text="${book.title}" data-testid="admin-product-name">Tên sách</td>
+                                    <td th:text="${book.categoryName}" data-testid="admin-product-category">Thể loại</td>
+                                    <td th:text="${book.author}" data-testid="admin-product-author">Tác giả</td>
+                                    <td th:text="${book.publishYear}" data-testid="admin-product-year">2024</td>
+                                    <td th:text="${book.stockQuantity}" data-testid="admin-product-qty">0</td>
+                                    <td th:text="${#numbers.formatInteger(book.originalPrice, 3, 'COMMA') + ' đ'}" data-testid="admin-product-price">0 đ</td>
+                                    <td th:text="${book.promotionName}" data-testid="admin-product-promo"></td>
+                                    <td th:text="${book.updatedAt != null ? #temporals.format(book.updatedAt, 'dd/MM/yyyy') : ''}" data-testid="admin-product-updated">01/01/2024</td>
                                     <td>
                                         <div class="row px-3">
                                             <!-- MVC: edit page -->
                                             <a th:href="@{/admin/products/{id}/edit(id=${book.bId})}"
-                                               class="col-6 btn px-0" style="color:#236844" title="Chỉnh sửa">
+                                               class="col-6 btn px-0" style="color:#236844" title="Chỉnh sửa" th:data-testid="|admin-edit-product-${book.bId}-btn|">
                                                 <i class="fa-regular fa-pen-to-square fa-lg"></i>
                                             </a>
                                             <!-- REST API: xóa qua fetch DELETE -->
                                             <button class="col-6 btn px-0 btn-delete-product"
                                                     th:data-id="${book.bId}"
-                                                    style="color:#ef5f5f" title="Xóa">
+                                                    style="color:#ef5f5f" title="Xóa" th:data-testid="|admin-delete-product-${book.bId}-btn|">
                                                 <i class="fa-regular fa-trash-can fa-lg"></i>
                                             </button>
                                         </div>
@@ -133,6 +133,9 @@
 <script>
     $(document).ready(function () {
         $('#productsTable').DataTable({
+            order: [
+                [0, 'desc']
+            ],
             language: {
                 search: "Tìm kiếm",
                 lengthMenu: "Hiển thị _MENU_ dòng",
