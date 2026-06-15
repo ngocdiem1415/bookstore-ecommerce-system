@@ -70,7 +70,10 @@ public class VNPayUtil {
                         .append(fieldValue);
             }
         }
-        return hmacSHA512(hashSecret, hashData.toString());
+        return hmacSHA512(
+                hashSecret,
+                hashData.toString()
+        );
     }
 
     public static String getIpAddress(HttpServletRequest request) {

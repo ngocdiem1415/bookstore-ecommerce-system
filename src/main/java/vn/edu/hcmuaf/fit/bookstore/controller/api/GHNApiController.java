@@ -17,10 +17,14 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ghn")
-@RequiredArgsConstructor
 public class GHNApiController {
     private final GHNConfig ghnConfig;
     private final GHNUtils ghnUtils;
+
+    public GHNApiController(GHNConfig ghnConfig, GHNUtils ghnUtils) {
+        this.ghnConfig = ghnConfig;
+        this.ghnUtils = ghnUtils;
+    }
 
     @GetMapping(value = "/provinces", produces = MediaType.APPLICATION_JSON_VALUE + ";charset=UTF-8")
     public String getProvinces() {

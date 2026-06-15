@@ -1,17 +1,36 @@
 package vn.edu.hcmuaf.fit.bookstore.integration.vnpay;
 
-import lombok.Getter;
-import lombok.Setter;
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConfigurationProperties(prefix = "vnpay")
-@Getter
-@Setter
 public class VNPayConfig {
+
+    @Value("${vnpay.tmn-code}")
     private String tmnCode;
+
+    @Value("${vnpay.hash-secret}")
     private String hashSecret;
-    private String url;
+
+    @Value("${vnpay.url}")
+    private String vnpUrl;
+
+    @Value("${vnpay.return-url}")
     private String returnUrl;
+
+    public String getTmnCode() {
+        return tmnCode;
+    }
+
+    public String getHashSecret() {
+        return hashSecret;
+    }
+
+    public String getVnpUrl() {
+        return vnpUrl;
+    }
+
+    public String getReturnUrl() {
+        return returnUrl;
+    }
 }
