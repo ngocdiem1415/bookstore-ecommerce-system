@@ -16,8 +16,6 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-import static java.util.Arrays.stream;
-
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
@@ -26,6 +24,7 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final InvoiceDetailRepository invoiceDetailRepository;
     private final BookRepository bookRepository;
+    private final VNPayConfig vnPayConfig;
 
     public Payment findByInvoiceId(Integer invoiceId) {
         return paymentRepository.findByInvoice_InvoiceId(invoiceId);
@@ -52,14 +51,14 @@ public class PaymentService {
             Map<String, String> vnpParams = new HashMap<>();
             vnpParams.put("vnp_Version", "2.1.0");
             vnpParams.put("vnp_Command", "pay");
-            vnpParams.put("vnp_TmnCode", VNPayConfig.getTmnCode());
+            vnpParams.put("vnp_TmnCode", vnPayConfig.getTmnCode());
             vnpParams.put("vnp_Amount", String.valueOf(amount));
             vnpParams.put("vnp_CurrCode", "VND");
             vnpParams.put("vnp_TxnRef", String.valueOf(invoiceId));
             vnpParams.put("vnp_OrderInfo", "Thanh toan don hang: " + invoiceId);
             vnpParams.put("vnp_OrderType", "other");
             vnpParams.put("vnp_Locale", "vn");
-            vnpParams.put("vnp_ReturnUrl", VNPayConfig.getReturnUrl());
+            vnpParams.put("vnp_ReturnUrl", vnPayConfig.getReturnUrl());
             vnpParams.put("vnp_IpAddr", remoteAddr);
             SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
             Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT+7"));
@@ -88,10 +87,10 @@ public class PaymentService {
                     }
                 }
             }   
-            String secureHash = VNPayUtil.hmacSHA512(VNPayConfig.getHashSecret(), hashData.toString());
+            String secureHash = VNPayUtil.hmacSHA512(vnPayConfig.getHashSecret(), hashData.toString());
             query.append("&vnp_SecureHash=")
                     .append(secureHash);
-            return VNPayConfig.getVnpUrl() + "?" + query;
+            return vnPayConfig.getVnpUrl() + "?" + query;
         } catch (Exception e) {
             throw new RuntimeException(
                     "Error generating VNPay URL",
@@ -105,7 +104,7 @@ public class PaymentService {
         String secureHash = fields.get("vnp_SecureHash");
         fields.remove("vnp_SecureHash");
         fields.remove("vnp_SecureHashType");
-        String signValue = VNPayUtil.hashAllFields(fields);
+        String signValue = VNPayUtil.hashAllFields(fields, vnPayConfig.getHashSecret());
         if (!signValue.equals(secureHash)) {
             return false;
         }

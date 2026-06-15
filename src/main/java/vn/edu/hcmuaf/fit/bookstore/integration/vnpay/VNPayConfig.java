@@ -1,40 +1,36 @@
 package vn.edu.hcmuaf.fit.bookstore.integration.vnpay;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.*;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
 public class VNPayConfig {
-    private static final Properties properties = new Properties();
 
-    static {
-        try (InputStream input =
-                     VNPayConfig.class.getClassLoader()
-                             .getResourceAsStream("vnpay.properties")) {
+    @Value("${vnpay.tmn-code}")
+    private String tmnCode;
 
-            if (input == null) {
-                throw new RuntimeException("Cannot find db.properties");
-            }
+    @Value("${vnpay.hash-secret}")
+    private String hashSecret;
 
-            properties.load(input);
+    @Value("${vnpay.url}")
+    private String vnpUrl;
 
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to load VNPay config", e);
-        }
+    @Value("${vnpay.return-url}")
+    private String returnUrl;
+
+    public String getTmnCode() {
+        return tmnCode;
     }
 
-    public static String getTmnCode() {
-        return properties.getProperty("vnp_TmnCode");
+    public String getHashSecret() {
+        return hashSecret;
     }
 
-    public static String getHashSecret() {
-        return properties.getProperty("vnp_HashSecret");
+    public String getVnpUrl() {
+        return vnpUrl;
     }
 
-    public static String getVnpUrl() {
-        return properties.getProperty("vnp_Url");
-    }
-
-    public static String getReturnUrl() {
-        return properties.getProperty("vnp_ReturnUrl");
+    public String getReturnUrl() {
+        return returnUrl;
     }
 }

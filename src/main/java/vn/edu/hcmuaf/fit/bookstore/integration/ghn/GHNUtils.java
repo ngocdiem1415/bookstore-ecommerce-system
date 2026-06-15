@@ -2,6 +2,7 @@ package vn.edu.hcmuaf.fit.bookstore.integration.ghn;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -10,13 +11,20 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
+@Component
 public class GHNUtils {
 
-    public static JSONArray getJSONArrayFromGHN(String urlStr) throws IOException {
+    private final GHNConfig ghnConfig;
+
+    public GHNUtils(GHNConfig ghnConfig) {
+        this.ghnConfig = ghnConfig;
+    }
+
+    public JSONArray getJSONArrayFromGHN(String urlStr) throws IOException {
         URL url = new URL(urlStr);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("GET");
-        conn.setRequestProperty("Token", GHNConfig.getToken());
+        conn.setRequestProperty("Token", ghnConfig.getToken());
 
         BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
         StringBuilder json = new StringBuilder();
@@ -28,12 +36,12 @@ public class GHNUtils {
         return response.getJSONArray("data");
     }
 
-    public static JSONArray getJSONArrayFromGHNWithBody(String urlStr, JSONObject body) throws IOException {
+    public JSONArray getJSONArrayFromGHNWithBody(String urlStr, JSONObject body) throws IOException {
         URL url = new URL(urlStr);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
-        conn.setRequestProperty("Token", GHNConfig.getToken());
+        conn.setRequestProperty("Token", ghnConfig.getToken());
         conn.setRequestProperty("Content-Type", "application/json");
 
         OutputStream os = conn.getOutputStream();
