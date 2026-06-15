@@ -83,7 +83,7 @@ public class InvoiceMapper {
     private InvoiceDetailDTO toDetailDTO(InvoiceDetail detail) {
         if (detail == null) return null;
 
-        String thumbnail = "/img/default.png";
+        String thumbnail = "/img/product_imgs/default_image.png";
         String title = "";
         Integer bId = null;
 
@@ -92,7 +92,9 @@ public class InvoiceMapper {
             bId = detail.getBook().getBId();
             if (detail.getBook().getThumbnail() != null && detail.getBook().getThumbnail().getSourceImg() != null) {
                 thumbnail = detail.getBook().getThumbnail().getSourceImg();
-            } else if (detail.getBook().getImages().get(0) != null && detail.getBook().getImages().get(0).getSourceImg() != null) {
+            } else if (detail.getBook().getImages() != null
+                    && !detail.getBook().getImages().isEmpty()
+                    && detail.getBook().getImages().get(0).getSourceImg() != null) {
                 thumbnail = detail.getBook().getImages().get(0).getSourceImg();
             }
         }

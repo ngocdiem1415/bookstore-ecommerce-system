@@ -4,6 +4,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import lombok.RequiredArgsConstructor;
 import vn.edu.hcmuaf.fit.bookstore.integration.ghn.GHNConfig;
 import vn.edu.hcmuaf.fit.bookstore.integration.ghn.GHNUtils;
 
@@ -17,7 +18,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/ghn")
 public class GHNApiController {
-
     private final GHNConfig ghnConfig;
     private final GHNUtils ghnUtils;
 

@@ -60,7 +60,7 @@
                                 <tbody style="font-weight:lighter">
                                 <tr th:each="user : ${users}" th:data-testid="|admin-user-row-${user.uid}|">
                                     <td th:text="${user.uid}" data-testid="admin-user-id">1</td>
-                                    <td><img th:src="@{/img/Sample_User_Icon.png}" height="50" width="50"
+                                    <td><img th:src="@{/img/profile/Sample_User_Icon.png}" height="50" width="50"
                                              style="border-radius:50%" alt=""/></td>
                                     <td th:text="${user.username}" data-testid="admin-user-name">Username</td>
                                     <td th:text="${user.phone}" data-testid="admin-user-phone">0xxxxxxxxx</td>

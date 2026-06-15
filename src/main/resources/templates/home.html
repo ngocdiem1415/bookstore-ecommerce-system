@@ -56,7 +56,7 @@
                     <div class="tab-total">
                         <div class="product-wrapper">
                             <div class="product-img">
-                                <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg(): '/img/default-book.png'}"
+                                <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg(): '/img/product_imgs/default_image.png'}"
                                      th:alt="${book.getTitle()}" class="primary" style="width: 220px; height: 240px"/>
 
                                 <div class="overlay"></div>
@@ -135,7 +135,7 @@
                         </div>
                         <div class="banner-img-3" style="width:410px; border: none">
                             <a th:href="@{/books/{id}(id=${firstBook.getBId()})}">
-                                <img th:src="${firstBook.getThumbnail() != null ? firstBook.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                <img th:src="${firstBook.getThumbnail() != null ? firstBook.getThumbnail().getSourceImg() : '/img/product_imgs/default_image.png'}"
                                      alt="banner" class="img-fluid"/>
                             </a>
                         </div>
@@ -150,7 +150,7 @@
                                 <div class="bestseller-wrapper mb-30">
                                     <div class="product-img">
                                         <a th:href="@{/books/{id}(id=${pBook.getBId()})}">
-                                            <img th:src="${pBook.getThumbnail() != null ? pBook.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                            <img th:src="${pBook.getThumbnail() != null ? pBook.getThumbnail().getSourceImg() : '/img/product_imgs/default_image.png'}"
                                                  class="img-fluid" style="height:143px; width: 143px"/>
                                         </a>
                                     </div>
@@ -188,7 +188,7 @@
                                 <div class="product-wrapper">
                                     <div class="product-img">
                                         <a th:href="@{/books/{id}(id=${book.getBId()})}">
-                                            <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                            <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/product_imgs/default_image.png'}"
                                                  th:alt="${book.getTitle()}"
                                                  class="primary"
                                                  style="height:220px; width: 240px"/>
@@ -261,7 +261,7 @@
                                 <div class="product-wrapper">
                                     <div class="product-img">
                                         <a th:href="@{/books/{id}(id=${book.getBId()})}">
-                                            <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                            <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/product_imgs/default_image.png'}"
                                                  th:alt="${book.getTitle()}"
                                                  class="primary"
                                                  style="height:220px; width: 240px"/>
@@ -333,7 +333,7 @@
                                 <div class="product-wrapper">
                                     <div class="product-img">
                                         <a th:href="@{/books/{id}(id=${book.getBId()})}">
-                                            <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/default-book.png'}"
+                                            <img th:src="${book.getThumbnail() != null ? book.getThumbnail().getSourceImg() : '/img/product_imgs/default_image.png'}"
                                                  th:alt="${book.getTitle()}"
                                                  class="primary"
                                                  style="height:220px; width: 240px"/>

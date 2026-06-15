@@ -12,17 +12,42 @@ services:
       - SPRING_DATASOURCE_USERNAME=root
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_PROFILES_ACTIVE=prod
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL}
 
       # --- Cấu hình GMAIL mới ---
       - SPRING_MAIL_HOST=smtp.gmail.com
       - SPRING_MAIL_PORT=587
-      - SPRING_MAIL_USERNAME=ngocdiem31072004@gmail.com
-      - SPRING_MAIL_PASSWORD=${EMAIL}
+      - SPRING_MAIL_USERNAME=${GMAIL_USERNAME}
+      - SPRING_MAIL_PASSWORD=${GMAIL_APP_PASSWORD}
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_PROTOCOLS=TLSv1.2
+
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+
+      - GHN_TOKEN=${GHN_TOKEN}
+      - GHN_SHOP_ID=${GHN_SHOP_ID}
+      - GHN_SHOP_ADDRESS=${GHN_SHOP_ADDRESS}
+      - GHN_SHOP_PROVINCE_ID=${GHN_SHOP_PROVINCE_ID:-202}
+      - GHN_SHOP_DISTRICT_ID=${GHN_SHOP_DISTRICT_ID}
+      - GHN_SHOP_WARD_CODE=${GHN_SHOP_WARD_CODE}
+
+      - VNPAY_TMN_CODE=${VNPAY_TMN_CODE}
+      - VNPAY_HASH_SECRET=${VNPAY_HASH_SECRET}
+      - VNPAY_URL=${VNPAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      - VNPAY_RETURN_URL=${PUBLIC_BASE_URL}/vnpay_return
     depends_on:
       mysql:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health | grep -q '\"status\":\"UP\"'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     restart: always
 
   mysql:

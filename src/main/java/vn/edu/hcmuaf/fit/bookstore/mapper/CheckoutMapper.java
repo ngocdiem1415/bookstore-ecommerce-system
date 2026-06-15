@@ -34,7 +34,7 @@ public class CheckoutMapper {
 
                     Integer promotionId = item.getBook().getPromotion() != null ? item.getBook().getPromotion().getPromotionId() : 0;
 
-                    String thumbnail = "/img/default.png";
+                    String thumbnail = "/img/product_imgs/default_image.png";
                     if (item.getBook().getThumbnail() != null && item.getBook().getThumbnail().getSourceImg() != null) {
                         thumbnail = item.getBook().getThumbnail().getSourceImg();
                     }
