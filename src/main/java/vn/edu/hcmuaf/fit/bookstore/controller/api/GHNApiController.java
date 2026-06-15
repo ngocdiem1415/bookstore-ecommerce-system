@@ -17,11 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ghn")
-@RequiredArgsConstructor
 public class GHNApiController {
-    private final GHNConfig ghnConfig;
-    private final GHNUtils ghnUtils;
-
     private final GHNConfig ghnConfig;
     private final GHNUtils ghnUtils;
 
