@@ -40,7 +40,7 @@ public class PaymentService {
     }
 
     public String generateVNPayUrl(Integer invoiceId, String remoteAddr) {
-        invoiceRepository.findById(invoiceId)
+        Invoice invoice = invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
         Payment payment = paymentRepository.findByInvoice_InvoiceId(invoiceId);
         if (payment == null) {
@@ -90,7 +90,7 @@ public class PaymentService {
             String secureHash = VNPayUtil.hmacSHA512(vnPayConfig.getHashSecret(), hashData.toString());
             query.append("&vnp_SecureHash=")
                     .append(secureHash);
-            return vnPayConfig.getUrl() + "?" + query;
+            return vnPayConfig.getVnpUrl() + "?" + query;
         } catch (Exception e) {
             throw new RuntimeException(
                     "Error generating VNPay URL",
