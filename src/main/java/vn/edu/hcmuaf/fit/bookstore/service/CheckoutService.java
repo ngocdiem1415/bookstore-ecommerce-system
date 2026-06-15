@@ -103,14 +103,14 @@ public class CheckoutService {
             cartItemRepository.delete(item);
         }
         cartRepository.save(cart);
+        boolean isCod = "COD".equals(request.getPaymentMethod());
 
-        PaymentStatus status = ("COD".equals(request.getPaymentMethod() ) ? PaymentStatus.Pending : PaymentStatus.Completed)  ;
         Payment payment = new Payment();
         payment.setInvoice(invoice);
         payment.setAmount(totalAmount.add(shippingFee));
         payment.setPaymentDate(LocalDateTime.now());
-        payment.setPaymentMethod("COD".equals(request.getPaymentMethod()) ? 1 : 2);
-        payment.setPaymentStatus(status);
+        payment.setPaymentMethod(isCod ? 1 : 2);
+        payment.setPaymentStatus(PaymentStatus.Pending);
         paymentRepository.save(payment);
 
         return invoice.getInvoiceId();
