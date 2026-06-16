@@ -61,7 +61,7 @@ public class VerifyEmailController {
 //        String verifyCode = RandomCode.randomCode();
         String verifyCode = "123456";
         verifyEmailService.saveVerifyEmail(email, verifyCode);
-        emailService.sendVerificationCode(email, verifyCode);
+//        emailService.sendVerificationCode(email, verifyCode);
 
         logService.insert(new Log(userId, sessionId, ip, LogLevel.INFO, "email",
                 "SEND_VERIFY_CODE", true, "Email: " + email, null));

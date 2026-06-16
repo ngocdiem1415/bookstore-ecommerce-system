@@ -83,7 +83,7 @@ public class UserService {
 
 //        String verifyCode = RandomCode.randomCode();
         String verifyCode = "123456";
-        emailService.sendVerificationCode(user.getEmail(), verifyCode);
+//        emailService.sendVerificationCode(user.getEmail(), verifyCode);
         verifyEmailService.saveVerifyEmail(req.getEmail(), verifyCode);
     }
 
