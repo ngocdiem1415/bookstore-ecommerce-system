@@ -84,9 +84,17 @@
                             class="container-product-content-inner__right-inner-center-product"
                             data-testid="order-list-item">
                             <div>
-                                <div class="container-product-content-inner__right-inner-center-product__header">
+                                <div class="container-product-content-inner__right-inner-center-product__header"
+                                style="display: flex;justify-content: space-between;align-items: center;width: 100%;">
                                     <h3 class="container-product-content-inner__right-inner-center-product__header-title"
-                                        th:text="${invoice.status}" data-testid="order-item-status">
+                                        th:text="${invoice.getInvoiceId()}"
+                                        data-testid="invoice-order-id">
+                                        Mã đơn hàng
+                                    </h3>
+
+                                    <h3 class="container-product-content-inner__right-inner-center-product__header-title"
+                                        th:text="${invoice.status}"
+                                        data-testid="order-item-status">
                                         Trạng thái
                                     </h3>
                                 </div>
