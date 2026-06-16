@@ -81,8 +81,8 @@ jobs:
             # Chúng ta dùng "export" để Docker Compose trên server hiểu được các biến này
             export GITHUB_REPOSITORY=$LOWER_REPO
             export DB_PASSWORD='${{ secrets.DB_PASSWORD }}'
-            export GMAIL_USERNAME='${{ secrets.GMAIL_USERNAME }}'
-            export GMAIL_APP_PASSWORD='${{ secrets.GMAIL_APP_PASSWORD }}'
+            export GMAIL_USERNAME='${{ secrets.SPRING_MAIL_USERNAME }}'
+            export GMAIL_APP_PASSWORD='${{ secrets.SPRING_MAIL_PASSWORD }}'
             export PUBLIC_BASE_URL='${{ secrets.PUBLIC_BASE_URL }}'
             export CLOUDINARY_CLOUD_NAME='${{ secrets.CLOUDINARY_CLOUD_NAME }}'
             export CLOUDINARY_API_KEY='${{ secrets.CLOUDINARY_API_KEY }}'
