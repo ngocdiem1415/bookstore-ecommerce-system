@@ -58,17 +58,13 @@ jobs:
           script: |
             set -euo pipefail
 
-            # Tạo thư mục nếu chưa có
             mkdir -p /app/ecommerce-web
             cd /app/ecommerce-web
-            
-            # 1. Chuyển tên Repo về chữ thường (Quan trọng)
+
             LOWER_REPO=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-            
-            # 2. Đăng nhập vào Registry
+
             echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            
-            # 3. Tải file docker-compose.yml mới nhất
+
             curl -fsSL \
               -H "Authorization: Bearer ${{ github.token }}" \
               -H "Accept: application/vnd.github.raw" \
@@ -76,9 +72,7 @@ jobs:
               -o docker-compose.yml.tmp
             grep -q '^services:' docker-compose.yml.tmp
             mv docker-compose.yml.tmp docker-compose.yml
-            
-            # 4. Chạy Docker Compose và truyền TRỰC TIẾP các biến vào
-            # Chúng ta dùng "export" để Docker Compose trên server hiểu được các biến này
+
             export GITHUB_REPOSITORY=$LOWER_REPO
             export DB_PASSWORD='${{ secrets.DB_PASSWORD }}'
             export SPRING_MAIL_USERNAME='${{ secrets.SPRING_MAIL_USERNAME }}'
@@ -96,7 +90,7 @@ jobs:
             export VNPAY_TMN_CODE='${{ secrets.VNPAY_TMN_CODE }}'
             export VNPAY_HASH_SECRET='${{ secrets.VNPAY_HASH_SECRET }}'
             export VNPAY_URL='${{ secrets.VNPAY_URL }}'
-            
+
             docker compose config >/dev/null
             docker compose pull
             docker compose up -d --build
@@ -112,5 +106,16 @@ jobs:
               i=$((i + 1))
               sleep 5
             done
+
             echo "Checking packaged fallback image..."
             curl -fsS http://localhost/img/product_imgs/default_image.png -o /dev/null
+
+      - name: Trigger automation tests
+        if: success()
+        run: |
+          curl -L -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.AUTOMATION_TEST_PAT }}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/ngocdiem1415/bookstore-automation-testing/actions/workflows/cicd-tests.yml/dispatches \
+            -d '{"ref":"cicd","inputs":{"deploy_sha":"${{ github.sha }}","deploy_url":"${{ secrets.PUBLIC_BASE_URL }}","trigger_source":"web-deploy"}}'
