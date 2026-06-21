@@ -140,11 +140,15 @@
     document.getElementById('saveDiscountBtn').addEventListener('click',function(){
         const name=document.getElementById('disName').value.trim();
         if(!name){alert('Nhập tên CTKM!');return;}
+       
         const discountValue=Number(document.getElementById('disValue').value);
         const startDate=document.getElementById('disFrom').value;
         const endDate=document.getElementById('disTo').value;
+
         if(Number.isNaN(discountValue)||discountValue<0||discountValue>100){alert('Gia tri giam phai tu 0 den 100!');return;}
+        
         if(startDate&&endDate&&startDate>endDate){alert('Ngay bat dau khong duoc sau ngay ket thuc!');return;}
+        
         const url=editDisId?`/api/admin/discounts/${editDisId}`:'/api/admin/discounts';
         const method=editDisId?'PUT':'POST';
         fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({promotionName:name,discountValue:discountValue,startDate:startDate,endDate:endDate})})

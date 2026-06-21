@@ -11,18 +11,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * AdminMapper — convert Entity ↔ DTO cho tầng admin.
- *
- * Vai trò:
- *  - toEntity: Request DTO → Entity (khi admin tạo/sửa resource)
- *  - toResponseDTO: Entity → Response DTO (khi trả dữ liệu về frontend)
- *
- * Tại sao cần Mapper riêng cho admin?
- *  - BookMapper hiện có chỉ phục vụ storefront (toFilterResponseDTO)
- *  - Admin cần các field khác: stockQuantity, categoryName, status...
- *  - Tách riêng tránh breaking change cho BookMapper đang dùng ở nhiều nơi
- */
 @Component
 public class AdminMapper {
 
@@ -42,10 +30,6 @@ public class AdminMapper {
         return b;
     }
 
-    /**
-     * Book entity → AdminBookResponseDTO.
-     * Chỉ expose field cần thiết, tránh serialize lazy collections.
-     */
     public AdminBookResponseDTO toBookResponseDTO(Book book) {
         if (book == null) return null;
         AdminBookResponseDTO dto = new AdminBookResponseDTO();
@@ -58,19 +42,16 @@ public class AdminMapper {
         dto.setStockQuantity(book.getStockQuantity());
         dto.setSoldQuantity(book.getSoldQuantity());
 
-        // Lấy tên danh mục (nếu đã load)
         if (book.getCategory() != null) {
             dto.setCategoryId(book.getCategory().getCategoryId());
             dto.setCategoryName(book.getCategory().getCategoryName());
         }
 
-        // Lấy tên NXB (pName theo entity Publisher.java)
         if (book.getPublisher() != null) {
             dto.setPublisherId(book.getPublisher().getPId());
             dto.setPublisherName(book.getPublisher().getPName());
         }
 
-        // Lấy CTKM
         if (book.getPromotion() != null) {
             dto.setPromotionId(book.getPromotion().getPromotionId());
             dto.setPromotionName(book.getPromotion().getPromotionName());
@@ -85,7 +66,6 @@ public class AdminMapper {
         dto.setDescription(book.getDescription());
         dto.setUpdatedAt(book.getUpdateAt());
 
-        // Lấy URL thumbnail bằng cách duyệt qua transient thumbnail hoặc danh sách images
         dto.setThumbnail(getBookThumbnailUrl(book));
 
         if (book.getImages() != null) {
@@ -98,18 +78,12 @@ public class AdminMapper {
         return dto;
     }
 
-    /** Danh sách Book → Danh sách AdminBookResponseDTO */
     public List<AdminBookResponseDTO> toBookResponseDTOList(List<Book> books) {
         if (books == null) return Collections.emptyList();
         return books.stream().map(this::toBookResponseDTO).collect(Collectors.toList());
     }
 
-    /**
-     * Invoice entity → AdminOrderResponseDTO.
-     *
-     * Không expose: User.password, User.verificationCode
-     * Payment: lấy từ invoiceDetails (nếu cần tổng tiền phải tính thủ công)
-     */
+
     public AdminOrderResponseDTO toOrderResponseDTO(Invoice invoice) {
         if (invoice == null) return null;
         AdminOrderResponseDTO dto = new AdminOrderResponseDTO();
@@ -120,11 +94,9 @@ public class AdminMapper {
         dto.setOrderDate(invoice.getOrderDate());
         dto.setShippingFee(invoice.getShippingFee());
 
-        // Trạng thái đơn: trả String thay vì enum raw
         if (invoice.getStatus() != null)
             dto.setStatus(invoice.getStatus().name());
 
-        // Tính tổng tiền từ chi tiết đơn hàng
         if (invoice.getInvoiceDetails() != null) {
             BigDecimal total = invoice.getInvoiceDetails().stream()
                     .map(d -> d.getUnitPrice().multiply(BigDecimal.valueOf(d.getQuantity())))
@@ -133,13 +105,11 @@ public class AdminMapper {
                     ? invoice.getShippingFee() : BigDecimal.ZERO));
         }
 
-        // Thông tin khách hàng — tối thiểu, không lộ password
         if (invoice.getUser() != null) {
             dto.setUserId(invoice.getUser().getUid());
             dto.setUsername(invoice.getUser().getUsername());
         }
 
-        // Lấy thông tin thanh toán từ OneToOne payment mới thêm
         if (invoice.getPayment() != null) {
             Integer method = invoice.getPayment().getPaymentMethod();
             dto.setPaymentMethod(method != null && method == 2 ? "VNPAY" : "COD");
@@ -200,14 +170,6 @@ public class AdminMapper {
         return users.stream().map(this::toUserResponseDTO).collect(Collectors.toList());
     }
 
-    // =========================================================
-    // PROMOTION — parse date từ DTO
-    // =========================================================
-
-    /**
-     * Parse String "yyyy-MM-dd" → LocalDateTime 00:00.
-     * Tập trung tại Mapper thay vì rải rác trong Controller.
-     */
     public LocalDateTime parseDate(String dateStr) {
         if (dateStr == null || dateStr.isBlank()) return null;
         try {

@@ -1,6 +1,7 @@
 package vn.edu.hcmuaf.fit.bookstore.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hcmuaf.fit.bookstore.entity.*;
@@ -23,6 +24,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PaymentService {
     private static final ZoneId VNPAY_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final DateTimeFormatter VNPAY_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
@@ -77,6 +79,16 @@ public class PaymentService {
             String hashData = VNPayUtil.buildHashData(vnpParams);
             String query = VNPayUtil.buildQueryString(vnpParams);
             String secureHash = VNPayUtil.hmacSHA512(vnPayConfig.getHashSecret(), hashData);
+            log.info(
+                    "VNPay create-url invoiceId={}, amount={}, returnUrl={}, createDate={}, expireDate={}, hashData={}, secureHash={}",
+                    invoiceId,
+                    vnpParams.get("vnp_Amount"),
+                    vnPayConfig.getReturnUrl(),
+                    vnpParams.get("vnp_CreateDate"),
+                    vnpParams.get("vnp_ExpireDate"),
+                    hashData,
+                    maskHash(secureHash)
+            );
             query += "&vnp_SecureHash=" + secureHash;
             return vnPayConfig.getVnpUrl() + "?" + query;
         } catch (Exception e) {
@@ -92,33 +104,58 @@ public class PaymentService {
         Map<String, String> vnpFields = new HashMap<>(fields);
         String secureHash = vnpFields.get("vnp_SecureHash");
         if (secureHash == null || secureHash.isBlank()) {
+            log.warn("VNPay return missing secure hash, params={}", safeParams(vnpFields));
             return false;
         }
         String signValue = VNPayUtil.hashAllFields(vnpFields, vnPayConfig.getHashSecret());
         if (!signValue.equals(secureHash)) {
+            log.warn(
+                    "VNPay return invalid signature txnRef={}, responseCode={}, transactionStatus={}, hashData={}, expectedHash={}, actualHash={}, params={}",
+                    vnpFields.get("vnp_TxnRef"),
+                    vnpFields.get("vnp_ResponseCode"),
+                    vnpFields.get("vnp_TransactionStatus"),
+                    VNPayUtil.buildHashData(vnpFields),
+                    maskHash(signValue),
+                    maskHash(secureHash),
+                    safeParams(vnpFields)
+            );
             return false;
         }
         Integer invoiceId;
         try {
             invoiceId = Integer.parseInt(vnpFields.get("vnp_TxnRef"));
         } catch (NumberFormatException e) {
+            log.warn("VNPay return invalid txnRef={}, params={}", vnpFields.get("vnp_TxnRef"), safeParams(vnpFields));
             return false;
         }
         Invoice invoice = invoiceRepository.findById(invoiceId).orElse(null);
         if (invoice == null) {
+            log.warn("VNPay return invoice not found invoiceId={}, params={}", invoiceId, safeParams(vnpFields));
             return false;
         }
         Payment payment = paymentRepository.findByInvoice_InvoiceId(invoiceId);
 
         if (payment != null && payment.getPaymentStatus() == PaymentStatus.Completed) {
+            log.info("VNPay return ignored because payment already completed invoiceId={}", invoiceId);
             return true;
         }
         if (payment != null && payment.getPaymentStatus() == PaymentStatus.Failed) {
+            log.info("VNPay return ignored because payment already failed invoiceId={}", invoiceId);
             return false;
         }
 
         boolean paymentSuccess = "00".equals(vnpFields.get("vnp_ResponseCode"))
                 && "00".equals(vnpFields.get("vnp_TransactionStatus"));
+        log.info(
+                "VNPay return valid signature invoiceId={}, success={}, responseCode={}, transactionStatus={}, bankCode={}, transactionNo={}, amount={}",
+                invoiceId,
+                paymentSuccess,
+                vnpFields.get("vnp_ResponseCode"),
+                vnpFields.get("vnp_TransactionStatus"),
+                vnpFields.get("vnp_BankCode"),
+                vnpFields.get("vnp_TransactionNo"),
+                vnpFields.get("vnp_Amount")
+        );
         if (paymentSuccess) {
             invoice.setStatus(OrderStatus.Pending);
             if (payment != null) {
@@ -137,6 +174,21 @@ public class PaymentService {
         invoiceRepository.save(invoice);
         restoreInventory(invoiceId);
         return false;
+    }
+
+    private String maskHash(String hash) {
+        if (hash == null || hash.length() <= 12) {
+            return hash;
+        }
+        return hash.substring(0, 6) + "..." + hash.substring(hash.length() - 6);
+    }
+
+    private Map<String, String> safeParams(Map<String, String> params) {
+        Map<String, String> safe = new HashMap<>(params);
+        if (safe.containsKey("vnp_SecureHash")) {
+            safe.put("vnp_SecureHash", maskHash(safe.get("vnp_SecureHash")));
+        }
+        return safe;
     }
 
     private void restoreInventory(Integer invoiceId) {
