@@ -4,9 +4,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hcmuaf.fit.bookstore.entity.*;
+import vn.edu.hcmuaf.fit.bookstore.entity.cart.Cart;
+import vn.edu.hcmuaf.fit.bookstore.entity.cart.CartItem;
+import vn.edu.hcmuaf.fit.bookstore.entity.cart.CartItemId;
 import vn.edu.hcmuaf.fit.bookstore.integration.vnpay.VNPayConfig;
 import vn.edu.hcmuaf.fit.bookstore.integration.vnpay.VNPayUtil;
 import vn.edu.hcmuaf.fit.bookstore.repository.BookRepository;
+import vn.edu.hcmuaf.fit.bookstore.repository.CartItemRepository;
+import vn.edu.hcmuaf.fit.bookstore.repository.CartRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceDetailRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.PaymentRepository;
@@ -26,6 +31,8 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final InvoiceDetailRepository invoiceDetailRepository;
     private final BookRepository bookRepository;
+    private final CartRepository cartRepository;
+    private final CartItemRepository cartItemRepository;
     private final VNPayConfig vnPayConfig;
 
     public Payment findByInvoiceId(Integer invoiceId) {
@@ -119,6 +126,7 @@ public class PaymentService {
                 paymentRepository.save(payment);
             }
             invoiceRepository.save(invoice);
+            removePaidItemsFromCart(invoiceId, invoice);
             return true;
         }
         invoice.setStatus(OrderStatus.Cancelled);
@@ -140,5 +148,34 @@ public class PaymentService {
             book.setSoldQuantity(Math.max(0, sold - detail.getQuantity()));
             bookRepository.save(book);
         }
+    }
+
+    private void removePaidItemsFromCart(Integer invoiceId, Invoice invoice) {
+        Optional<Cart> optionalCart = cartRepository.findByUser(invoice.getUser());
+        if (optionalCart.isEmpty()) {
+            return;
+        }
+
+        Cart cart = optionalCart.get();
+        List<InvoiceDetail> details = invoiceDetailRepository.findByInvoice_InvoiceId(invoiceId);
+        for (InvoiceDetail detail : details) {
+            Integer bookId = detail.getBook().getBId();
+            CartItemId cartItemId = new CartItemId(cart.getCartId(), bookId);
+            Optional<CartItem> optionalItem = cartItemRepository.findById(cartItemId);
+            if (optionalItem.isEmpty()) {
+                continue;
+            }
+
+            CartItem item = optionalItem.get();
+            int remainingQuantity = item.getQuantity() - detail.getQuantity();
+            if (remainingQuantity > 0) {
+                item.setQuantity(remainingQuantity);
+                cartItemRepository.save(item);
+            } else {
+                cart.getItems().remove(item);
+                cartItemRepository.delete(item);
+            }
+        }
+        cartRepository.save(cart);
     }
 }
