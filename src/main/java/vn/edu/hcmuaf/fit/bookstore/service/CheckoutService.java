@@ -99,11 +99,11 @@ public class CheckoutService {
             detail.setUnitPrice(price);
             invoiceDetailRepository.save(detail);
 
-            cart.getItems().remove(item);
-            cartItemRepository.delete(item);
         }
-        cartRepository.save(cart);
         boolean isCod = "COD".equals(request.getPaymentMethod());
+        if (isCod) {
+            removeSelectedItemsFromCart(cart, selectedItems);
+        }
 
         Payment payment = new Payment();
         payment.setInvoice(invoice);
@@ -114,5 +114,13 @@ public class CheckoutService {
         paymentRepository.save(payment);
 
         return invoice.getInvoiceId();
+    }
+
+    private void removeSelectedItemsFromCart(Cart cart, List<CartItem> selectedItems) {
+        for (CartItem item : selectedItems) {
+            cart.getItems().remove(item);
+            cartItemRepository.delete(item);
+        }
+        cartRepository.save(cart);
     }
 }
