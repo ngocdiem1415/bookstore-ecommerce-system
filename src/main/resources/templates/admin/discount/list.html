@@ -45,7 +45,7 @@
                             <tr th:each="promo : ${discounts}" th:data-testid="|admin-discount-row-${promo.promotionId}|">
                                 <td th:text="${promo.promotionId}" data-testid="admin-discount-id">1</td>
                                 <td th:text="${promo.promotionName}" data-testid="admin-discount-name">Tên CTKM</td>
-                                <td th:text="${promo.discountValue != null ? promo.discountValue + '%' : ''}" data-testid="admin-discount-value">0%</td>
+                                <td th:text="${#numbers.formatDecimal(promo.discount * 100, 0, 'COMMA', 2, 'POINT')} + '%'" data-testid="admin-discount-value">0%</td>
                                 <td th:text="${promo.startDate != null ? #temporals.format(promo.startDate,'dd/MM/yyyy') : ''}" data-testid="admin-discount-start">-</td>
                                 <td th:text="${promo.endDate   != null ? #temporals.format(promo.endDate,  'dd/MM/yyyy') : ''}" data-testid="admin-discount-end">-</td>
                                 <td data-testid="admin-discount-status">
@@ -56,7 +56,9 @@
                                     <button class="btn btn-edit m-0 p-0 me-1 btn-edit-discount"
                                             th:data-id="${promo.promotionId}"
                                             th:data-name="${promo.promotionName}"
-                                            th:data-value="${promo.discountValue}"
+                                            th:data-value="${promo.discount * 100}"
+                                            th:data-start="${promo.startDate != null ? #temporals.format(promo.startDate, 'yyyy-MM-dd') : ''}"
+                                            th:data-end="${promo.endDate != null ? #temporals.format(promo.endDate, 'yyyy-MM-dd') : ''}"
                                             th:data-testid="|admin-edit-discount-${promo.promotionId}-btn|">
                                         <i class="fa-regular fa-pen-to-square fa-lg mx-2" style="color:#236844"></i>
                                     </button>
@@ -131,14 +133,21 @@
         document.getElementById('disId').value=this.dataset.id;
         document.getElementById('disName').value=this.dataset.name;
         document.getElementById('disValue').value=this.dataset.value;
+        document.getElementById('disFrom').value=this.dataset.start || '';
+        document.getElementById('disTo').value=this.dataset.end || '';
         discModal.show();
     }));
     document.getElementById('saveDiscountBtn').addEventListener('click',function(){
         const name=document.getElementById('disName').value.trim();
         if(!name){alert('Nhập tên CTKM!');return;}
+        const discountValue=Number(document.getElementById('disValue').value);
+        const startDate=document.getElementById('disFrom').value;
+        const endDate=document.getElementById('disTo').value;
+        if(Number.isNaN(discountValue)||discountValue<0||discountValue>100){alert('Gia tri giam phai tu 0 den 100!');return;}
+        if(startDate&&endDate&&startDate>endDate){alert('Ngay bat dau khong duoc sau ngay ket thuc!');return;}
         const url=editDisId?`/api/admin/discounts/${editDisId}`:'/api/admin/discounts';
         const method=editDisId?'PUT':'POST';
-        fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({promotionName:name,discountValue:document.getElementById('disValue').value,startDate:document.getElementById('disFrom').value,endDate:document.getElementById('disTo').value})})
+        fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({promotionName:name,discountValue:discountValue,startDate:startDate,endDate:endDate})})
         .then(res=>{discModal.hide();if(res.ok){showNoti(editDisId?'Đã cập nhật!':'Đã thêm!','success');setTimeout(()=>location.reload(),1200);}else showNoti('Thất bại!','danger');});
     });
     document.querySelectorAll('.btn-delete-discount').forEach(btn=>btn.addEventListener('click',function(){delDisId=this.dataset.id;document.getElementById('deleteDiscountName').textContent=this.dataset.name;delModal.show();}));
