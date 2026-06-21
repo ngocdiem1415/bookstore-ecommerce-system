@@ -1,6 +1,7 @@
 package vn.edu.hcmuaf.fit.bookstore.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hcmuaf.fit.bookstore.dto.request.CheckoutProcessRequestDTO;
@@ -24,6 +25,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CheckoutService {
     private final CartService cartService;
     private final InvoiceRepository invoiceRepository;
@@ -102,7 +104,10 @@ public class CheckoutService {
         }
         boolean isCod = "COD".equals(request.getPaymentMethod());
         if (isCod) {
+            log.info("Checkout completed with COD invoiceId={}, userId={}, removeCartItems=true", invoice.getInvoiceId(), user.getUid());
             removeSelectedItemsFromCart(cart, selectedItems);
+        } else {
+            log.info("Checkout created VNPay invoiceId={}, userId={}, removeCartItems=false", invoice.getInvoiceId(), user.getUid());
         }
 
         Payment payment = new Payment();
