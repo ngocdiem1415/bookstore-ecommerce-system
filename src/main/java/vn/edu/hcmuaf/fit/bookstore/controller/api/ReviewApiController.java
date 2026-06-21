@@ -43,13 +43,12 @@ public class ReviewApiController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invoice is not completed");
         }
 
-        // Check if already reviewed
         boolean hasReviewed = reviewService.hasReviewedInvoice(user.getUid(), invoiceId);
         if (hasReviewed) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invoice already reviewed");
         }
 
-        // Create reviews
+        // tạo reviews
         for (ReviewRequestDTO request : reviewRequests) {
             Book book = bookRepository.findById(request.getBookId()).orElse(null);
             if (book == null) {

@@ -57,8 +57,8 @@ public class CheckoutMapper {
             }
         }
 
-        // Return null if NO matching items found (Will be caught by Service)
-        if (items.isEmpty()) {
+        // Trả về null nếu KHÔNG tìm thấy mục nào phù hợp
+         if (items.isEmpty()) {
             return null;
         }
 

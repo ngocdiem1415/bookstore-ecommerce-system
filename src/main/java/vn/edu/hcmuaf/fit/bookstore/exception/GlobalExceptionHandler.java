@@ -52,7 +52,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public Object handle500(Exception ex, HttpServletRequest request) {
-        ex.printStackTrace(); // Print stack trace to diagnose root cause
+        ex.printStackTrace(); 
         if (isApiRequest(request)) {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
