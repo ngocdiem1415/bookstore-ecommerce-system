@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
@@ -56,24 +57,53 @@ public class VNPayUtil {
     }
 
     public static String hashAllFields(Map<String, String> fields, String hashSecret) {
+        return hmacSHA512(
+                hashSecret,
+                buildHashData(fields)
+        );
+    }
+
+    public static String buildHashData(Map<String, String> fields) {
         List<String> fieldNames = new ArrayList<>(fields.keySet());
         Collections.sort(fieldNames);
         StringBuilder hashData = new StringBuilder();
         for (String fieldName : fieldNames) {
+            if ("vnp_SecureHash".equals(fieldName) || "vnp_SecureHashType".equals(fieldName)) {
+                continue;
+            }
             String fieldValue = fields.get(fieldName);
             if (fieldValue != null && !fieldValue.isEmpty()) {
                 if (hashData.length() > 0) {
                     hashData.append("&");
                 }
-                hashData.append(fieldName)
+                hashData.append(encode(fieldName))
                         .append("=")
-                        .append(fieldValue);
+                        .append(encode(fieldValue));
             }
         }
-        return hmacSHA512(
-                hashSecret,
-                hashData.toString()
-        );
+        return hashData.toString();
+    }
+
+    public static String buildQueryString(Map<String, String> fields) {
+        List<String> fieldNames = new ArrayList<>(fields.keySet());
+        Collections.sort(fieldNames);
+        StringBuilder query = new StringBuilder();
+        for (String fieldName : fieldNames) {
+            String fieldValue = fields.get(fieldName);
+            if (fieldValue != null && !fieldValue.isEmpty()) {
+                if (query.length() > 0) {
+                    query.append("&");
+                }
+                query.append(encode(fieldName))
+                        .append("=")
+                        .append(encode(fieldValue));
+            }
+        }
+        return query.toString();
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     public static String getIpAddress(HttpServletRequest request) {

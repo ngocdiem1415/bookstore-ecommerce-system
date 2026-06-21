@@ -11,14 +11,16 @@ import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceDetailRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.InvoiceRepository;
 import vn.edu.hcmuaf.fit.bookstore.repository.PaymentRepository;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
+    private static final ZoneId VNPAY_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final DateTimeFormatter VNPAY_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
     private final InvoiceRepository invoiceRepository;
     private final PaymentRepository paymentRepository;
@@ -60,36 +62,15 @@ public class PaymentService {
             vnpParams.put("vnp_Locale", "vn");
             vnpParams.put("vnp_ReturnUrl", vnPayConfig.getReturnUrl());
             vnpParams.put("vnp_IpAddr", remoteAddr);
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
-            Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT+7"));
-            vnpParams.put("vnp_CreateDate", formatter.format(calendar.getTime()));
-            calendar.add(Calendar.MINUTE, 15);
-            vnpParams.put("vnp_ExpireDate", formatter.format(calendar.getTime()));
-            List<String> fieldNames = new ArrayList<>(vnpParams.keySet());
-            Collections.sort(fieldNames);
-            StringBuilder hashData = new StringBuilder();
-            StringBuilder query = new StringBuilder();
-            Iterator<String> iterator = fieldNames.iterator();
-            while (iterator.hasNext()) {
-                String fieldName = iterator.next();
-                String fieldValue = vnpParams.get(fieldName);
-                if (fieldValue != null
-                        && !fieldValue.isEmpty()) {
-                    hashData.append(fieldName)
-                            .append("=")
-                            .append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
-                    query.append(URLEncoder.encode(fieldName, StandardCharsets.US_ASCII))
-                            .append("=")
-                            .append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
-                    if (iterator.hasNext()) {
-                        hashData.append("&");
-                        query.append("&");
-                    }
-                }
-            }   
-            String secureHash = VNPayUtil.hmacSHA512(vnPayConfig.getHashSecret(), hashData.toString());
-            query.append("&vnp_SecureHash=")
-                    .append(secureHash);
+
+            ZonedDateTime createDate = ZonedDateTime.now(VNPAY_ZONE);
+            vnpParams.put("vnp_CreateDate", createDate.format(VNPAY_DATE_FORMATTER));
+            vnpParams.put("vnp_ExpireDate", createDate.plusMinutes(15).format(VNPAY_DATE_FORMATTER));
+
+            String hashData = VNPayUtil.buildHashData(vnpParams);
+            String query = VNPayUtil.buildQueryString(vnpParams);
+            String secureHash = VNPayUtil.hmacSHA512(vnPayConfig.getHashSecret(), hashData);
+            query += "&vnp_SecureHash=" + secureHash;
             return vnPayConfig.getVnpUrl() + "?" + query;
         } catch (Exception e) {
             throw new RuntimeException(
@@ -101,22 +82,38 @@ public class PaymentService {
 
     @Transactional
     public boolean processVnpayReturn(Map<String, String> fields) {
-        String secureHash = fields.get("vnp_SecureHash");
-        fields.remove("vnp_SecureHash");
-        fields.remove("vnp_SecureHashType");
-        String signValue = VNPayUtil.hashAllFields(fields, vnPayConfig.getHashSecret());
+        Map<String, String> vnpFields = new HashMap<>(fields);
+        String secureHash = vnpFields.get("vnp_SecureHash");
+        if (secureHash == null || secureHash.isBlank()) {
+            return false;
+        }
+        String signValue = VNPayUtil.hashAllFields(vnpFields, vnPayConfig.getHashSecret());
         if (!signValue.equals(secureHash)) {
             return false;
         }
-        Integer invoiceId = Integer.parseInt(fields.get("vnp_TxnRef"));
+        Integer invoiceId;
+        try {
+            invoiceId = Integer.parseInt(vnpFields.get("vnp_TxnRef"));
+        } catch (NumberFormatException e) {
+            return false;
+        }
         Invoice invoice = invoiceRepository.findById(invoiceId).orElse(null);
         if (invoice == null) {
             return false;
         }
         Payment payment = paymentRepository.findByInvoice_InvoiceId(invoiceId);
-        if ("00".equals(
-                fields.get("vnp_TransactionStatus"))) {
-            invoice.setStatus(OrderStatus.Shipping);
+
+        if (payment != null && payment.getPaymentStatus() == PaymentStatus.Completed) {
+            return true;
+        }
+        if (payment != null && payment.getPaymentStatus() == PaymentStatus.Failed) {
+            return false;
+        }
+
+        boolean paymentSuccess = "00".equals(vnpFields.get("vnp_ResponseCode"))
+                && "00".equals(vnpFields.get("vnp_TransactionStatus"));
+        if (paymentSuccess) {
+            invoice.setStatus(OrderStatus.Pending);
             if (payment != null) {
                 payment.setPaymentStatus(PaymentStatus.Completed);
                 paymentRepository.save(payment);
