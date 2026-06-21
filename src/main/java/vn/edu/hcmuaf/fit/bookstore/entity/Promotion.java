@@ -31,4 +31,8 @@ public class Promotion {
 
     @OneToMany(mappedBy = "promotion")
     private List<Book> books;
+
+    public boolean isActive() {
+        return isActive != null && isActive == 1;
+    }
 }

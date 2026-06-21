@@ -98,7 +98,7 @@ public class AdminRestController {
                     "redirectUrl", "/admin/products"
             ));
         } catch (Exception e) {
-            log.error("updateProductByPost error id={}", id, e);
+            log.error("lỗi cập nhật sản phẩm id={}", id, e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
                     "error", e.getClass().getSimpleName(),
                     "message", e.getMessage() != null ? e.getMessage() : "Server error"
@@ -248,6 +248,8 @@ public class AdminRestController {
                     adminMapper.parseDate(dto.getEndDate()));
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(Map.of("message", "Đã thêm CTKM: " + dto.getPromotionName()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
         }
@@ -266,6 +268,8 @@ public class AdminRestController {
                     adminMapper.parseDate(dto.getStartDate()),
                     adminMapper.parseDate(dto.getEndDate()));
             return ResponseEntity.ok(Map.of("message", "Đã cập nhật CTKM ID=" + id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
         }
