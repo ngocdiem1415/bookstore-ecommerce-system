@@ -6,9 +6,6 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * AdminBookResponseDTO — dữ liệu sách trả về cho admin table.
- */
 @Getter
 @Setter
 public class AdminBookResponseDTO {

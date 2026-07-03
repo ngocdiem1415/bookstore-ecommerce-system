@@ -43,7 +43,6 @@ public class EmailService {
 
         MimeMessage message = mailSender.createMimeMessage();
 
-        // MimeMessageHelper giúp xử lý nội dung HTML và Encoding dễ dàng hơn
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
         helper.setFrom(fromEmail, "BookStore");

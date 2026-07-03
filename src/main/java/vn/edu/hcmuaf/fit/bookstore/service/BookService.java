@@ -182,9 +182,6 @@ public class BookService {
         return result;
     }
 
-    /**
-     * Ghi log khi có lỗi filter sách.
-     */
     public void logFilterError(BookFilterRequestDTO filter, String errorMsg,
                                Integer userId, String sessionId, String ip) {
         Log logEntry = new Log(userId, sessionId, ip, LogLevel.WARNING,
@@ -193,10 +190,6 @@ public class BookService {
         logService.insert(logEntry);
     }
 
-    /**
-     * Lấy tất cả sách kèm thumbnail — dùng cho trang /admin/products.
-     * Tái sử dụng imageRepository.findThumbnailByBookId() đã có sẵn.
-     */
     @Transactional(readOnly = true)
     public List<Book> findAllForAdmin() {
         List<Book> books = bookRepository.findAll();
@@ -206,10 +199,6 @@ public class BookService {
         });
         return books;
     }
-
-    /**
-     * Lấy 1 sách theo ID kèm ảnh — dùng cho form edit.
-     */
     @Transactional(readOnly = true)
     public Book findById(Integer id) {
         return bookRepository.findById(id).orElse(null);
@@ -228,16 +217,6 @@ public class BookService {
         return book;
     }
 
-    /**
-     * Admin thêm sách mới + upload ảnh lên Cloudinary.
-     *
-     * @param book        Entity đã set title, author, price...
-     * @param categoryId  ID danh mục
-     * @param publisherId ID nhà xuất bản
-     * @param promotionId ID CTKM (null = không áp dụng)
-     * @param thumbnail   File ảnh trưng bày (MultipartFile)
-     * @param extraImages Danh sách ảnh bổ sung
-     */
     @Transactional
     public Book adminSave(Book book,
                           Integer categoryId, Integer publisherId, Integer promotionId,
@@ -256,9 +235,6 @@ public class BookService {
         return saved;
     }
 
-    /**
-     * Admin sửa sách. Nếu có ảnh mới → thay thế ảnh cũ.
-     */
     @Transactional
     public Book adminUpdate(Integer id, Book updated,
                             Integer categoryId, Integer publisherId, Integer promotionId,
@@ -315,7 +291,6 @@ public class BookService {
     }
 
 
-    /** Upload thumbnail (isThumbnail=1) và ảnh phụ (isThumbnail=0), lưu vào DB. */
     private void uploadAndSaveImages(Book book, MultipartFile thumbnail,
                                      List<MultipartFile> extras) {
         if (thumbnail != null && !thumbnail.isEmpty())
@@ -325,7 +300,6 @@ public class BookService {
                     .forEach(f -> saveOneImage(book, f, 0));
     }
 
-    /** Upload 1 file lên Cloudinary và persist Image entity. */
     private void saveOneImage(Book book, MultipartFile file, int isThumbnail) {
         if (!isValidImage(file)) {
             log.warn("Invalid image file: {}", file.getOriginalFilename());
@@ -344,7 +318,6 @@ public class BookService {
         }
     }
 
-    /** Kiểm tra MIME type ảnh hợp lệ. */
     private boolean isValidImage(MultipartFile file) {
         String ct = file.getContentType();
         return ct != null && (ct.startsWith("image/jpeg") || ct.startsWith("image/png")

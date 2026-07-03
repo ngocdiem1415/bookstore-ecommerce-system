@@ -33,10 +33,7 @@ public class PublisherService {
         return publisherRepository.save(pub);
     }
 
-    /**
-     * Cập nhật nhà xuất bản.
-     * REST: PUT /api/admin/suppliers/{id}
-     */
+
     @Transactional
     public Publisher update(Integer id, String name, String phone, String address) {
         Publisher pub = publisherRepository.findById(id)
@@ -48,10 +45,7 @@ public class PublisherService {
         return publisherRepository.save(pub);
     }
 
-    /**
-     * Xóa nhà xuất bản.
-     * REST: DELETE /api/admin/suppliers/{id}
-     */
+
     @Transactional
     public void delete(Integer id) {
         if (!publisherRepository.existsById(id))

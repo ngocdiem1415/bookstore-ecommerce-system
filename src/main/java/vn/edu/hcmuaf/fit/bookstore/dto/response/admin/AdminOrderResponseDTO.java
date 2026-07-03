@@ -7,9 +7,6 @@ import vn.edu.hcmuaf.fit.bookstore.entity.PaymentStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * AdminOrderResponseDTO — dữ liệu đơn hàng trả về cho admin table.
- */
 @Getter
 @Setter
 public class AdminOrderResponseDTO {

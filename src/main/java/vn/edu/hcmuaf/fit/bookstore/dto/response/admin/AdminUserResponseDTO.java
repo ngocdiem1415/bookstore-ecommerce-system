@@ -5,9 +5,6 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
-/**
- * AdminUserResponseDTO — dữ liệu user trả về cho admin table.
- */
 @Getter
 @Setter
 public class AdminUserResponseDTO {

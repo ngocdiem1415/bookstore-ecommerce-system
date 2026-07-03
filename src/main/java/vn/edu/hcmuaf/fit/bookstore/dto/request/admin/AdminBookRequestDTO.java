@@ -7,12 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * AdminBookRequestDTO — bọc toàn bộ input từ form thêm/sửa sản phẩm.
- * Dùng ở:
- *  POST /api/admin/products  (multipart/form-data)
- *  POST /api/admin/products/{id}  (multipart/form-data)
- */
+
 @Getter
 @Setter
 public class AdminBookRequestDTO {
